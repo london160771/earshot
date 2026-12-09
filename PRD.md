@@ -1,0 +1,666 @@
+# PRD — Earshot
+
+**Hear the market.**
+
+| | |
+|---|---|
+| **Status** | Final — build against this |
+| **Version** | 1.0 |
+| **Date** | 2026-12-09 |
+| **Owner** | Adesope (Ayyoweb3) |
+| **Hackathon / track** | Long Tail: a CoinGecko API Hackathon on Solana (CoinGecko API × Superteam) — **Consumer Apps** track |
+| **Official deadline** | 15 Dec 2026, 23:59 UTC = **16 Dec 2026, 00:59 WAT** |
+| **Internal cutoff** | **15 Dec 2026, 18:00 WAT** |
+| **Results** | 22 Dec 2026 |
+| **Links** | Repo: https://github.com/london160771/earshot · Live: [ ] · Video: [ ] · Try it: [ ] |
+
+> **This file is the only source of truth for requirements.** Agents read the relevant section before building and cite it (e.g. "PRD §11"). The PRD is corrected by evidence: when reality disagrees, fix this file and log it in §16.
+> Use simple words. Every section must be specific enough to build and test against.
+
+---
+
+## 1. One-line definition
+
+Earshot is an audio-first Solana wallet companion that lets blind and low-vision people — and anyone who doesn't want to stare at charts — **hear** their wallet, hear any token's chart, hear market moves, and trade by voice, instead of depending on screens, charts and pop-ups they can't see or don't want to watch.
+
+**Memorable flow (use it everywhere — code, UI, README, video):**
+
+```
+LISTEN → UNDERSTAND → DECIDE → HEAR IT BACK → CONFIRM TWICE
+```
+
+**Core guarantee:** **Nothing leaves your wallet until you have heard the full deal and said yes twice.**
+
+**Earshot is a multi-user product.** Anyone, anywhere, signs in with their own Solana wallet and gets their own watchlist, sound settings, alerts, Morning Earful streak and orders. No user can see or change another user's data. Try-it mode is only a no-signup door for first-time visitors and judges — not the product.
+
+---
+
+## 2. The story (the video's spine)
+
+**One line:** Crypto promised money for everyone, then built it for people who can see. Earshot lets you hear the market instead.
+
+- **Act 1 — The promise.** Crypto's pitch is "no gatekeepers, open to anyone."
+- **Act 2 — The quiet betrayal.** The biggest gatekeeper is the screen. Prices are charts. Wallets are unlabelled buttons. Every signature is a pop-up you must *see* to trust. There are about 43 million blind and 295 million severely visually impaired people worldwide (source 1). An accessibility tester found major blockers in just about every bitcoin wallet they tested in 2025 (source 2). University research found the same in MetaMask (source 3).
+- **Act 3 — The twist.** Sighted traders are trapped by the same screen in a different way: chained to charts, refreshing, missing moves when they look away. **The screen is the problem for everyone. For some it's a wall. For others it's a leash.**
+- **Act 4 — The answer.** Earshot turns the market into sound. Your wallet speaks. Charts become melodies. Each token you watch gets its own sound. Trades are read back in plain words before you sign. Built blind-first, useful for everyone. **For those locked out: a way in. For those chained in: a way out.**
+- **Close.** "Crypto said it was for everyone. We're making that true, one sound at a time."
+
+**Video opening (first 10 seconds):** black screen → Earshot speaks the wallet summary → BONK's week plays as a melody that rises then drops → text: "You just read a chart without seeing one." → title "Earshot. Hear the market."
+
+**Story honesty rules (binding):**
+- No invented blind user, quote or testimonial. Use only the sourced facts below.
+- Say plainly: "Designed from published research with blind users. Not yet tested with blind users — that is our next step."
+- Founder's personal reason: [ ] — only if true, supplied by Adesope.
+
+**Sources:**
+1. crypto.news — "Crypto claims to be inclusive. Not for visually impaired, as it turns out" — https://crypto.news/crypto-claims-to-be-inclusive-not-for-visually-impaired-as-it-turns-out/
+2. WebAIM mailing list, 2025 wallet testing — https://webaim.org/discussion/mail_message?id=50909
+3. Zhou et al., "Iterative Design of An Accessible Crypto Wallet for Blind Users", USENIX SOUPS 2023 — https://www.usenix.org/conference/soups2023/presentation/zhou
+
+---
+
+## 3. Problem
+
+**Tiny scenario:** A blind user holds SOL and BONK in Phantom. To check what BONK did this week, they need a chart. Their screen reader says "image" or "graphic". To swap, they press buttons that may be read only as "button", then a signing pop-up appears that they must trust without fully hearing it. One wrong amount is permanent.
+
+**Why it happens:** Crypto apps were designed visual-first. Prices are shown as charts, controls are often unlabelled, and the most important moment — signing — happens in a pop-up the app does not control.
+
+**Who feels it and how often:**
+- Blind and low-vision people: every time they want to use crypto.
+- Sighted crypto users: every day — they watch charts for hours and miss moves when they look away (driving, cooking, gym, working).
+
+---
+
+## 4. Insight and core guarantee
+
+**Insight:** We cannot make every wallet pop-up accessible. But we can guarantee the user has **heard the full deal in plain words and confirmed it twice before the pop-up ever opens.**
+
+**Core guarantee:** **No transaction request reaches the wallet unless the full read-back was announced and two separate confirmations were given within the quote's lifetime.** (INV-2)
+
+---
+
+## 5. The gap
+
+**Ecosystem today:**
+- Voice trading on Solana exists: Sola AI, Wally, Dexter (AI voice assistants for swaps).
+- Taktile: a screenless Solana hardware wallet with a voice-first web app (devnet, hardware).
+- Spoken price alerts exist (Crypto Voice iOS app). Personal audio portfolio recaps exist (Delta "Daily Recap").
+- Market sonification exists for sighted traders (Confrontational Meditation); TradFi has accessible audio charts (Yahoo Finance, Chart2Music).
+
+**What's missing:** a **blind-first** Solana wallet companion where the market is **heard** — chart melodies, per-token sounds, ambient market radio — built on long-tail CoinGecko data, with **no AI in the money path**.
+
+| Existing project | What it owns | How Earshot differs |
+|---|---|---|
+| Sola AI / Wally / Dexter | AI voice commands for swaps | Earshot's voice parser is deterministic (no LLM guessing amounts); blind-first design; hearing charts, not just commands |
+| Taktile | Screenless hardware wallet, voice-first | Earshot is software, works with existing wallets, mainnet, adds market listening |
+| Crypto Voice (iOS) | Spoken price alerts | Earshot uses sound identities per token + your own Solana wallet + trading |
+| Delta Daily Recap | AI portfolio podcast | Earshot's brief is built from live data with no AI, for Solana wallets |
+| Confrontational Meditation | Market sonification for traders | Earshot ties sound to *your* wallet, is accessible-first, and adds safe actions |
+
+**We must not be:** another AI chatbot wallet, another dashboard, another "swap by voice" demo.
+Positioning, never insults.
+
+---
+
+## 6. Users and jobs to be done
+
+| User | Needs | Success looks like |
+|---|---|---|
+| Blind / low-vision crypto user | Know what they hold, follow prices, trade safely, using a screen reader or voice | Completes "hear wallet → hear chart → safe swap" with no sight |
+| Sighted crypto user (daily) | Follow wallet and market without staring at charts | Opens Earshot daily for the brief, leaves alerts/radio running |
+| Web2 newcomer | Understand crypto in plain words | Understands their wallet from the spoken summary alone |
+| Visitor (not signed in) | Try Earshot before connecting a wallet | Listens to any public address or the demo wallet; settings kept only in their browser |
+| **Judge** | No signup, fast path, honest limits, visible CoinGecko + Solana use | Reaches "hear a chart" in ≤ 60 seconds |
+
+**Primary user story:** As a blind crypto user, I want to hear my wallet and any token's chart, and trade only after hearing the deal back, so that I can use crypto on my own, safely.
+
+---
+
+## 7. Goals and non-goals
+
+**Goals**
+- **G1 (Real):** Wallet reading, prices, charts, swaps and limit orders run for real on Solana mainnet with real CoinGecko data.
+- **G2 (Accessible):** Every feature works with keyboard only and a screen reader (NVDA / VoiceOver), and passes an automated accessibility audit with zero critical issues.
+- **G3 (Daily habit):** Give crypto users reasons to return daily: Morning Earful, sound alerts, Market Radio.
+- **G4 (Safe):** No AI in the money path. Every transaction is read back and double-confirmed.
+
+**Non-goals (this build will not):**
+- Hold keys, custody funds, or handle seed phrases.
+- Use AI/LLMs to interpret commands or decide anything.
+- Ship native mobile apps (web app only; works in mobile browsers).
+- Translate into other languages (English only for now).
+- Support chains other than Solana.
+
+---
+
+## 8. Product principles
+
+1. **Fail closed.** Unknown state is never treated as success. Unknown price = "price unavailable", never a guess.
+2. **Real over mocked.** Anything mocked is labelled (§17).
+3. **Hear it before you sign it.** Read-back always comes before any wallet request.
+4. **No guessing in the money path.** If the voice parser is unsure of any value, it asks; it never fills in a guess.
+5. **Blind-first, useful for all.** Design for screen readers first; sighted convenience follows.
+6. **Calm, plain language.** No jargon in spoken output. Short sentences. Numbers rounded for speech, exact on request.
+
+---
+
+## 9. Core flow and user journeys
+
+**End-to-end flow:**
+1. User opens Earshot and either pastes a wallet address (read-only) or connects a wallet.
+2. Earshot reads holdings from Solana and prices from CoinGecko, then announces a summary.
+3. User asks for a chart ("Play BONK's week" or key C) and hears a melody + spoken summary.
+4. User asks to trade ("Swap 1 SOL to USDC"); Earshot gets a Jupiter quote and reads it back.
+5. User confirms twice; only then does the wallet sign request open.
+6. Earshot announces the result with the transaction signature, readable on request.
+
+**Journey A — happy path (blind user, screen reader mode):**
+Open app → screen reader hears "Earshot. Press W to hear your wallet" → connect wallet → W → summary announced via live region → C, choose BONK, week → melody plays, summary announced → S → "Swap 1 SOL to USDC" → read-back announced → Enter, Enter → wallet pop-up → signed → "Swap done. You received 141.2 USDC. Press T to hear the transaction ID."
+
+**Journey B — safety path:** "Swap 10 SOL to USDC" with 1 SOL held → "You only have 1 SOL. Nothing was sent." (`insufficient_balance`). Speech heard "fifteen" with low confidence → "I heard 15 SOL. I'm not sure. Please say the amount again." Price impact over 5% → extra warning and a third confirmation.
+
+**Journey C — recovery:** User says "cancel" or presses Escape at any point before signing → everything stops, "Cancelled. Nothing was sent." A quote older than 30 seconds is never used → re-quote and read back again (`quote_expired`). Open limit orders can be heard and cancelled by voice.
+
+**Journey D — daily sighted user:** Opens Earshot in the morning → Morning Earful plays (60 s) → leaves tab open with sound alerts on → hears a rising chime when WIF jumps → says "Play WIF's day".
+
+---
+
+## 10. Functional requirements
+
+Feature numbers match the agreed list. **Must build: F1–F10. If time permits: F11–F13.**
+
+| ID | Pri | Requirement | Acceptance criteria |
+|---|---|---|---|
+| FR-USR-001 | P0 | Sign in with Solana: user signs a one-time message (no transaction, no fee) to prove they own the wallet; server issues a session. | Each user's watchlist, settings, streak and orders are stored under their wallet. Requests for another wallet's private data → `not_authorized`. Sign-out works. Visitors can listen without signing in; their settings stay in the browser only. |
+| FR-USR-002 | P0 | Many users at once. | Provider responses are cached and shared across users by token (not per user); per-user rate limit on the Earshot API; shared Jupiter limit handled by a server queue with a plain "busy, try again in a moment" message (`provider_busy`). |
+| FR-WAL-001 (F1) | P0 | Read a wallet by pasted address (read-only) or by connected wallet. | Holdings list shows SOL + SPL tokens (Token and Token-2022 programs) with balances. Invalid address → `invalid_address`. |
+| FR-WAL-002 (F1) | P0 | Price every holding with CoinGecko and announce a spoken summary. | Summary includes token count, total USD value, and top movers (24h). Tokens without a CoinGecko price are named and announced as "price unavailable". |
+| FR-A11Y-001 (F2) | P0 | Two speech modes: **Screen reader mode** (announcements via ARIA live regions only) and **Built-in voice mode** (app speaks with speech synthesis). | Mode switch persists. In screen reader mode, the app never calls speech synthesis (INV-6). |
+| FR-A11Y-002 (F2) | P0 | Keyboard-first controls with single-key shortcuts and a spoken help list. | Every action reachable by keyboard; `?` / "help" lists shortcuts; visible focus rings; skip link; no keyboard traps. |
+| FR-A11Y-003 (F2) | P0 | Low-vision design: large text, high contrast, respects reduced motion and system dark/light mode. | Automated audit (axe) reports zero critical/serious issues on every screen. |
+| FR-CHT-001 (F3) | P0 | Play any token's chart (day/week/month) as a melody from CoinGecko OHLCV. | Pitch follows price; a distinct "ding" marks highest and lowest points; playback ≤ 8 s; deterministic output for the same data (tested). |
+| FR-CHT-002 (F3) | P0 | Spoken chart summary after every melody. | Says change %, high, low and when they happened, e.g. "Up 12% this week. Lowest on Tuesday." |
+| FR-ALR-001 (F4) | P0 | Watchlist with a unique sound identity per token; sound alert when a token moves past a threshold. | Each token gets a distinct timbre/pitch; rising chime for up-move, low thud for down-move; default threshold 3% in 15 min (configurable); works while the tab is in the background; screen reader mode also announces the alert in text. |
+| FR-VOC-001 (F5) | P0 | Deterministic voice commands (no LLM) covering every feature. | Grammar in §11.3; unknown phrase → "I didn't get that. Say help."; low-confidence amounts or tokens are never used without re-asking (INV-3). Keyboard works when voice is unavailable. |
+| FR-SWP-001 (F6) | P0 | Swap via Jupiter Swap API with full read-back and double confirmation before the wallet request. | Read-back states: amount in, its USD value, estimated amount out, price impact, fee, slippage. Two separate confirmations required (INV-2). Quote expires after 30 s. |
+| FR-SWP-002 (F6) | P0 | Announce the swap result. | Success → amount received + transaction signature available on request; failure → stable error code + plain sentence. |
+| FR-BRF-001 (F7) | P0 | Morning Earful: a ≤ 60 s spoken brief built from live data (no AI). | Covers wallet change since last brief, watchlist moves, top 3 Solana movers from CoinGecko trending pools; daily streak counter. |
+| FR-RAD-001 (F8) | P0 | Market Radio: continuous ambient audio that follows the user's portfolio or the Solana market live. | Calm when prices are flat, more intense when they move; start/stop by key or voice; volume control; never blocks other audio announcements. |
+| FR-CAR-001 (F9) | P0 | Car/gym mode: one large button (push-to-talk) and voice-only operation. | Single full-screen button, high contrast, all features reachable by voice; swaps still need two confirmations. |
+| FR-LIM-001 (F10) | P0 | Voice limit orders via Jupiter Trigger API. | "Sell my WIF if it hits 3 dollars" → read-back → double confirm → order created; list and cancel orders by voice; announce when an order fills; orders under the Jupiter minimum → `order_below_minimum`. |
+| FR-SHR-001 (F11) | P1 | Share the sound: export a token's chart melody as a short audio clip + cover card. | Downloadable audio file + image; works for any token with chart data. |
+| FR-ASK-001 (F12) | P1 | Ask your wallet: fixed questions answered from wallet data. | "What's my best token this week?", "What did I swap yesterday?" answered from real data; unknown question → help. |
+| FR-NPR-001 (F13) | P1 | New pool radar: spoken news when new Solana pools appear (CoinGecko new pools). | Announces name, liquidity, age; no buy button inside the radar. |
+| FR-TRY-001 | P0 | "Try it" mode for judges: no signup, no wallet. | One click loads a public demo wallet address (read-only); every listening feature works; swap shows a real quote and read-back, then explains signing needs a connected wallet. |
+
+---
+
+## 11. Domain rules and invariants
+
+- **INV-1 Money math:** token amounts are integers in base units (BigInt) in all swap/order math. Display values are derived at the edge. No floats in money math.
+- **INV-2 Hear it before you sign it:** no transaction is passed to the wallet unless (a) the full read-back was announced, (b) two separate confirmations were received after it, (c) the quote is younger than 30 s. Any break resets the flow.
+- **INV-3 No guessing:** the voice parser is deterministic. If any amount, token or price is missing, ambiguous or below the speech-confidence threshold (default 0.75), Earshot asks again. It never fills a value in.
+- **INV-4 No guessed prices:** if CoinGecko has no price, say "price unavailable". Never estimate, never reuse a stale price older than 5 minutes without saying its age.
+- **INV-5 Keys server-side:** CoinGecko, Jupiter, RPC and database credentials live only on the server. The client calls the Earshot server, never the providers directly.
+- **INV-6 One voice at a time:** in screen reader mode the app never uses speech synthesis; all output goes through ARIA live regions. In built-in voice mode, announcements queue; they never overlap.
+- **INV-7 Fully operable without sight:** every control has an accessible name, is keyboard reachable, and has a voice command.
+- **INV-8 No custody:** the server never receives, stores or asks for private keys or seed phrases. All signing happens in the user's wallet.
+- **INV-9 Token identity by mint:** tokens are identified by mint address, never by symbol alone. If a spoken symbol matches more than one mint, Earshot reads the options and asks.
+- **INV-10 Own data only:** private data (watchlist, settings, streak, orders) is read and written only through the signed-in session. The wallet comes from the session, never from a URL or request body. Sign-in challenges are single-use and expire in 5 minutes (no replay).
+
+### 11.1 Trade state machine
+
+`IDLE → PARSED → QUOTED → READ_BACK → CONFIRM_1 → CONFIRM_2 → SIGNING → SUBMITTED → {DONE | FAILED}`
+`Any state before SIGNING → CANCELLED` (Escape / "cancel"). Quote age > 30 s in READ_BACK/CONFIRM_* → back to QUOTED with a new quote. Illegal transitions throw. Every transition is logged (no secrets in logs).
+
+### 11.2 Error codes
+
+Every error is `{ code, message, retryable, nextAction }`. `message` is one plain spoken sentence.
+
+| Code | When | Retryable | Next action |
+|---|---|---|---|
+| `invalid_address` | Pasted text is not a Solana address | no | Paste or say the address again |
+| `rpc_unavailable` | Solana RPC fails or times out | yes | Try again in a moment |
+| `price_unavailable` | CoinGecko has no price for a token | no | Hear other tokens; this one is unpriced |
+| `chart_unavailable` | No OHLCV data for the token/timeframe | no | Try another timeframe |
+| `provider_unavailable` | CoinGecko/Jupiter error or rate limit | yes | Try again in a moment |
+| `command_not_understood` | Voice/typed phrase not in grammar | no | Say "help" |
+| `low_confidence` | Speech confidence under threshold for a money value | no | Repeat the amount |
+| `ambiguous_token` | Symbol matches more than one mint | no | Choose from the options read out |
+| `unknown_token` | Symbol/mint not found | no | Say the token again or paste its mint |
+| `insufficient_balance` | Amount in > balance (minus fee reserve) | no | Say a smaller amount |
+| `quote_expired` | Quote older than 30 s at confirm time | yes | New quote is read back |
+| `high_price_impact` | Price impact > 5% | no | Confirm a third time or cancel |
+| `user_cancelled` | Escape / "cancel" | no | — |
+| `wallet_rejected` | User rejected in wallet | no | Start again if wanted |
+| `wallet_not_connected` | Action needs a wallet | no | Connect a wallet (press K) |
+| `swap_failed` | Execution failed on-chain | yes | Hear details; try again |
+| `order_below_minimum` | Limit order under Jupiter minimum | no | Increase the amount |
+| `auth_failed` | Trigger API auth challenge failed | yes | Sign the login message again |
+| `storage_unavailable` | Database unreachable | yes | Feature paused; listening still works |
+| `not_signed_in` | Private feature used without a session | no | Sign in with your wallet (press K) |
+| `not_authorized` | Request touches another user's data | no | — |
+| `challenge_expired` | Sign-in message older than 5 min or already used | yes | Sign in again |
+| `provider_busy` | Shared provider limit reached | yes | Try again in a moment |
+| `rate_limited` | User sent too many requests | yes | Wait a few seconds |
+
+### 11.3 Voice / keyboard grammar (deterministic)
+
+| Intent | Example phrases | Key |
+|---|---|---|
+| wallet.read | "read my wallet", "how much is my BONK worth" | W |
+| chart.play | "play BONK's week", "play SOL day", "chart JUP month" | C |
+| chart.compare | "compare SOL and JUP" | — |
+| swap.start | "swap 1 SOL to USDC", "buy 10 dollars of WIF", "sell half my BONK" | S |
+| order.create | "sell my WIF if it hits 3 dollars", "buy SOL if it drops to 120" | L |
+| order.list / order.cancel | "read my orders", "cancel order 2" | O |
+| watch.add / watch.remove | "watch BONK", "stop watching BONK" | A |
+| alerts.toggle | "alerts on", "alerts off" | — |
+| radio.toggle | "radio on", "radio off", "radio market", "radio wallet" | R |
+| brief.play | "morning brief", "play my earful" | B |
+| car.toggle | "car mode", "exit car mode" | M |
+| control | "repeat", "slower", "faster", "stop", "cancel", "confirm", "help" | Space / Esc / Enter / ? |
+
+Amounts: digits and spoken numbers ("one point five", "half", "all", "ten dollars of"). Unknown → `command_not_understood`.
+
+---
+
+## 12. Non-functional requirements
+
+- **Security:** keys server-side (INV-5); input validation on every endpoint (addresses, mints, amounts); CORS locked to the client origin; rate limiting on the Earshot API; no secrets in logs.
+- **Multi-user:** stateless API servers (sessions in signed HTTP-only cookies or tokens checked against the DB), so more server instances can be added; no per-user state in server memory except shared caches.
+- **Reliability:** server caches CoinGecko responses shared across all users (prices 30 s, OHLCV 5 min, trending 5 min) to stay within rate limits; price polling for alerts is batched by token across all users (one request per token set, not per user); graceful `provider_unavailable` on failure.
+- **Provider limits with many users:** Jupiter free tier is 1 request/second for the whole app; the server queues Jupiter calls and returns `provider_busy` when the queue is full. Moving to a paid Jupiter tier is the scale-up path (logged in ROADMAP).
+- **Performance (targets until measured):** wallet summary ready ≤ 3 s; chart melody starts ≤ 2 s after command.
+- **Accessibility:** WCAG 2.2 AA target; tested with NVDA + Chrome and VoiceOver + Safari (manual, by Adesope); automated axe audit in tests; works at 390px.
+- **Browser support:** Chrome/Edge and Safari (voice input works there); Firefox works with keyboard only (voice input not supported — say so in UI).
+- **Setup:** clean clone to running in ≤ 5 minutes with the env vars in §13.
+
+---
+
+## 13. Architecture
+
+```
+[React client]  → [Earshot API (Express)] → [CoinGecko Pro API]
+  speech/audio                             → [Solana RPC]
+  wallet adapter                           → [Jupiter Swap + Trigger APIs]
+  (signs in user's wallet)                 → [MongoDB Atlas]
+```
+
+- **Stack:** React + Vite (client), Node + Express (server), MongoDB Atlas (watchlists, sound settings, brief history/streak, limit-order records). Plain CSS (no Tailwind). Solana wallet adapter (Wallet Standard: Phantom, Solflare, Backpack). Web Speech API (speech synthesis + recognition), Web Audio API (melodies, alerts, radio).
+- **Monorepo layout:** `client/`, `server/`, root `package.json` with npm workspaces.
+- **Components (one job each):**
+  - `server/src/providers/coingecko.js` — all CoinGecko calls + caching.
+  - `server/src/providers/solana.js` — holdings via RPC.
+  - `server/src/providers/jupiter.js` — swap quotes/execution, trigger orders.
+  - `server/src/routes/*` — thin HTTP layer.
+  - `client/src/core/parser/` — pure deterministic command parser.
+  - `client/src/core/sonify/` — pure chart → note-sequence mapping.
+  - `client/src/core/trade/` — pure trade state machine (§11.1).
+  - `client/src/audio/` — Web Audio playback (effects at the edge).
+  - `client/src/speech/` — announcer (live region vs synthesis, INV-6), recognizer.
+- **Trust boundaries:** client never holds provider keys; server never holds user keys; wallet signs.
+- **Pure core, effects at the edges:** parser, sonify, trade state machine, summary/brief text builders are pure and unit-tested.
+
+**Env vars (names only):**
+`COINGECKO_API_KEY`, `COINGECKO_API_TIER` (`pro` | `demo`), `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `DEMO_WALLET_ADDRESS`, `PORT`; client: `VITE_API_URL`, `VITE_SOLANA_RPC_URL` (public RPC for the wallet adapter only — no secret).
+
+---
+
+## 14. Data model and API contract
+
+**Collections (every private record is keyed by the signed-in wallet):**
+- `users` — `wallet` (unique), `createdAt`, `lastSeenAt`.
+- `challenges` — `nonce` (unique), `wallet`, `expiresAt` (TTL index), `used`.
+- `sessions` — `tokenHash` (unique), `wallet`, `expiresAt` (TTL index).
+- `profiles` — `wallet` (unique), `speechMode`, `voiceRate`, `alertThresholdPct`, `createdAt`.
+- `watchlists` — `wallet` + `mint` (unique pair), `soundId`, `addedAt`.
+- `briefs` — `wallet`, `date` (unique pair), `totalUsd`, `playedAt` → streak.
+- `orders` — `wallet`, `orderId` (unique), `mintIn`, `mintOut`, `amountIn` (string base units), `triggerPrice`, `status`, `createdAt`.
+
+**Endpoints:**
+
+| Method | Path | Input | Output | Errors |
+|---|---|---|---|---|
+| GET | `/health` | — | `{ ok, providers }` | — |
+| GET | `/v1/wallet/:address` | address | holdings with prices + summary data | `invalid_address`, `rpc_unavailable`, `provider_unavailable` |
+| GET | `/v1/tokens/search?q=` | symbol or mint | candidate tokens (mint, name, symbol) | `unknown_token` |
+| GET | `/v1/chart/:mint?range=day\|week\|month` | mint, range | OHLCV points | `chart_unavailable`, `provider_unavailable` |
+| GET | `/v1/prices?mints=` | up to 30 mints | prices + changes | `provider_unavailable` |
+| GET | `/v1/market/movers` | — | top Solana movers (trending pools) | `provider_unavailable` |
+| POST | `/v1/auth/challenge` | wallet | one-time sign-in message (nonce, expires 5 min) | `invalid_address`, `rate_limited` |
+| POST | `/v1/auth/verify` | wallet, signature, nonce | session | `challenge_expired`, `not_authorized` |
+| POST | `/v1/auth/signout` | session | ok | — |
+| GET/PUT | `/v1/me/profile` | session (+ settings) | profile | `not_signed_in`, `storage_unavailable` |
+| GET/POST/DELETE | `/v1/me/watchlist` | session (+ mint) | watchlist | `not_signed_in`, `storage_unavailable` |
+| GET/POST | `/v1/me/brief` | session | brief data + streak | `not_signed_in`, `storage_unavailable`, `provider_unavailable` |
+| POST | `/v1/swap/quote` | wallet, mintIn, mintOut, amountIn | quote + unsigned tx + expiresAt | `insufficient_balance`, `provider_unavailable` |
+| POST | `/v1/swap/execute` | signed tx, requestId | signature + amounts | `swap_failed`, `quote_expired` |
+| POST | `/v1/me/orders/auth` | session (+ Jupiter challenge signed in wallet) | Jupiter order session | `not_signed_in`, `auth_failed` |
+| GET/POST/DELETE | `/v1/me/orders` | session (+ order params) | orders | `not_signed_in`, `order_below_minimum`, `auth_failed`, `provider_busy` |
+| GET | `/v1/market/new-pools` (F13, P1) | — | new Solana pools | `provider_unavailable` |
+
+No extra MVP endpoints beyond this table.
+
+---
+
+## 15. Sponsor integration and necessity
+
+**Why CoinGecko:** Earshot is "hear any token" — that needs prices and history for the long tail of Solana tokens, not just the top 100. CoinGecko's onchain data covers millions of tokens across DEX pools; without it, most holdings would be silent.
+
+**Why Solana:** Earshot reads real wallets, executes real swaps and real limit orders on Solana mainnet through the user's own wallet.
+
+| Sponsor tool | Job it does in the core path | File(s) |
+|---|---|---|
+| CoinGecko onchain token prices (Solana) | Wallet summary, alerts, radio, brief | `server/src/providers/coingecko.js` |
+| CoinGecko token OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`) | Chart melodies + summaries | same |
+| CoinGecko trending pools (Solana) | Morning Earful movers, market radio | same |
+| CoinGecko new pools (Solana) | New pool radar (F13) | same |
+| CoinGecko token info / search | Token names, symbols for speech; resolving spoken symbols | same |
+| Solana RPC (`getBalance`, `getParsedTokenAccountsByOwner` for Token + Token-2022) | Holdings | `server/src/providers/solana.js` |
+| Solana wallet adapter | Connect + sign | `client/src/wallet/` |
+| Jupiter Swap API v2 (`/swap/v2/order`, `/swap/v2/execute`) | Swaps | `server/src/providers/jupiter.js` |
+| Jupiter Trigger API v2 (`/trigger/v2/...`, JWT + API key) | Limit orders | same |
+
+- Agent must confirm every endpoint path and response shape against current docs (docs.coingecko.com, developers.jup.ag) before coding it, and record any difference in §16.
+- Attribution: every screen that shows price data shows **"Data by CoinGecko API"** (hackathon rule), and spoken summaries end with "Prices from CoinGecko" once per session.
+- **Evaluated and rejected:** LLM-based intent parsing — rejected for the money path (INV-3). CoinGecko webhooks — not included in the hackathon key.
+- **Upstream contribution:** none planned.
+
+---
+
+## 16. Decisions log and Gate 0
+
+**Gate 0 — riskiest premises (checked in Phase 0, recorded here):**
+1. CoinGecko hackathon key returns Solana token prices and token OHLCV for long-tail mints. *Option B:* demo key with reduced features, clearly labelled.
+2. Jupiter Swap v2 order/execute works with a free key for a small mainnet swap. *Option B:* build the unsigned transaction and sign/send via RPC.
+3. Wallet signing pop-up is usable with a screen reader (manual test by Adesope — see `PROJECT_STATE.md` manual tasks). *Option B:* keep Earshot's read-back + double confirm as the accessible step and say honestly that the wallet pop-up itself depends on the wallet.
+
+**Result:** [ ] (fill with date + raw evidence)
+
+**Resolved decisions — do not re-litigate:**
+
+| Date | Decision | Reason / evidence |
+|---|---|---|
+| 2026-12-09 | Product = Earshot, audio-first blind-first Solana wallet companion | Chosen after ideation; other ideas rejected for duplication |
+| 2026-12-09 | Must build F1–F10; F11–F13 if time permits | Agreed scope; demo video need not show all features |
+| 2026-12-09 | No AI/LLM anywhere in the money path; voice parsing is rule-based | Safety for blind users; key difference from Sola/Wally/Dexter |
+| 2026-12-09 | Pitch leads with blind access + hearing the market; voice trading is supporting | Voice trading alone already exists on Solana |
+| 2026-12-09 | No invented testimonials; state that blind-user testing hasn't happened yet | Honesty rules |
+| 2026-12-09 | Agents never deploy; Adesope deploys | His standing rule |
+| 2026-12-09 | Keyboard is the primary control; voice is required but never the only way | Voice input unsupported in Firefox and needs network |
+| 2026-12-09 | Multi-user product: Sign in with Solana (signed message, no fee); private data per wallet; shared provider caches; Try-it is only a door, not the product | Adesope: "this is a multi user product" |
+
+---
+
+## 17. Real vs mocked
+
+| Part | Real or mocked | How the UI shows it |
+|---|---|---|
+| Wallet holdings (Solana mainnet RPC) | Real | `REAL · SOLANA MAINNET` banner |
+| Prices, charts, movers, new pools (CoinGecko) | Real | "Data by CoinGecko API" |
+| Swaps (Jupiter v2) | Real, mainnet | Transaction signature announced |
+| Limit orders (Jupiter Trigger v2) | Real, mainnet | Order ID announced |
+| Try-it mode | Real data, read-only public wallet; no signing | `TRY IT · READ-ONLY` banner |
+| Test fixtures | Used only inside automated tests | never shown in the app |
+
+Fallback is only for infrastructure failure and is never silently swapped in. `REAL_VS_MOCKED.md` copies this table for judges.
+
+---
+
+## 18. Safety lab (live, for the demo)
+
+Real requests through the real code, each blocked live:
+
+| # | Attempt | Expected response |
+|---|---|---|
+| 1 | "Swap 10 SOL to USDC" while holding 1 SOL | `insufficient_balance` — "You only have 1 SOL. Nothing was sent." |
+| 2 | Press Enter once after read-back | Still waiting — "Press Enter again to confirm." No wallet request |
+| 3 | Wait 31 s after read-back, then confirm | `quote_expired` — new quote read back |
+| 4 | Say "swap fifteen SOL" with low speech confidence | `low_confidence` — asks to repeat |
+| 5 | "Swap 1 SOL to TRUMP" when several mints match | `ambiguous_token` — options read out |
+| 6 | Limit order for $2 | `order_below_minimum` |
+| 7 | Press Escape mid-flow | `user_cancelled` — "Cancelled. Nothing was sent." |
+
+---
+
+## 19. Seeded scenario and success measures
+
+Live market data changes, so the seeded checks use **fixtures in tests**:
+- `fixtures/ohlcv-week.json` must always produce the exact note sequence and the summary "Up 12.4% this week. Highest on Friday. Lowest on Tuesday." (values derived from the fixture — agent creates the fixture and locks the expected output).
+- `fixtures/parser-cases.json` — every phrase in §11.3 parses to the expected intent; every ambiguous/low-confidence case asks again.
+- Trade state machine: every legal transition passes, every illegal transition throws.
+
+| Measure | Target |
+|---|---|
+| Try-it mode → first chart melody | ≤ 60 s |
+| Real swap end-to-end | Pass, signature announced |
+| Safety lab | 7 / 7 blocked |
+| Automated accessibility audit | 0 critical / serious |
+| Fresh-clone setup | ≤ 5 min |
+
+---
+
+## 20. Test plan
+
+- **Core tests (must exist and pass):** parser (all grammar + ambiguity + confidence), sonify (deterministic notes, high/low dings), trade state machine (INV-2), money math in base units (INV-1), summary/brief text builders, error envelope shape.
+- **Server tests:** each route with provider calls stubbed in tests (supertest); input validation; caching; INV-5 (no key ever in a response).
+- **Accessibility tests:** axe on every screen in jsdom/Playwright; keyboard-only navigation test for the main flow.
+- **Announcer test:** in screen reader mode, speech synthesis is never called (INV-6).
+- **Manual checks (Adesope):** real swap, real limit order, NVDA/VoiceOver pass, mobile browser pass.
+- Test counts are reported only after they pass, and must match README and submission.
+
+---
+
+## 21. Product surfaces — 4 screens, no sprawl
+
+1. **Home / Listen** — wallet summary, holdings list, chart player, watchlist + alerts, radio, brief. Banner + "Data by CoinGecko API".
+2. **Trade** — swap and limit orders with the read-back panel and confirmation state.
+3. **Car/gym mode** — one giant push-to-talk button.
+4. **Settings + Help** — speech mode, voice speed, alert threshold, shortcut list.
+
+Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
+
+---
+
+## 22. Demo script — ≤ 3 minutes
+
+| Time | Act | On screen | Line |
+|---|---|---|---|
+| 0:00–0:12 | Hook | Black screen, wallet summary spoken, BONK melody | "You just read a chart without seeing one." |
+| 0:12–0:40 | The promise & betrayal | Facts with sources | "Crypto said it was for everyone. For 43 million blind people, it never was." |
+| 0:40–1:30 | Hear the market | Screen curtain on: wallet, chart, compare | "Earshot turns the market into sound." |
+| 1:30–2:05 | Safe swap (real) | Read-back, Enter ×2, wallet, signature | "Nothing leaves your wallet until you've heard it and said yes twice." |
+| 2:05–2:30 | Safety lab | 2–3 blocks live | "It never guesses with your money." |
+| 2:30–2:50 | The daily habit | Alert chime, radio, brief snippet | "For those chained to charts: a way out." |
+| 2:50–3:00 | Close | Title + CoinGecko + Solana | "Crypto said it was for everyone. We're making that true." |
+
+Recording rule: record each act the moment it works. The real swap is shown uncut. Not every feature must appear.
+
+---
+
+## 23. Judge experience
+
+- **First 10 s:** hear a chart without seeing one.
+- **First 60 s:** open `/try` → press W → press C → hear BONK's week.
+- **First 5 min:** watch video, try the safety lab in try-it mode (quote + read-back), read `REAL_VS_MOCKED.md`, open the code.
+
+**60-second judge path (goes in README):**
+1. Open `/try`.
+2. Press **W** — hear the wallet.
+3. Press **C**, pick a token, pick **week** — hear the chart.
+4. Press **S**, say or type "swap 1 SOL to USDC" — hear the real quote read back (no signing in try-it mode).
+
+---
+
+## 24. Rubric → evidence (Consumer Apps track)
+
+| Criterion | Evidence |
+|---|---|
+| Usefulness for a specific user ("use it next week?") | Blind users: full access; sighted users: brief, alerts, radio (§6) |
+| CoinGecko data drives the product | §15 table; every spoken number and every melody comes from CoinGecko |
+| Execution — works end to end, runnable from README | Real swap signature, tests, quickstart |
+| Meaningful Solana integration | Wallet reads, Jupiter swaps and limit orders on mainnet |
+| Clear design and 3-minute demo story | §2, §22, accessibility audit results |
+
+---
+
+## 25. Positioning and judge Q&A
+
+**Positioning statement:**
+> Solana already has voice assistants that trade for you. What it lacked was a way to **hear** the market — and a wallet companion built for people who can't see the screen. Earshot is that.
+
+**Prepared answers:**
+- *How is this different from Sola AI / Wally / Dexter?* They are AI assistants for commands. Earshot is blind-first, turns charts and price moves into sound, and uses no AI in the money path.
+- *What's real?* Everything in §17 — mainnet wallet reads, swaps, limit orders, live CoinGecko data.
+- *What stops a wrong trade?* Read-back + two confirmations + 30 s quote expiry + no guessing (§18).
+- *Did you test with blind users?* Not yet — designed from published research; that is the next step.
+- *Why CoinGecko?* Long-tail coverage — any Solana token can be heard, not just the top 100.
+- *What didn't you finish?* Honest list + ROADMAP.
+
+**Innovation note:** we combine known techniques (sonification, screen-reader-first design, deterministic voice parsing, Jupiter trading). The originality is joining them into one blind-first, audio-first wallet companion on Solana.
+
+---
+
+## 26. Scope control
+
+**P0 — must ship:** F1 Hear wallet · F2 Accessibility modes + keyboard · F3 Hear a chart · F4 Sound alerts · F5 Voice commands · F6 Safe swap · F7 Morning Earful · F8 Market Radio · F9 Car/gym mode · F10 Voice limit orders · Try-it mode.
+**P1 — only after P0 works and the demo is recorded:** F11 Share the sound · F12 Ask your wallet · F13 New pool radar.
+**Never in this build (→ ROADMAP.md):** AI/LLM features, native apps, other languages, other chains, custody, braille-display-specific support.
+
+---
+
+## 27. Build order and phases
+
+The agent builds continuously: when a phase passes its acceptance criteria and `npm run verify`, it updates `PROJECT_STATE.md`, commits, pushes, and starts the next phase. It stops only for manual tasks it cannot do (see CLAUDE.md §10).
+
+### Phase 0 — Foundation + Gate 0
+- **Goal:** working monorepo, accessible app shell, provider checks.
+- **Scope:** npm workspaces; Vite React client; Express server with `/health`; ESLint + Prettier + Vitest; `npm run verify`; `.env.example` files; error envelope; announcer (live region + synthesis, INV-6) with tests; keyboard shortcut system + help; banner; "Data by CoinGecko API" footer; `npm run check:providers` script that calls each provider once and prints pass/fail per Gate 0 item (no secrets printed).
+- **Acceptance:** verify passes; shell is keyboard-navigable with skip link and visible focus; axe clean; check script reports Gate 0 items 1–2 (or reports keys missing).
+- **Tests:** announcer, shortcut map, error envelope, health route.
+- **Record:** —
+
+### Phase 1 — Users + F1 Hear your wallet + F2 modes + Try-it mode
+- **Scope:** MongoDB connection; Sign in with Solana (`/v1/auth/*`), sessions, `/v1/me/profile`; per-user rate limit; `/v1/wallet/:address` (public read), Solana + CoinGecko providers with shared caching, holdings list, spoken summary builder, wallet adapter connect, speech mode setting saved per user (browser-only for visitors), `/try`.
+- **Acceptance:** two different wallets sign in and each sees only their own settings; replayed or expired challenge → `challenge_expired`; real wallet summary announced from mainnet data; unpriced tokens announced honestly; both speech modes work; axe clean.
+- **Tests:** challenge/verify (valid, expired, replayed, wrong signer), INV-10 (user A cannot read/write user B), summary builder, address validation, provider stubs, INV-4, INV-6.
+- **Review:** Checkpoint A.
+
+### Phase 2 — F3 Hear a chart
+- **Scope:** `/v1/chart/:mint`, token search, sonify core, Web Audio player, spoken chart summary, compare two tokens.
+- **Acceptance:** melody plays for a long-tail token; dings at high/low; summary matches fixture expectations.
+- **Tests:** sonify fixture → exact notes; summary text.
+- **Record:** Act "Hear the market".
+
+### Phase 3 — F4 Sound alerts + F8 Market Radio
+- **Scope:** per-user watchlists (`/v1/me/watchlist`), sound identity assignment, shared batched price polling (30 s, one fetch per token set across all users) with per-user threshold detection, alert sounds, Market Radio (portfolio/market modes).
+- **Acceptance:** alert fires on a simulated threshold crossing in tests and on real moves in the app; radio responds to live price changes; storage failure → `storage_unavailable` while listening still works.
+- **Tests:** threshold detector, sound identity uniqueness, watchlist routes.
+
+### Phase 4 — F5 Voice commands + F9 Car/gym mode
+- **Scope:** deterministic parser (§11.3), recognizer wrapper with confidence handling, command router to every feature, car mode screen.
+- **Acceptance:** every grammar phrase routes correctly; low confidence re-asks; Firefox shows "voice input not supported, use keys"; car mode reachable by voice and key.
+- **Tests:** `fixtures/parser-cases.json` fully passing.
+
+### Phase 5 — F6 Safe swap
+- **Scope:** trade state machine, `/v1/swap/quote` + `/v1/swap/execute`, read-back builder, double confirm, 30 s expiry, high-impact third confirm, result announcement.
+- **Acceptance:** state machine tests pass; safety lab items 1–5 and 7 blocked; real swap verified by Adesope (manual task, non-blocking).
+- **Tests:** INV-1, INV-2, state machine, read-back text.
+- **Review:** Checkpoint B.
+- **Record:** Act "Safe swap" (by Adesope).
+
+### Phase 6 — F10 Voice limit orders
+- **Scope:** Trigger v2 auth (challenge signed in wallet), create/list/cancel, order records, fill polling + announcement.
+- **Acceptance:** order created and cancelled for real (manual task, non-blocking); `order_below_minimum` enforced; same read-back + double confirm.
+
+### Phase 7 — F7 Morning Earful
+- **Scope:** `/v1/market/movers`, `/v1/brief/:wallet`, brief text builder (≤ 60 s), streak.
+- **Acceptance:** brief plays with real data; streak increments once per day.
+- **Tests:** brief builder length/content, streak logic.
+
+### Phase 8 — Polish, audit, docs
+- **Scope:** full axe audit, 390px check, keyboard-only walkthrough, README (judge path, sponsor table, real vs mocked, limits), REAL_VS_MOCKED.md, deploy config files (no deploying).
+- **Acceptance:** §30 items the agent can verify are checked; manual task list for Adesope is final.
+- **Review:** Checkpoint C.
+
+### Phase 9 — P1 extras (only if all above are done): F11, F12, F13 in that order.
+
+---
+
+## 28. Deadline plan (WAT)
+
+| Day | Target phases | End-of-day gate |
+|---|---|---|
+| Wed 10 Dec | 0, 1 | Real wallet summary spoken |
+| Thu 11 Dec | 2, 3 | Chart melody + alerts work |
+| Fri 12 Dec | 4, 5 | Voice commands + safe swap work |
+| Sat 13 Dec | 6, 7 | Limit orders + brief work |
+| Sun 14 Dec | 8 (+9 if time) | Docs complete; Adesope deploys + records |
+| Mon 15 Dec | Fixes only; submit before 18:00 WAT | Submitted |
+
+- **After the internal cutoff:** fixes only (links, video, README, secrets).
+- **After the deadline:** demo stays live; no feature commits.
+
+---
+
+## 29. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Wallet pop-up not screen-reader friendly | High | Read-back + double confirm happen before it; manual test; honest note |
+| Voice input unsupported (Firefox) / needs network | Medium | Keyboard is primary; clear message |
+| Two voices at once with screen readers | High | INV-6, screen reader mode default when detected preference unknown → ask on first run |
+| CoinGecko rate limits | Medium | Server cache; poll only watched tokens |
+| Analyst key expires 31 Dec | Low | Judging ends 22 Dec; demo-key fallback labelled |
+| Real-money mistakes in testing | High | Tiny amounts; Adesope runs real trades |
+| Scope (10 features in ~6 days) | High | Small first versions; P1 only after P0 |
+| Voice trading seen as "already exists" | Medium | Lead with hearing + blind-first; §25 |
+| Many users hit Jupiter's 1 request/second free limit | High at scale | Server queue + `provider_busy`; paid tier is the scale-up path |
+| One user reads or changes another user's data | Critical | INV-10; wallet always from session; tests for cross-user access |
+
+---
+
+## 30. Definition of finished
+
+- [ ] A stranger can open `/try` and hear a wallet and a chart.
+- [ ] A real swap works end-to-end on mainnet with signature announced.
+- [ ] A real limit order is created and cancelled.
+- [ ] Safety lab 7/7 blocked live.
+- [ ] Every invariant in §11 has a passing test.
+- [ ] Two users signed in at the same time each see only their own data.
+- [ ] Automated accessibility audit: 0 critical/serious on all screens.
+- [ ] Clean clone → install → verify passes; quickstart works as written.
+- [ ] Video ≤ 3 min; real swap uncut.
+- [ ] §17, REAL_VS_MOCKED.md, banners, README and submission agree.
+- [ ] PROJECT_STATE.md is current.
+
+---
+
+## 31. Submission fields and deliverables
+
+| Field | Answer / source |
+|---|---|
+| Live app / demo link | [ ] |
+| Public GitHub repo | https://github.com/london160771/earshot |
+| Demo video (≤ 3 min, public link) | [ ] |
+| README: setup, `.env.example`, "How CoinGecko API is used", "How Solana is used", 2–4 screenshots/GIFs | README |
+| CoinGecko attribution wherever data is shown | UI footer |
+| Track | Consumer Apps |
+
+---
+
+## 32. Future story
+
+- **Roadmap:** test with blind users (r/Blind, AppleVis); native mobile with background audio; more languages and voices.
+- **Why others will need this:** every wallet will face accessibility rules and users who want hands-free crypto; Earshot's sonify core and safe-trade flow can become a library other wallets embed.
+
+---
+
+## 33. Open questions
+
+| # | Question | Owner | Decide by |
+|---|---|---|---|
+| 1 | Founder's personal reason for the story (true only) | Adesope | Before recording |
+| 2 | Which public wallet address to use for `/try` | Adesope | Phase 1 |
+| 3 | Gate 0 item 3 result (wallet pop-up with screen reader) | Adesope | Phase 5 |
