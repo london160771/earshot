@@ -1,4 +1,5 @@
 import { useApp } from '../appContext.js';
+import { Key } from './Key.jsx';
 
 function shortAddress(address) {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
@@ -20,8 +21,8 @@ export function AccountControls() {
   }
   return (
     <div className="account">
-      <button type="button" onClick={auth.startSignIn} aria-keyshortcuts="k">
-        Sign in with your wallet (K)
+      <button type="button" className="primary" onClick={auth.startSignIn} aria-keyshortcuts="k">
+        Sign in with your wallet <Key>K</Key>
       </button>
       {auth.choosing && (
         <ul className="wallet-choices" aria-label="Choose a wallet">

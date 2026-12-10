@@ -13,6 +13,7 @@ import { useVoiceInput } from './hooks/useVoiceInput.js';
 import { isTryMode, matchRoute } from './routing/routes.js';
 import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
+import { BrandMark } from './components/BrandMark.jsx';
 
 const LISTEN_PATH = '/';
 const COMMAND_FIELD = 'command-input';
@@ -151,19 +152,24 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
       <div className="app">
         <SkipLink />
         <header className="site-header">
-          <Banner tryMode={tryMode} />
-          <p className="brand">
-            <span className="brand-name">Earshot</span>
-            <span className="brand-tagline">Hear the market.</span>
-          </p>
+          <div className="brand-row">
+            <p className="brand">
+              <BrandMark />
+              <span className="brand-name">Earshot</span>
+              <span className="brand-tagline">Hear the market</span>
+            </p>
+            <Banner tryMode={tryMode} />
+          </div>
           <NavBar path={path} navigate={navigate} />
         </header>
-        <main id="main" tabIndex={-1}>
-          {helpOpen && <HelpPanel onClose={closeHelp} />}
-          <Screen />
-          <LastSaid />
-        </main>
-        <Footer />
+        <div className="workspace">
+          <main id="main" tabIndex={-1}>
+            {helpOpen && <HelpPanel onClose={closeHelp} />}
+            <Screen />
+            <LastSaid />
+          </main>
+          <Footer />
+        </div>
       </div>
     </AppContext.Provider>
   );

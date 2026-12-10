@@ -67,7 +67,12 @@ export function TradePanel() {
       {trade?.kind === 'swap' && trade.quote && <QuoteDetails quote={trade.quote} />}
       {flow.awaitingConfirm && (
         <div className="button-row">
-          <button type="button" onClick={flow.confirm} aria-keyshortcuts="Enter">
+          <button
+            type="button"
+            className="primary"
+            onClick={flow.confirm}
+            aria-keyshortcuts="Enter"
+          >
             {confirmLabel}
           </button>
           <button type="button" onClick={flow.cancel} aria-keyshortcuts="Escape">

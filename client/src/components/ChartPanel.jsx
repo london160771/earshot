@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../appContext.js';
 import { speakUsd, tokenName } from '../core/summary/speakable.js';
+import { ChartTrace } from './ChartTrace.jsx';
 
 const RANGES = [
   { value: 'day', label: 'Day' },
@@ -82,6 +83,7 @@ export function ChartPanel() {
         </div>
       </form>
       {chart.status === 'playing' && <p>Playing…</p>}
+      {chart.status === 'idle' && chart.shareable && <ChartTrace points={chart.shareable.points} />}
       {chart.status === 'idle' && chart.summary && <p className="read-back">{chart.summary}</p>}
       {chart.status === 'idle' && chart.shareable && (
         <div

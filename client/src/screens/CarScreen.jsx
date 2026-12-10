@@ -1,4 +1,5 @@
 import { useApp } from '../appContext.js';
+import { BrandMark } from '../components/BrandMark.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { VOICE_UNSUPPORTED } from '../speech/recognizer.js';
@@ -16,6 +17,7 @@ export function CarScreen() {
           aria-pressed={voice.listening}
           aria-describedby="car-hint"
         >
+          <BrandMark />
           {voice.listening ? 'Listening…' : 'Tap and speak'}
         </button>
       ) : (

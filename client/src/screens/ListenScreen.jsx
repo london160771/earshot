@@ -11,16 +11,22 @@ import { WalletPanel } from '../components/WalletPanel.jsx';
 export function ListenScreen() {
   return (
     <>
-      <ScreenHeading>Listen</ScreenHeading>
-      <p>Hear your wallet, charts and market moves. Press question mark to hear the shortcuts.</p>
-      <AccountControls />
+      <div className="screen-intro">
+        <ScreenHeading>Listen</ScreenHeading>
+        <p className="lead">
+          Hear your wallet, charts and market moves. Press question mark to hear the shortcuts.
+        </p>
+        <AccountControls />
+      </div>
       <CommandBar />
-      <WalletPanel />
-      <BriefPanel />
-      <ChartPanel />
-      <WatchlistPanel />
-      <RadioPanel />
-      <NewPoolPanel />
+      <div className="deck">
+        <WalletPanel />
+        <BriefPanel />
+        <ChartPanel />
+        <WatchlistPanel />
+        <RadioPanel />
+        <NewPoolPanel />
+      </div>
     </>
   );
 }

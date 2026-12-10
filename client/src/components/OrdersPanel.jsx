@@ -1,5 +1,6 @@
 import { useApp } from '../appContext.js';
 import { describeOrder } from '../core/trade/orderText.js';
+import { Key } from './Key.jsx';
 
 export function OrdersPanel() {
   const { orders, auth } = useApp();
@@ -11,7 +12,7 @@ export function OrdersPanel() {
         order fills while it is open. Jupiter&apos;s minimum order is $10.
       </p>
       <button type="button" onClick={orders.hear} aria-keyshortcuts="o" disabled={!auth.session}>
-        Hear my orders (O)
+        Hear my orders <Key>O</Key>
       </button>
       {orders.open.length > 0 && (
         <ol className="orders-list">

@@ -8,16 +8,22 @@ export function TradeScreen() {
   const { auth } = useApp();
   return (
     <>
-      <ScreenHeading>Trade</ScreenHeading>
-      <p>Nothing leaves your wallet until you have heard the full deal and said yes twice.</p>
-      {!auth.session && (
-        <p className="status-note">
-          Sign in with your wallet to swap (press K). Or open Try it to hear a read-only quote.
+      <div className="screen-intro">
+        <ScreenHeading>Trade</ScreenHeading>
+        <p className="lead">
+          Nothing leaves your wallet until you have heard the full deal and said yes twice.
         </p>
-      )}
+        {!auth.session && (
+          <p className="status-note">
+            Sign in with your wallet to swap (press K). Or open Try it to hear a read-only quote.
+          </p>
+        )}
+      </div>
       <CommandBar />
-      <TradePanel />
-      <OrdersPanel />
+      <div className="deck deck-trade">
+        <TradePanel />
+        <OrdersPanel />
+      </div>
     </>
   );
 }

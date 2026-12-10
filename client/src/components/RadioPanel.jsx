@@ -1,4 +1,5 @@
 import { useApp } from '../appContext.js';
+import { Key } from './Key.jsx';
 
 const MODES = [
   { value: 'wallet', label: 'My wallet and watchlist' },
@@ -13,7 +14,7 @@ export function RadioPanel() {
       <h2 id="radio-heading">Market Radio</h2>
       <p className="hint">Calm sound when prices are flat, busier when they move.</p>
       <button type="button" onClick={radio.toggle} aria-pressed={radio.on} aria-keyshortcuts="r">
-        Market Radio (R)
+        Market Radio <Key>R</Key>
       </button>
       <fieldset className="range-fieldset">
         <legend>Radio follows</legend>

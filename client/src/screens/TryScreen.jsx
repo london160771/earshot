@@ -12,21 +12,25 @@ import { TradePanel } from '../components/TradePanel.jsx';
 export function TryScreen() {
   return (
     <>
-      <ScreenHeading>Try it</ScreenHeading>
-      <p>
-        Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a real
-        quote and read-back only. The demo wallet is ready. Press W to hear it, or paste any Solana
-        wallet address.
-      </p>
-      <AddressForm />
+      <div className="screen-intro">
+        <ScreenHeading>Try it</ScreenHeading>
+        <p className="lead">
+          Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a
+          real quote and read-back only. The demo wallet is ready. Press W to hear it, or paste any
+          Solana wallet address.
+        </p>
+        <AddressForm />
+      </div>
       <CommandBar />
-      <WalletPanel />
-      <BriefPanel />
-      <ChartPanel />
-      <WatchlistPanel />
-      <RadioPanel />
-      <NewPoolPanel />
-      <TradePanel />
+      <div className="deck">
+        <WalletPanel />
+        <BriefPanel />
+        <ChartPanel />
+        <WatchlistPanel />
+        <RadioPanel />
+        <NewPoolPanel />
+        <TradePanel />
+      </div>
     </>
   );
 }
