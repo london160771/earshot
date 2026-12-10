@@ -1,5 +1,6 @@
 import { AccountControls } from '../components/AccountControls.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
+import { BriefPanel } from '../components/BriefPanel.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
@@ -14,6 +15,7 @@ export function ListenScreen() {
       <AccountControls />
       <CommandBar />
       <WalletPanel />
+      <BriefPanel />
       <ChartPanel />
       <WatchlistPanel />
       <RadioPanel />

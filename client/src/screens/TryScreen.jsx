@@ -1,5 +1,6 @@
 import { AddressForm } from '../components/AddressForm.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
+import { BriefPanel } from '../components/BriefPanel.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
@@ -19,6 +20,7 @@ export function TryScreen() {
       <AddressForm />
       <CommandBar />
       <WalletPanel />
+      <BriefPanel />
       <ChartPanel />
       <WatchlistPanel />
       <RadioPanel />

@@ -13,10 +13,6 @@ const SCREEN_READER_RATE = 'In screen reader mode, your screen reader sets the s
 const CAR_PATH = '/car';
 const LISTEN_PATH = '/';
 const NOTHING_TO_CHOOSE = 'There is nothing to choose right now.';
-const NOT_BUILT = Object.freeze({
-  'brief.play': 'The Morning Earful is not built yet.',
-});
-
 export function useCommandRouter({
   app,
   announce,
@@ -89,6 +85,9 @@ export function useCommandRouter({
           return app.trade.start('cancelOrder', slots);
         case 'order.list':
           return app.orders.hear();
+        case 'brief.play':
+          goToListening();
+          return app.brief.play();
         case 'car.toggle':
           return navigate(slots.on ? CAR_PATH : LISTEN_PATH);
         case 'control.repeat':
@@ -112,7 +111,7 @@ export function useCommandRouter({
         case 'control.help':
           return openHelp();
         default:
-          return announce(NOT_BUILT[intent] ?? NOT_UNDERSTOOD);
+          return announce(NOT_UNDERSTOOD);
       }
     },
     [

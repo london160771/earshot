@@ -121,12 +121,13 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
           return announce(TRADE_PROMPTS[shortcut.action]);
         case 'order.list':
           return app.orders.hear();
+        case 'brief.play':
+          goToListening();
+          return app.brief.play();
         case 'wallet.connect':
           return app.auth.session && app.auth.connectedAddress
             ? announce('You are already signed in.')
             : app.auth.startSignIn();
-        default:
-          announce(`${shortcut.label} is not built yet.`);
       }
     },
     [

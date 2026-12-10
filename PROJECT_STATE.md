@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 7 — F7 Morning Earful (PRD §27)
+- **Active phase:** Phase 8 — Polish, audit, docs (PRD §27)
 - **Status:** In progress
-- **Next step:** `/v1/me/brief` (wallet change since last brief, watchlist moves, top 3 movers), streak
+- **Next step:** full audit (axe on every screen, 390px), README/REAL_VS_MOCKED, deploy config files (no deploying), Checkpoint C
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -25,8 +25,8 @@
 | 3 — F4 Sound alerts + F8 Market Radio | Done | 2026-12-10 | 206d3af | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Done | 2026-12-10 | 0345991 | — |
 | 5 — F6 Safe swap | Done (real swap = manual task #4) | 2026-12-10 | dba1579 | B done |
-| 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | see build log | — |
-| 7 — F7 Morning Earful | Not started | | | — |
+| 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | ce4f10c | — |
+| 7 — F7 Morning Earful | Done | 2026-12-10 | see build log | — |
 | 8 — Polish, audit, docs | Not started | | | C |
 | 9 — P1: F11, F12, F13 | Not started | | | — |
 
@@ -35,7 +35,7 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 385 passed (server 156, client 229) | 2026-12-10 |
+| Tests | `npm test` | 397 passed (server 163, client 234) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
 | Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
@@ -49,9 +49,10 @@
 - Express 5 API with `GET /health` (`{ ok, providers }`, never returns secrets), CORS locked to `CLIENT_ORIGIN`, structured error envelope for all PRD §11.2 codes, fail-closed error handler.
 - React 19 app shell: skip link, banner (`REAL · SOLANA MAINNET` / `TRY IT · READ-ONLY` on `/try`), main menu for the 4 screens + `/try`, focus moves to the new heading on navigation, "Data by CoinGecko API" footer on every screen.
 - Announcer: screen reader mode writes only to ARIA live regions (INV-6); built-in voice mode queues speech without overlap; Escape stops speech.
-- Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
+- Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); every shortcut works.
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **Phase 7 (Morning Earful):** B, "morning brief" or the Play button. Under 60 s (≤ 150 words): wallet worth, change since your last brief, biggest wallet move, top 3 watchlist moves, top 3 Solana movers (CoinGecko trending), streak. Signed-in users get a daily streak (`/v1/me/brief`, once per day, per wallet); Try it and visitors get the brief without a streak. Verified live in Chromium on `/try`: "Your wallet is worth 39 cents. Biggest move: SOL, down 4.6 percent today. Top Solana movers today: QEPE up 1029 percent, …"; axe 0 violations, no overflow at 390px.
 - **Phase 6 (limit orders):** "sell my WIF if it hits 3 dollars", "buy 20 dollars of SOL if it drops to 120", "read my orders", "cancel order 1" (O and L keys too). One-time Jupiter login (a signed message, no fee) when first needed. Read-back states amount, value, direction (from the live price), current price and 30-day lifetime; two confirmations; the wallet signs the deposit; the order ID's transaction is linked. Cancel: read-back + two confirms, then the withdrawal is signed. Orders under $10 are refused before any login or signing (safety lab #6). Fills are announced while Earshot is open. Order records saved per wallet in MongoDB (`orders`). Verified live against Jupiter with a throwaway unfunded key through Earshot's own API: login, vault, history and the balance check.
 - **Phase 5 (safe swap):** `/v1/swap/quote` and `/v1/swap/execute` (Jupiter Swap v2). Trade state machine (PRD §11.1, illegal transitions throw, every transition logged). Read-back says amount in, its USD value (CoinGecko), estimated amount out, minimum, slippage, price impact, Jupiter fee and network fee. Two separate confirmations (Enter, the Confirm button, or "confirm"); a third over 5% price impact; quote older than 30 s → new quote read back; Escape/"cancel" stops before signing. Amounts in BigInt base units end to end. Signing via Wallet Standard `solana:signTransaction`; result announced with amount received and a short signature (full one + Solscan link on screen). Try it gives a real read-only quote and read-back, then says signing needs a wallet. Safety lab 1, 2, 3, 4, 5 (PEPE) and 7 are blocked in automated tests; 1, 2, 5, 7 also checked live in Chromium on `/try` with real data. Checkpoint B review done (see build log).
 - **Phase 4:** deterministic parser for every PRD §11.3 phrase (spoken numbers, "half", "all", "$5", mint addresses kept exact); asks for missing values; re-asks money commands under 0.75 confidence ("I heard 15 SOL. I'm not sure. Please say the amount again."). Speech recognition wrapper (Chrome/Edge/Safari) with plain error messages; Firefox shows "Voice input is not supported in this browser. Use the keys or type a command." "Say or type a command" box on Listen and Try it. Command router to every built feature (swap, orders, brief say "not built yet" until their phases). Voice speed (slower/faster) in built-in voice mode. Car and gym mode: one giant "Tap and speak" button; M or "car mode" / "exit car mode". Verified live in Chromium: 6 typed commands against real data; axe 0 violations on /car.
@@ -83,7 +84,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 | Hear the market | yes (wallet + chart + compare on `/try`) | no | |
 | Safe swap (real) | after manual task #4 passes | no | |
 | Safety lab | yes: items 1, 2, 3, 4, 5, 7 on `/try`; item 6 on `/trade` signed in ("buy 2 dollars of SOL if it drops to 120") | no | |
-| Daily habit | no | no | |
+| Daily habit | yes (alert chime, radio, Morning Earful on `/try`; streak needs sign-in) | no | |
 
 ## 8. Known issues and limitations
 
@@ -109,6 +110,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 7 done.** Server: `core/streak.js`, `routes/brief.js`, `briefs` in stores. Client: `core/brief/briefText.js`, `hooks/useBrief.js`, `components/BriefPanel.jsx` on Listen and Try it; B shortcut. All shortcuts now work (no "not built yet" left). Tests: 397 passed (server 163, client 234); verify exit 0. PRD §16: 4 decisions (route name fixed to `/v1/me/brief`). Next: Phase 8.
 - **2026-12-10 — Phase 6 done.** Server: `providers/{jupiterHttp,jupiterTrigger}.js` (shared 1 req/s Jupiter queue), `services/{triggerAuth,orderService,orderDraft}.js`, `routes/orders.js`, `orders` in stores. Client: swap engine generalised to `hooks/trade/*` (one state machine for swap, limit order and cancel), `core/trade/orderText.js`, `hooks/useOrders.js` (list + fill announcements), `components/{TradePanel,OrdersPanel}.jsx`. Tests: 385 passed (server 156, client 229); verify exit 0. Live: Jupiter login, vault registration and order history through `/v1/me/orders*` with a throwaway key. PRD §16: 7 decisions. Manual task #5 is ready. Next: Phase 7.
 - **2026-12-10 — Phase 5 done + Checkpoint B.** Server: `providers/jupiter.js`, `core/{requestGate,transactionMessage}.js`, `services/{swapService,swapQuote}.js`, `routes/swap.js`, strict token matching for trades, token decimals in metadata. Client: `core/trade/*` (state machine, read-back, units, amount), `hooks/{useSwap,useSwapSigning,resolveSwap}.js`, `components/SwapPanel.jsx`, Trade screen, Enter = confirm, "choose N". Checkpoint B review found and fixed: (1) a timed-out execute would have said "nothing was sent" although the swap may have landed — now says the result is unknown and to check the wallet; (2) a swap started in Try it could be re-quoted for the real wallet after leaving Try it — any open swap is now dropped when the mode or session changes; (3) a held Enter key could count as two confirmations — confirms need 600 ms between attempts. Also fixed `npm run dev` crashing when there is no `.env` file. Tests: 363 passed (server 140, client 223); verify exit 0; axe 0 serious with a read-back shown. Live: `/try` lab 1 ("You only have 0.006557436 SOL. Nothing was sent."), lab 5 (PEPE: 5 options read), lab 7, two Enters → read-only end; real read-back for a pasted wallet: "Swap 5 USDC, worth about $5.00, for about 25.16 JUP …". PRD §16: 9 decisions. Next: Phase 6.
 - **2026-12-10 — Phase 4 done.** Client: `core/parser/*`, `speech/recognizer.js`, `hooks/{useCommandRouter,useVoiceInput,useVoiceRate}.js`, `components/CommandBar.jsx`, `screens/CarScreen.jsx`, fixture `parser-cases.json`. Tests: 307 passed (server 115, client 192); verify exit 0. PRD §16: confidence scope, command box, empty buy-order amount. Limitation: real microphone input can't be tested in the cloud sandbox (manual task #6 covers it). Next: Phase 5.

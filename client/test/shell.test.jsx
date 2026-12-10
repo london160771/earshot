@@ -62,16 +62,6 @@ describe('app shell', () => {
     expect(screen.queryByRole('region', { name: 'Keyboard shortcuts' })).toBeNull();
   });
 
-  it('announces honestly when a feature is not built yet', async () => {
-    const user = userEvent.setup();
-    renderAt('/');
-    await user.keyboard('b');
-    await act(() => new Promise((r) => setTimeout(r, 80)));
-    expect(screen.getByTestId('live-polite').textContent).toBe(
-      'Play the Morning Earful is not built yet.',
-    );
-  });
-
   it('navigates by the main menu and moves focus to the new heading', async () => {
     const user = userEvent.setup();
     renderAt('/');

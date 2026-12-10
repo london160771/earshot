@@ -35,6 +35,8 @@ export const earshotApi = {
     ),
   swapQuote: (body) => request('/v1/swap/quote', { method: 'POST', body }),
   swapExecute: (body) => request('/v1/swap/execute', { method: 'POST', body }),
+  getBrief: (date) => request(`/v1/me/brief?date=${encodeURIComponent(date)}`),
+  recordBrief: (date) => request('/v1/me/brief', { method: 'POST', body: { date } }),
   ordersAuth: (body) => request('/v1/me/orders/auth', { method: 'POST', body }),
   getOrders: () => request('/v1/me/orders'),
   draftOrder: (body) => request('/v1/me/orders', { method: 'POST', body }),

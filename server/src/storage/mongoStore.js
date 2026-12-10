@@ -11,6 +11,7 @@ export function createMongoStore(uri) {
   const profiles = db.collection('profiles');
   const watchlists = db.collection('watchlists');
   const orders = db.collection('orders');
+  const briefs = db.collection('briefs');
 
   return {
     async init() {
@@ -24,6 +25,7 @@ export function createMongoStore(uri) {
         watchlists.createIndex({ wallet: 1, mint: 1 }, { unique: true }),
         orders.createIndex({ orderId: 1 }, { unique: true }),
         orders.createIndex({ wallet: 1, createdAt: -1 }),
+        briefs.createIndex({ wallet: 1, date: 1 }, { unique: true }),
       ]);
     },
     async ping() {
@@ -63,6 +65,22 @@ export function createMongoStore(uri) {
           { $set: { lastSeenAt: now }, $setOnInsert: { wallet, createdAt: now } },
           { upsert: true },
         );
+      },
+    },
+    briefs: {
+      async record({ wallet, date, totalUsd, playedAt }) {
+        await briefs.updateOne(
+          { wallet, date },
+          { $setOnInsert: { wallet, date, totalUsd, playedAt } },
+          { upsert: true },
+        );
+      },
+      async recent(wallet, limit) {
+        return briefs
+          .find({ wallet }, { projection: { _id: 0, date: 1, totalUsd: 1 } })
+          .sort({ date: -1 })
+          .limit(limit)
+          .toArray();
       },
     },
     orders: {

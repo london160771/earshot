@@ -5,6 +5,7 @@ import { clientKey, rateLimit } from './middleware/rateLimit.js';
 import { rejectCrossSiteWrites } from './middleware/sameOrigin.js';
 import { attachSession } from './middleware/session.js';
 import { authRouter } from './routes/auth.js';
+import { briefRouter } from './routes/brief.js';
 import { healthRouter } from './routes/health.js';
 import { marketRouter } from './routes/market.js';
 import { meRouter } from './routes/me.js';
@@ -47,6 +48,7 @@ export function createApp({
     app.use(authRouter({ store, config, secret, now, challengeLimiter }));
     app.use(meRouter({ store, now }));
     app.use(walletRouter({ walletService, demoWalletAddress: config.demoWalletAddress }));
+    app.use(briefRouter({ store, walletService, now }));
     if (market && coingecko) {
       app.use(marketRouter({ market, coingecko }));
       app.use(pricesRouter({ market, coingecko }));

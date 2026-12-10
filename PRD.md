@@ -422,6 +422,10 @@ No extra MVP endpoints beyond this table.
 | 2026-12-10 | Orders expire after 30 days (Jupiter needs `expiresAt`); "sell my X if…" sells all of X for USDC (USDC sells for SOL); "buy N dollars of X if…" spends USDC (or SOL) | Simple defaults that the read-back states |
 | 2026-12-10 | Cancelling reads the order back and needs two confirmations **before** Earshot asks Jupiter to stop it, because Jupiter stops the order as soon as the cancel starts. If the user then rejects the withdrawal in the wallet, Earshot says the order is stopped and the tokens are still in the order vault | INV-2 applies to the withdrawal too; honest about the in-between state |
 | 2026-12-10 | Fill announcements: while Earshot is open and the user has open orders, the browser checks `/v1/me/orders` every 60 s and announces any order that moved to `filled` | No background service in the MVP; the read-back tells the user it only announces while Earshot is open |
+| 2026-12-10 | Phase 7 uses `/v1/me/brief` (as in §14), not `/v1/brief/:wallet` (old §27 text) | A wallet in the URL would break INV-10 |
+| 2026-12-10 | The brief is assembled in the browser from public live data (`/v1/wallet`, `/v1/prices`, `/v1/market/movers`), so visitors and Try it get it too. `/v1/me/brief` only holds the private part: `GET ?date=` → `{ streak, lastBrief }`, `POST { date }` records today once (the server reads the wallet total itself) | One builder for everyone; the server never trusts a client total |
+| 2026-12-10 | Streak day = the user's local calendar date (`YYYY-MM-DD`); the server accepts only dates within one day of its own clock. Streak = consecutive days ending today, or yesterday if today isn't played yet | A morning habit follows the user's own day; the skew limit stops date games |
+| 2026-12-10 | "Under 60 s" is enforced as at most 150 words (speech at about 150 words a minute): wallet total, change since the last brief, biggest wallet move (24 h), top 3 watchlist moves, top 3 trending movers by 24 h change, streak | Tested with worst-case long names |
 | 2026-12-10 | Confidence check (INV-3) applies to money intents (swap, limit order, cancel order): below 0.75 Earshot repeats what it heard and asks again. Listening commands (charts, wallet, radio) run at any confidence because they move no money. A browser that reports confidence 0 (some Safari versions) therefore always re-asks money commands — fail closed | INV-3 is about money values; re-asking for "play SOL day" would only add friction |
 | 2026-12-10 | Every screen with listening features has a "Say or type a command" box; the same deterministic parser handles typed and spoken text | Keyboard-only and Firefox users get the full grammar; the judge path says "say or type" |
 | 2026-12-10 | "buy SOL if it drops to 120" has no amount, so the parser leaves the amount empty and Phase 6 asks for it; "sell my WIF if …" means all of it | INV-3: never fill in a money value |
@@ -612,7 +616,7 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 - **Acceptance:** order created and cancelled for real (manual task, non-blocking); `order_below_minimum` enforced; same read-back + double confirm.
 
 ### Phase 7 — F7 Morning Earful
-- **Scope:** `/v1/market/movers`, `/v1/brief/:wallet`, brief text builder (≤ 60 s), streak.
+- **Scope:** `/v1/market/movers`, `/v1/me/brief` (session wallet, INV-10; see §16), brief text builder (≤ 60 s), streak.
 - **Acceptance:** brief plays with real data; streak increments once per day.
 - **Tests:** brief builder length/content, streak logic.
 
