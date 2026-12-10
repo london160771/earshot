@@ -35,6 +35,14 @@ export const earshotApi = {
     ),
   swapQuote: (body) => request('/v1/swap/quote', { method: 'POST', body }),
   swapExecute: (body) => request('/v1/swap/execute', { method: 'POST', body }),
+  ordersAuth: (body) => request('/v1/me/orders/auth', { method: 'POST', body }),
+  getOrders: () => request('/v1/me/orders'),
+  draftOrder: (body) => request('/v1/me/orders', { method: 'POST', body }),
+  createOrder: (body) => request('/v1/me/orders', { method: 'POST', body }),
+  startCancelOrder: (id) =>
+    request(`/v1/me/orders?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  confirmCancelOrder: (id, body) =>
+    request(`/v1/me/orders?id=${encodeURIComponent(id)}`, { method: 'DELETE', body }),
   getPrices: (mints) => request(`/v1/prices?mints=${mints.map(encodeURIComponent).join(',')}`),
   getMovers: () => request('/v1/market/movers'),
   getWatchlist: () => request('/v1/me/watchlist'),

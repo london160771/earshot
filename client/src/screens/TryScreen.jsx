@@ -5,7 +5,7 @@ import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { WatchlistPanel } from '../components/WatchlistPanel.jsx';
 import { WalletPanel } from '../components/WalletPanel.jsx';
-import { SwapPanel } from '../components/SwapPanel.jsx';
+import { TradePanel } from '../components/TradePanel.jsx';
 
 export function TryScreen() {
   return (
@@ -22,7 +22,7 @@ export function TryScreen() {
       <ChartPanel />
       <WatchlistPanel />
       <RadioPanel />
-      <SwapPanel />
+      <TradePanel />
     </>
   );
 }

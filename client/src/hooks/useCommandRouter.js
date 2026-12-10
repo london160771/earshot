@@ -14,9 +14,6 @@ const CAR_PATH = '/car';
 const LISTEN_PATH = '/';
 const NOTHING_TO_CHOOSE = 'There is nothing to choose right now.';
 const NOT_BUILT = Object.freeze({
-  'order.create': 'Limit orders are not built yet.',
-  'order.list': 'Limit orders are not built yet.',
-  'order.cancel': 'Limit orders are not built yet.',
   'brief.play': 'The Morning Earful is not built yet.',
 });
 
@@ -83,7 +80,15 @@ export function useCommandRouter({
           return slots.on ? app.radio.start(slots.mode) : app.radio.stop();
         case 'swap.start':
           goToTrading();
-          return app.swap.start(slots);
+          return app.trade.start('swap', slots);
+        case 'order.create':
+          goToTrading();
+          return app.trade.start('order', slots);
+        case 'order.cancel':
+          goToTrading();
+          return app.trade.start('cancelOrder', slots);
+        case 'order.list':
+          return app.orders.hear();
         case 'car.toggle':
           return navigate(slots.on ? CAR_PATH : LISTEN_PATH);
         case 'control.repeat':
@@ -98,12 +103,12 @@ export function useCommandRouter({
         case 'control.cancel':
           stop();
           app.chart.stop();
-          if (app.swap.cancel()) return;
+          if (app.trade.cancel()) return;
           return announce('Cancelled. Nothing was sent.');
         case 'control.confirm':
-          return app.swap.confirm() || announce(NOTHING_TO_CONFIRM);
+          return app.trade.confirm() || announce(NOTHING_TO_CONFIRM);
         case 'control.choose':
-          return app.swap.choose(slots.index) || announce(NOTHING_TO_CHOOSE);
+          return app.trade.choose(slots.index) || announce(NOTHING_TO_CHOOSE);
         case 'control.help':
           return openHelp();
         default:

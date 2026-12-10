@@ -4,8 +4,9 @@ export function createMemoryStore() {
   const users = new Map();
   const profiles = new Map();
   const watchlists = [];
+  const orders = [];
   return {
-    data: { challenges, sessions, users, profiles, watchlists },
+    data: { challenges, sessions, users, profiles, watchlists, orders },
     challenges: {
       async create(record) {
         challenges.set(record.nonce, { ...record, used: false });
@@ -36,6 +37,15 @@ export function createMemoryStore() {
           createdAt: users.get(wallet)?.createdAt ?? now,
           lastSeenAt: now,
         });
+      },
+    },
+    orders: {
+      async add(record) {
+        if (!orders.some((o) => o.orderId === record.orderId)) orders.push({ ...record });
+      },
+      async updateStatus(wallet, orderId, status) {
+        const order = orders.find((o) => o.wallet === wallet && o.orderId === orderId);
+        if (order) order.status = status;
       },
     },
     watchlists: {

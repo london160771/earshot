@@ -1,7 +1,6 @@
 import { isSolanaAddress } from '../core/address.js';
 import { sameMessage } from '../core/transactionMessage.js';
 import { EarshotError } from '../errors.js';
-import { SOL_DECIMALS, WSOL_MINT } from '../providers/solana.js';
 import {
   HIGH_PRICE_IMPACT_PCT,
   assertCovered,
@@ -10,6 +9,8 @@ import {
   networkFeeLamports,
   parseAmountIn,
   priceImpactPercent,
+  orEmpty,
+  tokenInfo,
   valueUsd,
 } from './swapQuote.js';
 
@@ -25,25 +26,6 @@ const UNCONFIRMED = Object.freeze({
 function mintFrom(value) {
   if (!isSolanaAddress(value)) throw new EarshotError('unknown_token');
   return value;
-}
-
-async function orEmpty(promise) {
-  try {
-    return await promise;
-  } catch {
-    return {};
-  }
-}
-
-function tokenInfo(mint, meta, fallbackDecimals) {
-  if (mint === WSOL_MINT) return { mint, symbol: 'SOL', name: 'Solana', decimals: SOL_DECIMALS };
-  const decimals = fallbackDecimals ?? meta?.decimals ?? null;
-  if (decimals === null) {
-    throw new EarshotError('unknown_token', {
-      message: "I couldn't read that token's details, so I won't trade it.",
-    });
-  }
-  return { mint, symbol: meta?.symbol ?? null, name: meta?.name ?? null, decimals };
 }
 
 export function createSwapService({ solana, coingecko, jupiter, now = Date.now }) {

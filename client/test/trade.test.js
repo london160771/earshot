@@ -11,6 +11,7 @@ import {
 } from '../src/core/trade/stateMachine.js';
 import { formatUnits, parseUnits } from '../src/core/trade/units.js';
 import { base64ToBytes, bytesToBase64 } from '../src/core/trade/base64.js';
+import { buildOrdersSummary, openOrders } from '../src/core/trade/orderText.js';
 
 const SOL = { mint: KNOWN_TOKENS.sol.mint, symbol: 'SOL', decimals: 9 };
 const USDC = { mint: KNOWN_TOKENS.usdc.mint, symbol: 'USDC', decimals: 6 };
@@ -213,5 +214,29 @@ describe('read-back text', () => {
     expect(buildResult(QUOTE, { signature: 'ABCDEFGHWXYZ', amountOut: '150100000' })).toBe(
       'Done. You swapped 1 SOL and received 150.1 USDC. Transaction ABCD … WXYZ. Say repeat to hear this again.',
     );
+  });
+});
+
+describe('order text', () => {
+  const order = (id, state, createdAt) => ({
+    id,
+    state,
+    createdAt,
+    inputSymbol: 'BONK',
+    outputSymbol: 'USDC',
+    triggerSymbol: 'BONK',
+    inputDecimals: 5,
+    amountIn: '100000000000',
+    triggerPriceUsd: 0.00003,
+    triggerCondition: 'below',
+  });
+
+  it('numbers open orders oldest first and skips closed ones', () => {
+    const list = [order('b', 'open', 2), order('x', 'filled', 0), order('a', 'pending', 1)];
+    expect(openOrders(list).map((o) => o.id)).toEqual(['a', 'b']);
+    expect(buildOrdersSummary(list)).toBe(
+      'You have 2 open limit orders. 1: swap 1,000,000 BONK for USDC when BONK falls to $0.00003. 2: swap 1,000,000 BONK for USDC when BONK falls to $0.00003.',
+    );
+    expect(buildOrdersSummary([order('x', 'cancelled', 0)])).toBe('You have no open limit orders.');
   });
 });

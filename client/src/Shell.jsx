@@ -18,7 +18,10 @@ const LISTEN_PATH = '/';
 const COMMAND_FIELD = 'command-input';
 const CAR_PATH = '/car';
 const TRADE_PATH = '/trade';
-const SWAP_PROMPT = 'Swap. Say or type a swap, for example: swap 1 SOL to USDC.';
+const TRADE_PROMPTS = Object.freeze({
+  'swap.start': 'Swap. Say or type a swap, for example: swap 1 SOL to USDC.',
+  'order.create': 'Limit order. Say or type one, for example: sell my WIF if it hits 3 dollars.',
+});
 const PROMPTS = Object.freeze({
   'chart.play': {
     field: 'chart-token',
@@ -98,7 +101,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         case 'control.stop':
           stop();
           app.chart.stop();
-          app.swap.cancel();
+          app.trade.cancel();
           if (helpOpen) closeHelp();
           return;
         case 'wallet.read':
@@ -109,12 +112,15 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         case 'car.toggle':
           return navigate(path === CAR_PATH ? LISTEN_PATH : CAR_PATH);
         case 'control.confirm':
-          app.swap.confirm();
+          app.trade.confirm();
           return;
         case 'swap.start':
+        case 'order.create':
           goToTrading();
           setTimeout(() => document.getElementById(COMMAND_FIELD)?.focus(), 0);
-          return announce(SWAP_PROMPT);
+          return announce(TRADE_PROMPTS[shortcut.action]);
+        case 'order.list':
+          return app.orders.hear();
         case 'wallet.connect':
           return app.auth.session && app.auth.connectedAddress
             ? announce('You are already signed in.')

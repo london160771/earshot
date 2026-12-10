@@ -7,14 +7,14 @@ export function CommandBar({
   label = 'Say or type a command',
   explainUnsupported = true,
 }) {
-  const { runCommand, voice, swap } = useApp();
+  const { runCommand, voice, trade } = useApp();
   const [text, setText] = useState('');
 
   const submit = (event) => {
     event.preventDefault();
     const command = text.trim();
     setText('');
-    if (!command && swap.awaitingConfirm) return runCommand('confirm');
+    if (!command && trade.awaitingConfirm) return runCommand('confirm');
     runCommand(command);
   };
 

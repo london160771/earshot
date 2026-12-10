@@ -1,39 +1,42 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ApiError, earshotApi } from '../api/earshotApi.js';
-import { spokenError } from '../core/errorEnvelope.js';
-import { describeChoices } from '../core/tokens.js';
+import { ApiError } from '../../api/earshotApi.js';
+import { spokenError } from '../../core/errorEnvelope.js';
+import { describeChoices } from '../../core/tokens.js';
+import { EXPIRED_REQUOTE, confirmPrompt } from '../../core/trade/readBack.js';
 import {
-  buildReadBack,
-  buildResult,
-  confirmPrompt,
-  EXPIRED_REQUOTE,
-} from '../core/trade/readBack.js';
-import {
+  TRADE_STATES,
   createTrade,
   isActive,
   isAwaitingConfirm,
   readyToSign,
   transition,
-  TRADE_STATES,
-} from '../core/trade/stateMachine.js';
-import { resolveSwap } from './resolveSwap.js';
-import { useSwapSigning } from './useSwapSigning.js';
+} from '../../core/trade/stateMachine.js';
+import { cancelOrderKind, orderKind } from './orderKinds.js';
+import { useSubmitTrade } from './submitTrade.js';
+import { swapKind } from './swapKind.js';
 
+const KINDS = Object.freeze({ swap: swapKind, order: orderKind, cancelOrder: cancelOrderKind });
 const CHOOSE_ENDING = 'Say choose and a number, or say cancel.';
-const BUSY = 'A swap is already waiting. Confirm it or cancel it first.';
+const BUSY = 'Something is already waiting for your confirmation. Confirm it or cancel it first.';
 const NEED_SIGN_IN =
-  'Sign in with your wallet to swap. Press K. Or open Try it to hear a read-only quote.';
+  'Sign in with your wallet to trade. Press K. Or open Try it to hear a read-only swap quote.';
+const NEED_REAL_WALLET =
+  'Limit orders need your own signed-in wallet. Leave Try it, then press K to sign in.';
 const CANCELLED = 'Cancelled. Nothing was sent.';
-const IN_WALLET = 'The swap is already in your wallet. Reject it there to stop it.';
+const IN_WALLET = 'This is already with your wallet. Reject it there to stop it.';
 
-function envelopeOf(err) {
-  return err instanceof ApiError ? err.envelope : null;
+function inWallet(t) {
+  return t.state === TRADE_STATES.SIGNING || t.state === TRADE_STATES.SUBMITTED;
 }
 
-export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
+export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
   const tradeRef = useRef(null);
   const [trade, setTrade] = useState(null);
   const [choice, setChoice] = useState(null);
+  const ctx = useMemo(
+    () => ({ target, readOnly, auth, announce }),
+    [target, readOnly, auth, announce],
+  );
 
   const commit = useCallback((next) => {
     tradeRef.current = next;
@@ -48,11 +51,11 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
 
   const fail = useCallback(
     (id, err) => {
-      const t = current(id);
-      const envelope = envelopeOf(err);
+      const envelope = err instanceof ApiError ? err.envelope : null;
       announce(envelope ? spokenError(envelope) : 'Something went wrong. Nothing was sent.', {
         assertive: true,
       });
+      const t = current(id);
       if (t) commit(transition(t, { type: 'FAIL', now: now(), error: envelope }));
     },
     [announce, commit, current, now],
@@ -60,37 +63,36 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
 
   const requestQuote = useCallback(
     async (id, resolved) => {
+      const t0 = current(id);
+      if (!t0) return;
+      const kind = KINDS[t0.kind];
       try {
-        const quote = await earshotApi.swapQuote({
-          mintIn: resolved.mintIn,
-          mintOut: resolved.mintOut,
-          amountIn: resolved.amountIn.toString(),
-          ...(readOnly ? { address: target } : {}),
-        });
+        const quote = await kind.quote(resolved, ctx);
         const t = current(id);
         if (!t) return;
         const quoted = transition({ ...t, resolved }, { type: 'QUOTED', quote, now: now() });
-        announce(buildReadBack(quote));
+        announce(kind.readBack(quote));
         commit(transition(quoted, { type: 'READ_BACK', now: now() }));
       } catch (err) {
         fail(id, err);
       }
     },
-    [readOnly, target, current, announce, commit, fail, now],
+    [ctx, current, announce, commit, fail, now],
   );
 
-  const sign = useSwapSigning({ announce, auth, commit, current, fail, now });
+  const submit = useSubmitTrade({ announce, ctx, kinds: KINDS, commit, current, fail, now });
 
   const start = useCallback(
-    async (slots) => {
+    async (kindName, slots) => {
+      const kind = KINDS[kindName];
       if (isActive(tradeRef.current)) return announce(BUSY);
+      if (kind.needsSession && readOnly) return announce(NEED_REAL_WALLET);
       if (!target) return announce(NEED_SIGN_IN);
       setChoice(null);
-      const started = commit({ ...createTrade(slots, now()), id: now() });
-      announce('Getting a quote.');
+      const started = commit({ ...createTrade(slots, now()), id: now(), kind: kindName });
+      announce(kind.startText);
       try {
-        const wallet = await earshotApi.getWallet(target);
-        const result = await resolveSwap(slots, wallet.holdings);
+        const result = await kind.prepare(slots, ctx);
         if (!current(started.id)) return;
         if (result.status === 'ask') {
           announce(result.message);
@@ -105,7 +107,7 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
         fail(started.id, err);
       }
     },
-    [target, announce, commit, current, requestQuote, fail, now],
+    [readOnly, target, ctx, announce, commit, current, requestQuote, fail, now],
   );
 
   const choose = useCallback(
@@ -117,7 +119,8 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
         return true;
       }
       setChoice(null);
-      requestQuote(choice.id, { ...choice.partial, mintOut: picked.mint });
+      const kind = KINDS[tradeRef.current.kind];
+      requestQuote(choice.id, kind.choose(choice.partial, picked));
       return true;
     },
     [choice, current, announce, requestQuote],
@@ -134,14 +137,14 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
     }
     const prompt = confirmPrompt(next.outcome);
     if (prompt) announce(prompt);
-    else if (readyToSign(next, now())) sign(next);
+    else if (readyToSign(next, now())) submit(next);
     return true;
-  }, [announce, commit, requestQuote, sign, now]);
+  }, [announce, commit, requestQuote, submit, now]);
 
   const cancel = useCallback(() => {
     const t = tradeRef.current;
     if (!isActive(t)) return false;
-    if (t.state === TRADE_STATES.SIGNING || t.state === TRADE_STATES.SUBMITTED) {
+    if (inWallet(t)) {
       announce(IN_WALLET);
       return true;
     }
@@ -154,19 +157,21 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
   const abandon = useCallback(() => {
     const t = tradeRef.current;
     setChoice(null);
-    if (!isActive(t) || t.state === TRADE_STATES.SIGNING || t.state === TRADE_STATES.SUBMITTED)
-      return;
-    commit(transition(t, { type: 'CANCEL', now: now() }));
+    if (isActive(t) && !inWallet(t)) commit(transition(t, { type: 'CANCEL', now: now() }));
   }, [commit, now]);
 
-  const resultText =
-    trade?.state === TRADE_STATES.DONE ? buildResult(trade.quote, trade.result) : null;
+  const done = trade?.state === TRADE_STATES.DONE;
+  const resultText = done ? KINDS[trade.kind].resultText(trade.quote, trade.result) : null;
+  const resultLink = done ? KINDS[trade.kind].resultLink(trade.result) : null;
+  const readBackText = trade?.quote ? KINDS[trade.kind].readBack(trade.quote) : null;
 
   return useMemo(
     () => ({
       trade,
       choice,
       resultText,
+      resultLink,
+      readBackText,
       awaitingConfirm: isAwaitingConfirm(trade),
       start,
       choose,
@@ -174,6 +179,6 @@ export function useSwap({ announce, target, readOnly, auth, now = Date.now }) {
       cancel,
       abandon,
     }),
-    [trade, choice, resultText, start, choose, confirm, cancel, abandon],
+    [trade, choice, resultText, resultLink, readBackText, start, choose, confirm, cancel, abandon],
   );
 }

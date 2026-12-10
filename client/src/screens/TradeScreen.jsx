@@ -1,7 +1,8 @@
 import { useApp } from '../appContext.js';
 import { CommandBar } from '../components/CommandBar.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
-import { SwapPanel } from '../components/SwapPanel.jsx';
+import { OrdersPanel } from '../components/OrdersPanel.jsx';
+import { TradePanel } from '../components/TradePanel.jsx';
 
 export function TradeScreen() {
   const { auth } = useApp();
@@ -15,8 +16,8 @@ export function TradeScreen() {
         </p>
       )}
       <CommandBar />
-      <SwapPanel />
-      <p className="status-note">Limit orders are not built yet.</p>
+      <TradePanel />
+      <OrdersPanel />
     </>
   );
 }

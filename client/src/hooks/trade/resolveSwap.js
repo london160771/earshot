@@ -1,23 +1,23 @@
-import { earshotApi } from '../api/earshotApi.js';
-import { amountInBaseUnits, spendable } from '../core/trade/amountIn.js';
-import { KNOWN_TOKENS } from '../core/trade/config.js';
-import { parseUnits } from '../core/trade/units.js';
-import { isSolanaAddress } from '../core/base58.js';
-import { tokenName } from '../core/summary/speakable.js';
-import { findHolding } from '../core/tokens.js';
+import { earshotApi } from '../../api/earshotApi.js';
+import { amountInBaseUnits, spendable } from '../../core/trade/amountIn.js';
+import { KNOWN_TOKENS } from '../../core/trade/config.js';
+import { parseUnits } from '../../core/trade/units.js';
+import { isSolanaAddress } from '../../core/base58.js';
+import { tokenName } from '../../core/summary/speakable.js';
+import { findHolding } from '../../core/tokens.js';
 
 const NEED_FUNDS = 'You need SOL or USDC to buy with. Nothing was sent.';
 
 const known = (text) => KNOWN_TOKENS[(text ?? '').toLowerCase()] ?? null;
 
-function buyingHolding(holdings, amount) {
+export function buyingHolding(holdings, amount) {
   const usdc = holdings.find((h) => h.mint === KNOWN_TOKENS.usdc.mint);
   const wanted = parseUnits(amount.value, KNOWN_TOKENS.usdc.decimals);
   if (usdc && wanted !== null && spendable(usdc) >= wanted) return usdc;
   return holdings.find((h) => h.native) ?? usdc ?? null;
 }
 
-async function outputMint(text, holdings) {
+export async function outputMint(text, holdings) {
   if (!text) return { status: 'one', mint: KNOWN_TOKENS.usdc.mint };
   const held = findHolding(holdings, text);
   if (held) return { status: 'one', mint: held.mint };

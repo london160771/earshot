@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 6 — F10 Voice limit orders (PRD §27)
+- **Active phase:** Phase 7 — F7 Morning Earful (PRD §27)
 - **Status:** In progress
-- **Next step:** Jupiter Trigger v2 auth, create/list/cancel orders, `order_below_minimum`
+- **Next step:** `/v1/me/brief` (wallet change since last brief, watchlist moves, top 3 movers), streak
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -24,8 +24,8 @@
 | 2 — F3 Hear a chart | Done | 2026-12-10 | f4b135a | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Done | 2026-12-10 | 206d3af | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Done | 2026-12-10 | 0345991 | — |
-| 5 — F6 Safe swap | Done (real swap = manual task #4) | 2026-12-10 | see build log | B done |
-| 6 — F10 Voice limit orders | Not started | | | — |
+| 5 — F6 Safe swap | Done (real swap = manual task #4) | 2026-12-10 | dba1579 | B done |
+| 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | see build log | — |
 | 7 — F7 Morning Earful | Not started | | | — |
 | 8 — Polish, audit, docs | Not started | | | C |
 | 9 — P1: F11, F12, F13 | Not started | | | — |
@@ -35,7 +35,7 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 363 passed (server 140, client 223) | 2026-12-10 |
+| Tests | `npm test` | 385 passed (server 156, client 229) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
 | Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
@@ -52,6 +52,7 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **Phase 6 (limit orders):** "sell my WIF if it hits 3 dollars", "buy 20 dollars of SOL if it drops to 120", "read my orders", "cancel order 1" (O and L keys too). One-time Jupiter login (a signed message, no fee) when first needed. Read-back states amount, value, direction (from the live price), current price and 30-day lifetime; two confirmations; the wallet signs the deposit; the order ID's transaction is linked. Cancel: read-back + two confirms, then the withdrawal is signed. Orders under $10 are refused before any login or signing (safety lab #6). Fills are announced while Earshot is open. Order records saved per wallet in MongoDB (`orders`). Verified live against Jupiter with a throwaway unfunded key through Earshot's own API: login, vault, history and the balance check.
 - **Phase 5 (safe swap):** `/v1/swap/quote` and `/v1/swap/execute` (Jupiter Swap v2). Trade state machine (PRD §11.1, illegal transitions throw, every transition logged). Read-back says amount in, its USD value (CoinGecko), estimated amount out, minimum, slippage, price impact, Jupiter fee and network fee. Two separate confirmations (Enter, the Confirm button, or "confirm"); a third over 5% price impact; quote older than 30 s → new quote read back; Escape/"cancel" stops before signing. Amounts in BigInt base units end to end. Signing via Wallet Standard `solana:signTransaction`; result announced with amount received and a short signature (full one + Solscan link on screen). Try it gives a real read-only quote and read-back, then says signing needs a wallet. Safety lab 1, 2, 3, 4, 5 (PEPE) and 7 are blocked in automated tests; 1, 2, 5, 7 also checked live in Chromium on `/try` with real data. Checkpoint B review done (see build log).
 - **Phase 4:** deterministic parser for every PRD §11.3 phrase (spoken numbers, "half", "all", "$5", mint addresses kept exact); asks for missing values; re-asks money commands under 0.75 confidence ("I heard 15 SOL. I'm not sure. Please say the amount again."). Speech recognition wrapper (Chrome/Edge/Safari) with plain error messages; Firefox shows "Voice input is not supported in this browser. Use the keys or type a command." "Say or type a command" box on Listen and Try it. Command router to every built feature (swap, orders, brief say "not built yet" until their phases). Voice speed (slower/faster) in built-in voice mode. Car and gym mode: one giant "Tap and speak" button; M or "car mode" / "exit car mode". Verified live in Chromium: 6 typed commands against real data; axe 0 violations on /car.
 - **Phase 3:** `/v1/me/watchlist` (per user, distinct sound per token, max 16; INV-10 tested in memory and on real MongoDB), `/v1/prices` (shared 30 s cache), `/v1/market/movers` (trending pools). Client: watchlist panel (A key; visitors keep it in the browser), "hear its sound" preview, sound alerts (rising chime / low thud + text announcement; threshold from settings, default 3% in 15 min), Market Radio (R key; wallet or market mode; calm when flat, busier when moving; volume). Verified live in Chromium: watched Bonk, alerts on, radio on market and wallet modes with real data; axe 0 violations at 390px.
@@ -81,7 +82,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 | Hook (black screen + melody) | no | no | |
 | Hear the market | yes (wallet + chart + compare on `/try`) | no | |
 | Safe swap (real) | after manual task #4 passes | no | |
-| Safety lab | yes for items 1, 2, 3, 4, 5, 7 on `/try` (item 6 after Phase 6) | no | |
+| Safety lab | yes: items 1, 2, 3, 4, 5, 7 on `/try`; item 6 on `/trade` signed in ("buy 2 dollars of SOL if it drops to 120") | no | |
 | Daily habit | no | no | |
 
 ## 8. Known issues and limitations
@@ -93,6 +94,8 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 - Rate limits are per server instance (PRD §16).
 - The demo wallet holds less than 0.01 SOL, so a SOL swap from it says "You only have … SOL" (Earshot keeps 0.01 SOL for fees). A pasted wallet with more SOL or USDC gives a full read-only read-back. Manual task #12 would fix this for the demo.
 - In a week chart, "Highest on Thursday" can be ambiguous when the 7-day window holds two Thursdays.
+- Limit-order fills are announced only while Earshot is open (checked every 60 s).
+- Jupiter order logins live in server memory; after a server restart the user signs the Jupiter login message again.
 - Alerts depend on the tab staying open; hidden tabs poll about once a minute (browser throttling).
 
 ## 9. Handoff notes
@@ -106,6 +109,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 6 done.** Server: `providers/{jupiterHttp,jupiterTrigger}.js` (shared 1 req/s Jupiter queue), `services/{triggerAuth,orderService,orderDraft}.js`, `routes/orders.js`, `orders` in stores. Client: swap engine generalised to `hooks/trade/*` (one state machine for swap, limit order and cancel), `core/trade/orderText.js`, `hooks/useOrders.js` (list + fill announcements), `components/{TradePanel,OrdersPanel}.jsx`. Tests: 385 passed (server 156, client 229); verify exit 0. Live: Jupiter login, vault registration and order history through `/v1/me/orders*` with a throwaway key. PRD §16: 7 decisions. Manual task #5 is ready. Next: Phase 7.
 - **2026-12-10 — Phase 5 done + Checkpoint B.** Server: `providers/jupiter.js`, `core/{requestGate,transactionMessage}.js`, `services/{swapService,swapQuote}.js`, `routes/swap.js`, strict token matching for trades, token decimals in metadata. Client: `core/trade/*` (state machine, read-back, units, amount), `hooks/{useSwap,useSwapSigning,resolveSwap}.js`, `components/SwapPanel.jsx`, Trade screen, Enter = confirm, "choose N". Checkpoint B review found and fixed: (1) a timed-out execute would have said "nothing was sent" although the swap may have landed — now says the result is unknown and to check the wallet; (2) a swap started in Try it could be re-quoted for the real wallet after leaving Try it — any open swap is now dropped when the mode or session changes; (3) a held Enter key could count as two confirmations — confirms need 600 ms between attempts. Also fixed `npm run dev` crashing when there is no `.env` file. Tests: 363 passed (server 140, client 223); verify exit 0; axe 0 serious with a read-back shown. Live: `/try` lab 1 ("You only have 0.006557436 SOL. Nothing was sent."), lab 5 (PEPE: 5 options read), lab 7, two Enters → read-only end; real read-back for a pasted wallet: "Swap 5 USDC, worth about $5.00, for about 25.16 JUP …". PRD §16: 9 decisions. Next: Phase 6.
 - **2026-12-10 — Phase 4 done.** Client: `core/parser/*`, `speech/recognizer.js`, `hooks/{useCommandRouter,useVoiceInput,useVoiceRate}.js`, `components/CommandBar.jsx`, `screens/CarScreen.jsx`, fixture `parser-cases.json`. Tests: 307 passed (server 115, client 192); verify exit 0. PRD §16: confidence scope, command box, empty buy-order amount. Limitation: real microphone input can't be tested in the cloud sandbox (manual task #6 covers it). Next: Phase 5.
 - **2026-12-10 — Phase 3 done.** Server: `core/soundIdentity.js`, `routes/{watchlist,prices}.js`, trending in `providers/coingeckoMarket.js`, `watchlists` in stores. Client: `core/alerts/*`, `core/sound/identities.js`, `core/radio/*`, `audio/{alertSounds,radioEngine}.js`, `hooks/{useWatchlist,useAlerts,useRadio,usePolling,useThreshold,useAppState}.js`, `components/{WatchlistPanel,RadioPanel}.jsx`, alert threshold in Settings. Tests: 228 passed (server 115, client 113); verify exit 0. PRD §16: alert polling design, watchlist size, radio data, shortcut focus rule. Limitation: a real ≥3% move could not be waited for in-session; alert firing is proven on a simulated crossing. Next: Phase 4.
@@ -126,7 +130,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 2 | Choose a public wallet address for Try-it mode (`DEMO_WALLET_ADDRESS`) | No | Phase 1 | Done (2026-12-10) |
 | 3 | Test the wallet signing pop-up with a screen reader (Gate 0 item 3) | No | Phase 5 | Open |
 | 4 | Real swap test with a small amount: sign in on `/trade` (K), say or type "swap 0.02 SOL to USDC", listen, press Enter twice, approve in the wallet; then tell me the signature it reads out | No | Phase 5 | Open — ready now |
-| 5 | Real limit order create + cancel (≈ $10) | No | Phase 6 | Open |
+| 5 | Real limit order create + cancel (about $12): sign in on `/trade`, say or type "buy 12 dollars of SOL if it drops to 20" (needs 12 USDC). Sign the Jupiter login message once, listen, Enter twice, approve. Then "read my orders", "cancel order 1", Enter twice, approve. Tell me the order ID it reads | No | Phase 6 | Open — ready now |
 | 6 | NVDA / VoiceOver walkthrough | No | Phase 8 | Open |
 | 7 | Deploy client + server | No | Phase 8 | Open |
 | 8 | Record the demo video (PRD §22) | No | Phase 8 | Open |

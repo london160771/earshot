@@ -82,3 +82,22 @@ export function valueUsd(amount, decimals, price) {
   const priceUsd = price?.priceUsd ?? null;
   return priceUsd === null ? null : Number(formatUnits(amount, decimals)) * priceUsd;
 }
+
+export function tokenInfo(mint, meta, fallbackDecimals) {
+  if (mint === WSOL_MINT) return { mint, symbol: 'SOL', name: 'Solana', decimals: SOL_DECIMALS };
+  const decimals = fallbackDecimals ?? meta?.decimals ?? null;
+  if (decimals === null) {
+    throw new EarshotError('unknown_token', {
+      message: "I couldn't read that token's details, so I won't trade it.",
+    });
+  }
+  return { mint, symbol: meta?.symbol ?? null, name: meta?.name ?? null, decimals };
+}
+
+export async function orEmpty(promise) {
+  try {
+    return await promise;
+  } catch {
+    return {};
+  }
+}

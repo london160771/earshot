@@ -1,3 +1,4 @@
+import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -14,6 +15,15 @@ beforeAll(async () => {
   store = createMongoStore(mongo.getUri('earshot-test'));
   await store.init();
 }, STARTUP_TIMEOUT_MS);
+
+async function readOrders() {
+  const client = await MongoClient.connect(mongo.getUri());
+  try {
+    return await client.db('earshot-test').collection('orders').find({}).toArray();
+  } finally {
+    await client.close();
+  }
+}
 
 afterAll(async () => {
   await store?.close();
@@ -58,6 +68,18 @@ describe('Mongo store (real driver)', () => {
       wallet: bob.address,
       speechMode: 'screen-reader',
     });
+  });
+
+  it("records orders once and only updates the owner's status", async () => {
+    const record = { wallet: 'w1', orderId: 'o1', status: 'open', createdAt: new Date() };
+    await store.orders.add(record);
+    await store.orders.add({ ...record, status: 'changed' });
+    await store.orders.updateStatus('w2', 'o1', 'cancelled');
+    const orders = await readOrders();
+    expect(orders).toHaveLength(1);
+    expect(orders[0].status).toBe('open');
+    await store.orders.updateStatus('w1', 'o1', 'filled');
+    expect((await readOrders())[0].status).toBe('filled');
   });
 
   it('stores watchlists per wallet with a unique wallet + mint pair', async () => {

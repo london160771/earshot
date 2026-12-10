@@ -10,6 +10,7 @@ export function createMongoStore(uri) {
   const users = db.collection('users');
   const profiles = db.collection('profiles');
   const watchlists = db.collection('watchlists');
+  const orders = db.collection('orders');
 
   return {
     async init() {
@@ -21,6 +22,8 @@ export function createMongoStore(uri) {
         users.createIndex({ wallet: 1 }, { unique: true }),
         profiles.createIndex({ wallet: 1 }, { unique: true }),
         watchlists.createIndex({ wallet: 1, mint: 1 }, { unique: true }),
+        orders.createIndex({ orderId: 1 }, { unique: true }),
+        orders.createIndex({ wallet: 1, createdAt: -1 }),
       ]);
     },
     async ping() {
@@ -60,6 +63,18 @@ export function createMongoStore(uri) {
           { $set: { lastSeenAt: now }, $setOnInsert: { wallet, createdAt: now } },
           { upsert: true },
         );
+      },
+    },
+    orders: {
+      async add(record) {
+        await orders.updateOne(
+          { orderId: record.orderId },
+          { $setOnInsert: { ...record } },
+          { upsert: true },
+        );
+      },
+      async updateStatus(wallet, orderId, status) {
+        await orders.updateOne({ wallet, orderId }, { $set: { status } });
       },
     },
     watchlists: {
