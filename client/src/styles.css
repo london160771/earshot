@@ -11,6 +11,7 @@
   --text-2: #a1a1a6;
   --text-3: #8b8b91;
   --accent: #f5a524;
+  --brand-amber: #f5a524;
   --accent-ink: #f5a524;
   --on-accent: #1a1204;
   --primary-bg: #ededed;
@@ -173,6 +174,32 @@ main:focus {
 .brand-mark {
   fill: var(--accent);
   flex: none;
+}
+
+.logo-mark {
+  flex: none;
+}
+
+.logo-tile {
+  fill: #17171a;
+  stroke: rgb(255 255 255 / 10%);
+}
+
+.logo-trace {
+  fill: none;
+  stroke: var(--brand-amber);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo-dot {
+  fill: var(--brand-amber);
+}
+
+.logo-mark.is-live .logo-trace {
+  stroke-dasharray: 1;
+  animation: retrace 1400ms var(--ease) infinite;
 }
 
 .brand-name {
@@ -959,7 +986,7 @@ input[type='range'] {
 
   .brand-tagline {
     flex-basis: 100%;
-    padding-left: 33px;
+    padding-left: 38px;
     margin-top: -6px;
   }
 
@@ -1239,6 +1266,17 @@ input[type='range'] {
 
   50% {
     transform: scaleY(0.3);
+  }
+}
+
+@keyframes retrace {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  to {
+    stroke-dashoffset: 0;
   }
 }
 

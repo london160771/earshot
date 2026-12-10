@@ -14,7 +14,7 @@ import { isTryMode, matchRoute } from './routing/routes.js';
 import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
 import { useSidebar } from './hooks/useSidebar.js';
-import { BrandMark } from './components/BrandMark.jsx';
+import { LogoMark } from './components/LogoMark.jsx';
 
 const LISTEN_PATH = '/';
 const COMMAND_FIELD = 'command-input';
@@ -163,7 +163,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         <header className="site-header">
           <div className="brand-row">
             <p className="brand">
-              <BrandMark live={live} />
+              <LogoMark live={live} />
               <span className="brand-name">Earshot</span>
               <span className="brand-tagline">Hear the market</span>
             </p>

@@ -17,3 +17,7 @@ The photo is decorative (`alt=""`). It shows a mixing desk, the product's "hear 
 ## Token logos
 
 Token logos are not stored in this repo. They are the `image_url` that the CoinGecko API returns for each token, loaded at run time from CoinGecko's image CDN. The server only passes on `https` URLs from `coin-images.coingecko.com` or `assets.coingecko.com` (`server/src/core/tokenImage.js`); anything else becomes a letter monogram. Logos are trademarks of their projects and are shown only to identify the token. Data and images by CoinGecko API.
+
+## Logo and icons
+
+The Earshot logo, favicon and app icons (`docs/brand/`, `client/public/favicon.*`, `apple-touch-icon.png`, `icon-*.png`) were drawn for this project. The mark is a sound wave that turns into a rising price line. The wordmark is set in Geist (SIL Open Font License 1.1), converted to outlines.

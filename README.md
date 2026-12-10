@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/earshot-logo-dark.svg" />
+  <img src="docs/brand/earshot-logo-light.svg" alt="Earshot" height="48" />
+</picture>
+
 # Earshot
 
 **Hear the market.**
