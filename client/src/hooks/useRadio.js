@@ -58,20 +58,26 @@ export function useRadio({ engine, announce, walletTokens }) {
 
   useEffect(() => () => radioRef.current?.stop(), []);
 
-  const start = useCallback(async () => {
-    if (mode === 'wallet' && walletMints.length === 0) return announce(NOTHING_TO_FOLLOW);
-    const context = await engine.context();
-    if (!context) return announce('Sound is not available in this browser.');
-    radioRef.current = createRadio(context);
-    radioRef.current.setVolume(volume);
-    setOn(true);
-    announce(
-      `Market Radio on, following ${mode === 'wallet' ? 'your wallet' : 'the Solana market'}.`,
-    );
-  }, [mode, walletMints.length, engine, volume, announce]);
+  const start = useCallback(
+    async (requestedMode) => {
+      const nextMode = typeof requestedMode === 'string' ? requestedMode : mode;
+      const label = nextMode === 'wallet' ? 'your wallet' : 'the Solana market';
+      setModeState(nextMode);
+      if (radioRef.current) return announce(`Radio now follows ${label}.`);
+      if (nextMode === 'wallet' && walletMints.length === 0) return announce(NOTHING_TO_FOLLOW);
+      const context = await engine.context();
+      if (!context) return announce('Sound is not available in this browser.');
+      radioRef.current = createRadio(context);
+      radioRef.current.setVolume(volume);
+      setOn(true);
+      announce(`Market Radio on, following ${label}.`);
+    },
+    [mode, walletMints.length, engine, volume, announce],
+  );
 
   const stop = useCallback(() => {
-    radioRef.current?.stop();
+    if (!radioRef.current) return announce('Market Radio is already off.');
+    radioRef.current.stop();
     radioRef.current = null;
     setOn(false);
     setMood(null);
@@ -94,5 +100,5 @@ export function useRadio({ engine, announce, walletTokens }) {
     radioRef.current?.setVolume(next);
   }, []);
 
-  return { on, mode, volume, mood, toggle, setMode, setVolume };
+  return { on, mode, volume, mood, toggle, start, stop, setMode, setVolume };
 }

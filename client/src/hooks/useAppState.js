@@ -15,7 +15,7 @@ import { useWatchlist } from './useWatchlist.js';
 
 const NO_HOLDINGS = [];
 
-export function useAppState({ announce, mode, setMode, tryMode }) {
+export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
   const [tryTarget, setTryTarget] = useState(DEMO_TARGET);
   const [thresholdPct, setThreshold] = useThreshold();
   const [engine] = useState(() => createAudioEngine());
@@ -24,8 +24,9 @@ export function useAppState({ announce, mode, setMode, tryMode }) {
     (profile) => {
       setMode(profile.speechMode);
       setThreshold(profile.alertThresholdPct);
+      setRate(profile.voiceRate);
     },
-    [setMode, setThreshold],
+    [setMode, setThreshold, setRate],
   );
   const auth = useSession({ announce, onProfile });
   const listening = useWalletListening({ announce });
@@ -45,7 +46,7 @@ export function useAppState({ announce, mode, setMode, tryMode }) {
   );
   const radio = useRadio({ engine, announce, walletTokens: radioTokens });
 
-  const { clear: clearListening, hear } = listening;
+  const { clear: clearListening, hear, hearToken: hearTokenAt } = listening;
   useEffect(() => {
     clearListening();
   }, [tryMode, auth.session, clearListening]);
@@ -83,6 +84,10 @@ export function useAppState({ announce, mode, setMode, tryMode }) {
 
   const currentTarget = tryMode ? tryTarget : (auth.session?.wallet ?? auth.connectedAddress);
   const hearCurrent = useCallback(() => hear(currentTarget), [hear, currentTarget]);
+  const hearToken = useCallback(
+    (query) => hearTokenAt(currentTarget, query),
+    [hearTokenAt, currentTarget],
+  );
 
   return useMemo(
     () => ({
@@ -93,6 +98,8 @@ export function useAppState({ announce, mode, setMode, tryMode }) {
       alerts,
       radio,
       hearCurrent,
+      hearToken,
+      saveProfile,
       tryTarget,
       setTryTarget,
       announce,
@@ -110,6 +117,8 @@ export function useAppState({ announce, mode, setMode, tryMode }) {
       alerts,
       radio,
       hearCurrent,
+      hearToken,
+      saveProfile,
       tryTarget,
       announce,
       mode,

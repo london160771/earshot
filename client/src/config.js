@@ -8,3 +8,4 @@ export const THRESHOLD_STORAGE_KEY = 'earshot.alertThresholdPct';
 export const PRICE_POLL_MS = 30 * 1000;
 export const MOVERS_POLL_MS = 60 * 1000;
 export const DEFAULT_RADIO_VOLUME = 0.5;
+export const VOICE_RATE_STORAGE_KEY = 'earshot.voiceRate';

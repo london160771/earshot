@@ -1,0 +1,302 @@
+{
+  "note": "Test fixture only. Every phrase in PRD §11.3 plus ambiguity and low-confidence cases.",
+  "cases": [
+    {
+      "text": "read my wallet",
+      "expect": { "status": "ok", "intent": "wallet.read", "slots": {} }
+    },
+    {
+      "text": "what's in my wallet",
+      "expect": { "status": "ok", "intent": "wallet.read", "slots": {} }
+    },
+    {
+      "text": "how much is my BONK worth",
+      "expect": { "status": "ok", "intent": "wallet.read", "slots": { "token": "bonk" } }
+    },
+    {
+      "text": "play BONK's week",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "bonk", "range": "week" }
+      }
+    },
+    {
+      "text": "play SOL day",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "sol", "range": "day" }
+      }
+    },
+    {
+      "text": "chart JUP month",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "jup", "range": "month" }
+      }
+    },
+    {
+      "text": "play the chart for WIF this month",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "wif", "range": "month" }
+      }
+    },
+    {
+      "text": "play bonk",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "bonk", "range": "week" }
+      }
+    },
+    {
+      "text": "compare SOL and JUP",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.compare",
+        "slots": { "token": "sol", "compareWith": "jup", "range": "week" }
+      }
+    },
+    {
+      "text": "compare SOL with JUP this month",
+      "expect": {
+        "status": "ok",
+        "intent": "chart.compare",
+        "slots": { "token": "sol", "compareWith": "jup", "range": "month" }
+      }
+    },
+    {
+      "text": "swap 1 SOL to USDC",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "units", "value": "1" }, "from": "sol", "to": "usdc" }
+      }
+    },
+    {
+      "text": "swap one point five SOL to USDC",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "units", "value": "1.5" }, "from": "sol", "to": "usdc" }
+      }
+    },
+    {
+      "text": "swap 0.25 sol for bonk",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "units", "value": "0.25" }, "from": "sol", "to": "bonk" }
+      }
+    },
+    {
+      "text": "swap twenty five bonk into sol",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "units", "value": "25" }, "from": "bonk", "to": "sol" }
+      }
+    },
+    {
+      "text": "swap all my bonk to sol",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "all" }, "from": "bonk", "to": "sol" }
+      }
+    },
+    {
+      "text": "swap $5 of sol to usdc",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "usd", "value": "5" }, "from": "sol", "to": "usdc" }
+      }
+    },
+    {
+      "text": "buy 10 dollars of WIF",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "usd", "value": "10" }, "from": null, "to": "wif" }
+      }
+    },
+    {
+      "text": "buy ten dollars worth of wif",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "usd", "value": "10" }, "from": null, "to": "wif" }
+      }
+    },
+    {
+      "text": "sell half my BONK",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "fraction", "value": "0.5" }, "from": "bonk", "to": null }
+      }
+    },
+    {
+      "text": "sell all my bonk for usdc",
+      "expect": {
+        "status": "ok",
+        "intent": "swap.start",
+        "slots": { "amount": { "kind": "all" }, "from": "bonk", "to": "usdc" }
+      }
+    },
+    {
+      "text": "sell my WIF if it hits 3 dollars",
+      "expect": {
+        "status": "ok",
+        "intent": "order.create",
+        "slots": {
+          "side": "sell",
+          "token": "wif",
+          "triggerPriceUsd": "3",
+          "amount": { "kind": "all" }
+        }
+      }
+    },
+    {
+      "text": "buy SOL if it drops to 120",
+      "expect": {
+        "status": "ok",
+        "intent": "order.create",
+        "slots": { "side": "buy", "token": "sol", "triggerPriceUsd": "120", "amount": null }
+      }
+    },
+    {
+      "text": "buy 20 dollars of sol if it drops to one hundred and twenty",
+      "expect": {
+        "status": "ok",
+        "intent": "order.create",
+        "slots": {
+          "side": "buy",
+          "token": "sol",
+          "triggerPriceUsd": "120",
+          "amount": { "kind": "usd", "value": "20" }
+        }
+      }
+    },
+    { "text": "read my orders", "expect": { "status": "ok", "intent": "order.list", "slots": {} } },
+    {
+      "text": "cancel order 2",
+      "expect": { "status": "ok", "intent": "order.cancel", "slots": { "index": 2 } }
+    },
+    {
+      "text": "cancel order two",
+      "expect": { "status": "ok", "intent": "order.cancel", "slots": { "index": 2 } }
+    },
+    {
+      "text": "watch BONK",
+      "expect": { "status": "ok", "intent": "watch.add", "slots": { "token": "bonk" } }
+    },
+    {
+      "text": "stop watching BONK",
+      "expect": { "status": "ok", "intent": "watch.remove", "slots": { "token": "bonk" } }
+    },
+    {
+      "text": "alerts on",
+      "expect": { "status": "ok", "intent": "alerts.toggle", "slots": { "on": true } }
+    },
+    {
+      "text": "alerts off",
+      "expect": { "status": "ok", "intent": "alerts.toggle", "slots": { "on": false } }
+    },
+    {
+      "text": "radio on",
+      "expect": { "status": "ok", "intent": "radio.toggle", "slots": { "on": true } }
+    },
+    {
+      "text": "radio off",
+      "expect": { "status": "ok", "intent": "radio.toggle", "slots": { "on": false } }
+    },
+    {
+      "text": "radio market",
+      "expect": {
+        "status": "ok",
+        "intent": "radio.toggle",
+        "slots": { "on": true, "mode": "market" }
+      }
+    },
+    {
+      "text": "radio wallet",
+      "expect": {
+        "status": "ok",
+        "intent": "radio.toggle",
+        "slots": { "on": true, "mode": "wallet" }
+      }
+    },
+    { "text": "morning brief", "expect": { "status": "ok", "intent": "brief.play", "slots": {} } },
+    { "text": "play my earful", "expect": { "status": "ok", "intent": "brief.play", "slots": {} } },
+    {
+      "text": "car mode",
+      "expect": { "status": "ok", "intent": "car.toggle", "slots": { "on": true } }
+    },
+    {
+      "text": "exit car mode",
+      "expect": { "status": "ok", "intent": "car.toggle", "slots": { "on": false } }
+    },
+    { "text": "repeat", "expect": { "status": "ok", "intent": "control.repeat", "slots": {} } },
+    { "text": "slower", "expect": { "status": "ok", "intent": "control.slower", "slots": {} } },
+    { "text": "faster", "expect": { "status": "ok", "intent": "control.faster", "slots": {} } },
+    { "text": "stop", "expect": { "status": "ok", "intent": "control.stop", "slots": {} } },
+    { "text": "cancel", "expect": { "status": "ok", "intent": "control.cancel", "slots": {} } },
+    { "text": "confirm", "expect": { "status": "ok", "intent": "control.confirm", "slots": {} } },
+    { "text": "help", "expect": { "status": "ok", "intent": "control.help", "slots": {} } },
+    {
+      "text": "swap SOL to USDC",
+      "expect": { "status": "ask", "intent": "swap.start", "missing": "amount" }
+    },
+    {
+      "text": "swap 1 SOL",
+      "expect": { "status": "ask", "intent": "swap.start", "missing": "token" }
+    },
+    {
+      "text": "buy some WIF",
+      "expect": { "status": "ask", "intent": "swap.start", "missing": "amount" }
+    },
+    {
+      "text": "sell my WIF if it hits",
+      "expect": { "status": "ask", "intent": "order.create", "missing": "price" }
+    },
+    {
+      "text": "compare SOL",
+      "expect": { "status": "ask", "intent": "chart.compare", "missing": "token" }
+    },
+    {
+      "text": "swap fifteen SOL to USDC",
+      "confidence": 0.5,
+      "expect": {
+        "status": "low_confidence",
+        "intent": "swap.start",
+        "heard": "swap fifteen SOL to USDC"
+      }
+    },
+    {
+      "text": "sell my WIF if it hits 3 dollars",
+      "confidence": 0.6,
+      "expect": {
+        "status": "low_confidence",
+        "intent": "order.create",
+        "heard": "sell my WIF if it hits 3 dollars"
+      }
+    },
+    {
+      "text": "play bonk week",
+      "confidence": 0.4,
+      "expect": {
+        "status": "ok",
+        "intent": "chart.play",
+        "slots": { "token": "bonk", "range": "week" }
+      }
+    },
+    { "text": "make me rich", "expect": { "status": "not_understood" } },
+    { "text": "", "expect": { "status": "not_understood" } }
+  ]
+}

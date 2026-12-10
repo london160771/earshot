@@ -65,3 +65,11 @@ export function buildWalletSummary(wallet, { includeAttribution = false } = {}) 
   if (includeAttribution) sentences.push('Prices from CoinGecko.');
   return sentences.join(' ');
 }
+
+export function buildHoldingSentence(holding, query) {
+  if (!holding) return `You don't hold ${query.toUpperCase()} in this wallet.`;
+  const name = tokenName(holding);
+  const amount = `${speakAmount(holding.uiAmount)} ${name}`;
+  if (holding.valueUsd === null) return `You hold ${amount}. Price unavailable.`;
+  return `You hold ${amount}, worth about ${speakUsd(holding.valueUsd)}.`;
+}

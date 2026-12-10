@@ -3,11 +3,15 @@ import { LIVE_REGION_RESET_MS } from '../config.js';
 import { createAnnouncer } from './announcer.js';
 import { AnnouncerContext } from './announcerContext.js';
 
-function browserSynth() {
+function browserSynth(getRate) {
   if (typeof window === 'undefined' || !window.speechSynthesis) return {};
   return {
     synth: window.speechSynthesis,
-    createUtterance: (text) => new window.SpeechSynthesisUtterance(text),
+    createUtterance: (text) => {
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      utterance.rate = getRate();
+      return utterance;
+    },
   };
 }
 
@@ -16,15 +20,17 @@ function createModeBox(initial) {
   return { get: () => current, set: (next) => (current = next) };
 }
 
-export function AnnouncerProvider({ mode, children }) {
+export function AnnouncerProvider({ mode, rate = 1, children }) {
   const [modeBox] = useState(() => createModeBox(mode));
+  const [rateBox] = useState(() => createModeBox(rate));
   const [polite, setPolite] = useState('');
   const [assertive, setAssertive] = useState('');
   const [lastSaid, setLastSaid] = useState('');
 
   useEffect(() => {
     modeBox.set(mode);
-  }, [modeBox, mode]);
+    rateBox.set(rate);
+  }, [modeBox, mode, rateBox, rate]);
 
   const [announcer] = useState(() =>
     createAnnouncer({
@@ -34,7 +40,7 @@ export function AnnouncerProvider({ mode, children }) {
         write('');
         setTimeout(() => write(text), LIVE_REGION_RESET_MS);
       },
-      ...browserSynth(),
+      ...browserSynth(rateBox.get),
     }),
   );
 

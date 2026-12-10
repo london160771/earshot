@@ -1,4 +1,5 @@
 import { AccountControls } from '../components/AccountControls.jsx';
+import { CommandBar } from '../components/CommandBar.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
@@ -11,6 +12,7 @@ export function ListenScreen() {
       <ScreenHeading>Listen</ScreenHeading>
       <p>Hear your wallet, charts and market moves. Press question mark to hear the shortcuts.</p>
       <AccountControls />
+      <CommandBar />
       <WalletPanel />
       <ChartPanel />
       <WatchlistPanel />

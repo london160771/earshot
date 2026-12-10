@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext } from './appContext.js';
 import { Banner } from './components/Banner.jsx';
 import { Footer } from './components/Footer.jsx';
@@ -8,11 +8,14 @@ import { NavBar } from './components/NavBar.jsx';
 import { SkipLink } from './components/SkipLink.jsx';
 import { shortcutHelpText } from './core/shortcuts.js';
 import { useAppState } from './hooks/useAppState.js';
+import { useCommandRouter } from './hooks/useCommandRouter.js';
+import { useVoiceInput } from './hooks/useVoiceInput.js';
 import { isTryMode, matchRoute } from './routing/routes.js';
 import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
 
 const LISTEN_PATH = '/';
+const CAR_PATH = '/car';
 const PROMPTS = Object.freeze({
   'chart.play': {
     field: 'chart-token',
@@ -24,15 +27,15 @@ const PROMPTS = Object.freeze({
   },
 });
 
-export function Shell({ path, navigate, mode, setMode }) {
-  const { announce, stop } = useAnnouncer();
+export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
+  const { announce, stop, lastSaid } = useAnnouncer();
   const [helpOpen, setHelpOpen] = useState(false);
   const returnFocusRef = useRef(null);
   const firstRenderRef = useRef(true);
   const route = matchRoute(path);
   const tryMode = isTryMode(path);
   const { Screen } = route;
-  const app = useAppState({ announce, mode, setMode, tryMode });
+  const app = useAppState({ announce, mode, setMode, setRate, tryMode });
 
   useEffect(() => {
     document.title = `${route.title} · Earshot`;
@@ -59,6 +62,20 @@ export function Shell({ path, navigate, mode, setMode }) {
     if (!tryMode && path !== LISTEN_PATH) navigate(LISTEN_PATH);
   }, [tryMode, path, navigate]);
 
+  const runCommand = useCommandRouter({
+    app,
+    announce,
+    stop,
+    lastSaid,
+    openHelp,
+    navigate,
+    goToListening,
+    rate,
+    setRate,
+  });
+  const voice = useVoiceInput({ onHeard: runCommand, announce });
+  const context = useMemo(() => ({ ...app, runCommand, voice }), [app, runCommand, voice]);
+
   const onShortcut = useCallback(
     (shortcut) => {
       const prompt = PROMPTS[shortcut.action];
@@ -80,19 +97,21 @@ export function Shell({ path, navigate, mode, setMode }) {
           return app.hearCurrent();
         case 'radio.toggle':
           return app.radio.toggle();
+        case 'car.toggle':
+          return navigate(path === CAR_PATH ? LISTEN_PATH : CAR_PATH);
         case 'wallet.connect':
           return app.auth.session ? announce('You are already signed in.') : app.auth.startSignIn();
         default:
           announce(`${shortcut.label} is not built yet.`);
       }
     },
-    [announce, stop, app, helpOpen, openHelp, closeHelp, goToListening],
+    [announce, stop, app, helpOpen, openHelp, closeHelp, goToListening, navigate, path],
   );
 
   useShortcuts(onShortcut);
 
   return (
-    <AppContext.Provider value={app}>
+    <AppContext.Provider value={context}>
       <div className="app">
         <SkipLink />
         <header className="site-header">

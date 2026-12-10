@@ -449,3 +449,26 @@ select {
   background: var(--bg);
   color: var(--fg);
 }
+
+.talk-button {
+  display: block;
+  width: 100%;
+  min-height: 60vh;
+  font-size: 2.5rem;
+  font-weight: 800;
+  border-width: 6px;
+  border-radius: calc(var(--radius) * 3);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.talk-button[aria-pressed='true'] {
+  background: var(--real-bg);
+  border-color: var(--real-bg);
+  color: var(--banner-fg);
+}
+
+.car-unsupported {
+  font-size: 1.5rem;
+  font-weight: 700;
+}

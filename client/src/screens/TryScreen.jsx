@@ -1,4 +1,5 @@
 import { AddressForm } from '../components/AddressForm.jsx';
+import { CommandBar } from '../components/CommandBar.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
@@ -14,6 +15,7 @@ export function TryScreen() {
         ready. Press W to hear it, or paste any Solana wallet address.
       </p>
       <AddressForm />
+      <CommandBar />
       <WalletPanel />
       <ChartPanel />
       <WatchlistPanel />
