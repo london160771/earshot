@@ -31,7 +31,12 @@ export function marketRouter({ market, coingecko }) {
     if (isSolanaAddress(query)) {
       const meta = (await coingecko.getMetadata([query]))[query];
       if (!meta?.symbol) throw new EarshotError('unknown_token');
-      const token = { mint: query, symbol: meta.symbol, name: meta.name };
+      const token = {
+        mint: query,
+        symbol: meta.symbol,
+        name: meta.name,
+        imageUrl: meta.imageUrl ?? null,
+      };
       return res.json({ query, status: 'one', token, candidates: [token] });
     }
 

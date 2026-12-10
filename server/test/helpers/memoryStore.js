@@ -87,6 +87,7 @@ export function createMemoryStore() {
             mint: w.mint,
             symbol: w.symbol,
             name: w.name,
+            imageUrl: w.imageUrl ?? null,
             soundId: w.soundId,
             addedAt: w.addedAt,
           }));

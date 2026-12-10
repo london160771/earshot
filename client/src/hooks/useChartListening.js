@@ -114,7 +114,11 @@ export function useChartListening({ announce, engine, holdings }) {
       const pending = pendingRef.current;
       if (!pending) return;
       pendingRef.current = null;
-      const token = { mint: candidate.mint, name: tokenName(candidate) };
+      const token = {
+        mint: candidate.mint,
+        name: tokenName(candidate),
+        imageUrl: candidate.imageUrl ?? null,
+      };
       continueWith([...pending.resolved, token], pending.texts, pending.range);
     },
     [continueWith],

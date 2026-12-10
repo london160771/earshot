@@ -55,6 +55,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **New pools** (`/onchain/networks/solana/new_pools`) drive the new pool radar (one shared call a minute for all users).
 - **USD values in every trade read-back** ("1 SOL, worth about $59") and the $10 limit-order minimum check use CoinGecko prices. With no price, Earshot refuses rather than guess.
 - **Pool search** (`/onchain/search/pools`) turns a spoken name like "bonk" into a mint address. If several real tokens share a name, Earshot reads the options and asks.
+- **Token logos** come from the `image_url` in CoinGecko's token data, loaded from CoinGecko's image CDN (allowlisted on the server). Tokens without one get a letter monogram.
 - Responses are cached on the server and shared by every user (prices 30 s, charts 5 min, names 1 h). The API key never leaves the server.
 
 
@@ -106,6 +107,10 @@ npm run check:providers       # one call per provider, prints pass/fail, never p
 ## Honest note
 
 Earshot was designed from published research with blind users. It has not yet been tested with blind users — that is our next step.
+
+## Image credits
+
+The hero photo is a CC0 mixing-desk photo from Wikimedia Commons. Sources and licenses for every image: [`docs/IMAGE_CREDITS.md`](docs/IMAGE_CREDITS.md).
 
 ## Roadmap
 

@@ -33,7 +33,16 @@ export function useWatchlist({ session, announce }) {
         } else if (!items.some((i) => i.mint === token.mint)) {
           const soundId = nextFreeSoundId(items.map((i) => i.soundId));
           if (soundId === null) return announce(FULL);
-          saveLocal([...items, { mint: token.mint, symbol: null, name: token.name, soundId }]);
+          saveLocal([
+            ...items,
+            {
+              mint: token.mint,
+              symbol: token.symbol ?? null,
+              name: token.name,
+              imageUrl: token.imageUrl ?? null,
+              soundId,
+            },
+          ]);
         }
         announce(`Watching ${token.name}.`);
       } catch (err) {

@@ -1,6 +1,7 @@
 import { useApp } from '../appContext.js';
 import { exactAmounts } from '../core/trade/readBack.js';
 import { TRADE_STATES } from '../core/trade/stateMachine.js';
+import { TokenIcon } from './TokenIcon.jsx';
 
 const SOLSCAN_TX = 'https://solscan.io/tx/';
 const STATUS_TEXT = Object.freeze({
@@ -57,6 +58,7 @@ export function TradePanel() {
           {choice.candidates.map((c, i) => (
             <li key={c.mint}>
               <button type="button" onClick={() => flow.choose(i + 1)}>
+                <TokenIcon token={c} size="sm" />
                 {c.name ?? c.symbol} ({c.mint.slice(0, 4)}…{c.mint.slice(-4)})
               </button>
             </li>

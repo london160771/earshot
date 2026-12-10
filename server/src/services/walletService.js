@@ -41,6 +41,7 @@ export function createWalletService({ solana, coingecko, now = Date.now }) {
           native: h.native,
           symbol: h.native ? 'SOL' : (meta?.symbol ?? null),
           name: h.native ? 'Solana' : (meta?.name ?? null),
+          imageUrl: meta?.imageUrl ?? null,
           amount: h.amount,
           decimals: h.decimals,
           uiAmount: formatUnits(h.amount, h.decimals),

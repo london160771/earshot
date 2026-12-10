@@ -58,6 +58,7 @@ describe('F13 /v1/market/new-pools', () => {
         mint: BASE,
         symbol: 'CTO',
         name: 'Covid Take Over-Perijove',
+        imageUrl: null,
         quoteSymbol: 'SOL',
         liquidityUsd: 1317.84554962856,
         createdAt: '2026-12-10T17:58:32Z',

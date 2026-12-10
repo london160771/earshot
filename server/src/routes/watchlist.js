@@ -37,6 +37,7 @@ export function watchlistRouter({ store, coingecko, now }) {
         mint,
         symbol: meta?.symbol ?? null,
         name: meta?.name ?? null,
+        imageUrl: meta?.imageUrl ?? null,
         soundId: assignSoundId(current.map((item) => item.soundId)),
         addedAt: new Date(now()),
       }),

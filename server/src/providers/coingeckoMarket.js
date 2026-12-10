@@ -3,6 +3,7 @@ import { chooseChartPool } from '../core/chartPool.js';
 import { collectNewPools } from '../core/newPools.js';
 import { EarshotError } from '../errors.js';
 import { fetchJson } from './http.js';
+import { safeImageUrl } from '../core/tokenImage.js';
 
 const NETWORK = 'solana';
 const OHLCV_TTL_MS = 5 * 60 * 1000;
@@ -149,6 +150,7 @@ function collectMovers(body) {
       mint: token.address,
       symbol: token.symbol,
       name: token.name,
+      imageUrl: safeImageUrl(token.image_url),
       priceUsd: percent(pool.attributes?.base_token_price_usd),
       change: { m5: percent(change.m5), h1: percent(change.h1), h24: percent(change.h24) },
       volume24hUsd: percent(pool.attributes?.volume_usd?.h24),
@@ -179,6 +181,7 @@ function collectTokens(body) {
       mint: attrs.address,
       symbol: attrs.symbol,
       name: attrs.name,
+      imageUrl: safeImageUrl(attrs.image_url),
       listed: Boolean(attrs.coingecko_coin_id),
       liquidityUsd: liquidity.get(id) ?? 0,
     }));

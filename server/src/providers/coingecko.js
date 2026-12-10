@@ -1,5 +1,6 @@
 import { createTtlCache } from '../cache.js';
 import { fetchJson } from './http.js';
+import { safeImageUrl } from '../core/tokenImage.js';
 
 export const COINGECKO_BATCH_SIZE = 30;
 const PRICE_TTL_MS = 30 * 1000;
@@ -64,6 +65,7 @@ export function createCoingeckoProvider({ config, fetchImpl = fetch, now = Date.
         name: attrs?.name ?? null,
         symbol: attrs?.symbol ?? null,
         decimals: Number.isInteger(attrs?.decimals) ? attrs.decimals : null,
+        imageUrl: safeImageUrl(attrs?.image_url),
       });
     }
   }

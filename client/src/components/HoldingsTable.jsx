@@ -1,4 +1,5 @@
 import { speakMove, speakPrice, speakUsd, tokenName } from '../core/summary/speakable.js';
+import { TokenIcon } from './TokenIcon.jsx';
 
 function priceCell(h) {
   return h.priceUsd === null ? 'Price unavailable' : speakPrice(h.priceUsd);
@@ -24,7 +25,12 @@ export function HoldingsTable({ wallet }) {
         <tbody>
           {wallet.holdings.map((h) => (
             <tr key={`${h.mint}-${h.native}`}>
-              <th scope="row">{tokenName(h)}</th>
+              <th scope="row">
+                <span className="token-cell">
+                  <TokenIcon token={h} />
+                  {tokenName(h)}
+                </span>
+              </th>
               <td>{h.uiAmount}</td>
               <td>{priceCell(h)}</td>
               <td>{h.valueUsd === null ? '—' : speakUsd(h.valueUsd)}</td>

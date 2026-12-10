@@ -1,6 +1,7 @@
 import { useApp } from '../appContext.js';
 import { RADAR, poolLabel, speakAge } from '../core/newPools/poolText.js';
 import { speakUsd } from '../core/summary/speakable.js';
+import { TokenIcon } from './TokenIcon.jsx';
 
 export function NewPoolPanel() {
   const { newPools } = useApp();
@@ -20,14 +21,17 @@ export function NewPoolPanel() {
         </button>
       </div>
       {newPools.pools.length > 0 && (
-        <ul aria-label="Newest Solana pools">
+        <ul className="pool-list" aria-label="Newest Solana pools">
           {newPools.pools.slice(0, RADAR.listedMax).map((p) => (
             <li key={p.pool}>
-              {poolLabel(p)}:{' '}
-              {p.liquidityUsd === null
-                ? 'liquidity unknown'
-                : `${speakUsd(p.liquidityUsd)} liquidity`}
-              , {speakAge(p.createdAt, newPools.checkedAt)}
+              <TokenIcon token={p} />
+              <span>
+                {poolLabel(p)}:{' '}
+                {p.liquidityUsd === null
+                  ? 'liquidity unknown'
+                  : `${speakUsd(p.liquidityUsd)} liquidity`}
+                , {speakAge(p.createdAt, newPools.checkedAt)}
+              </span>
             </li>
           ))}
         </ul>

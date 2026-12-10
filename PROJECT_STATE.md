@@ -11,8 +11,8 @@
 ## 1. Right now
 
 - **Active phase:** none — all phases built (PRD §27)
-- **Status:** P0 and P1 (F11–F13) built and verified. Real-money runs, deploy, video and the Pro-key check are left (§11).
-- **Next step:** Adesope's manual tasks (§11); then verify token OHLCV on the Pro key
+- **Status:** P0 and P1 (F11–F13) built and verified. Real-money runs, deploy and video are left (§11).
+- **Next step:** Adesope's manual tasks (§11)
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -43,7 +43,7 @@
 | Keyboard | Playwright Tab walk on `/try` | 80 Tab presses: 25 distinct stops, wraps (no trap), every stop shows a focus ring | 2026-12-10 |
 | UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
 | Fixture checks (PRD §19) | `npm test` | `ohlcv-week.json` → exact locked notes + "Up 12.4% this week. Highest on Friday. Lowest on Tuesday."; `parser-cases.json` → 55 cases all pass; trade state machine and read-back text tests pass (`client/test/trade.test.js`) | 2026-12-10 |
-| Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
+| Providers (Gate 0) | `npm run check:providers` | All pass on the Pro tier, including token OHLCV (PRD §16) | 2026-12-10 |
 
 ## 4. What works (verified)
 
@@ -116,6 +116,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-10 — Real images.** Token logos from CoinGecko `image_url` (server `core/tokenImage.js` allowlists the CoinGecko CDN; wallet, search, movers, watchlist, new pools and the mint lookup carry `imageUrl`); client `components/TokenIcon.jsx` (lazy, `no-referrer`, monogram fallback) in holdings, chart chips, trade and watchlist choices, watchlist and new pools. CC0 mixing-desk hero photo (`components/HeroImage.jsx`, `public/images/mixing-desk.webp`) on Listen and Try it. Credits in `docs/IMAGE_CREDITS.md`, PRD §16. Pro key verified (§11 task 10 done). Tests: `server/test/tokenImage.test.js`.
 - **2026-12-10 — Sidebar + motion.** Phones get a slide-in sidebar (Menu button, focus to first link, Escape returns focus, closes on navigation); nav icons; an amber level indicator slides to the current page; the logo bars move like a level meter only while sound is live (chart playing, radio on, listening); chart trace scans in, allocation meter fills, wallet total counts up (screen readers get the final value); one staggered card rise on load. All motion off under reduced motion. Tests: 460 passed; verify exit 0; axe 0 violations incl. open drawer. Recordings in project files `screenshots/motion/`.
 - **2026-12-10 — Frontend rebrand.** New `styles.css` (graphite + amber, Geist), `components/{Key,BrandMark,WalletReadout,ChartTrace}.jsx`, `core/summary/display.js`, sidebar layout and card grid in screens. Tests: 458 passed; verify exit 0. Chromium axe: 0 violations on all 6 routes, light and dark, at 390 and 1440 px, no overflow. Screenshots in project files `screenshots/rebrand/`.
 - **2026-12-10 — Phase 9 F13 done (New pool radar); Phase 9 complete.** Server: `core/newPools.js`, `newPools()` in `providers/coingeckoMarket.js`, `GET /v1/market/new-pools`. Client: `core/newPools/poolText.js`, `hooks/useNewPoolRadar.js`, `components/NewPoolPanel.jsx` on Listen and Try it; voice "pool radar on/off", "any new pools". Tests: 458 passed (server 177, client 281); verify exit 0. Live on `/try`: radar read 3 of 20 real new pools with liquidity and age; axe 0 violations, no overflow at 390px. PRD §16: 1 entry; §11.3 row. README and REAL_VS_MOCKED updated.
@@ -151,7 +152,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Open |
 | 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Open |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
-| 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | No (pool OHLCV fallback works) | Phase 2 | Key added 2026-12-10. This build container still reads the old demo key and tier (env is read when a session starts), so token OHLCV is checked in the next session. Make sure `COINGECKO_API_TIER` is also set to `pro`, here and on Render |
+| 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | Done | Phase 2 | Done 2026-12-10: tier `pro` in the build container, `npm run check:providers` all pass (token OHLCV HTTP 200). Set the same two vars on Render when deploying |
 
 ### Deploy guide (task 7)
 

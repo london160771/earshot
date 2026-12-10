@@ -183,6 +183,7 @@ describe('/v1/market/movers', () => {
         mint: WIF,
         symbol: '$WIF',
         name: 'dogwifhat',
+        imageUrl: null,
         priceUsd: 0.5,
         change: { m5: 1, h1: 12.5, h24: 900 },
         volume24hUsd: 4000000,

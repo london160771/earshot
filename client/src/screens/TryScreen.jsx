@@ -1,4 +1,5 @@
 import { AddressForm } from '../components/AddressForm.jsx';
+import { HeroImage } from '../components/HeroImage.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
 import { BriefPanel } from '../components/BriefPanel.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
@@ -12,14 +13,17 @@ import { TradePanel } from '../components/TradePanel.jsx';
 export function TryScreen() {
   return (
     <>
-      <div className="screen-intro">
-        <ScreenHeading>Try it</ScreenHeading>
-        <p className="lead">
-          Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a
-          real quote and read-back only. The demo wallet is ready. Press W to hear it, or paste any
-          Solana wallet address.
-        </p>
-        <AddressForm />
+      <div className="screen-intro has-hero">
+        <div className="intro-copy">
+          <ScreenHeading>Try it</ScreenHeading>
+          <p className="lead">
+            Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a
+            real quote and read-back only. The demo wallet is ready. Press W to hear it, or paste
+            any Solana wallet address.
+          </p>
+          <AddressForm />
+        </div>
+        <HeroImage />
       </div>
       <CommandBar />
       <div className="deck">

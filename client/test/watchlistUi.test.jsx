@@ -37,7 +37,7 @@ describe('watchlist (visitor, browser only)', () => {
     await settle();
     expect(spoken()).toBe('Watching Bonk.');
     expect(JSON.parse(window.localStorage.getItem('earshot.watchlist'))).toEqual([
-      { mint: BONK, symbol: null, name: 'Bonk', soundId: 0 },
+      { mint: BONK, symbol: null, name: 'Bonk', imageUrl: null, soundId: 0 },
     ]);
     await user.click(screen.getByRole('button', { name: 'Stop watching Bonk' }));
     await settle();

@@ -1,3 +1,5 @@
+import { safeImageUrl } from './tokenImage.js';
+
 export const MAX_NEW_POOLS = 20;
 
 function numberOrNull(value) {
@@ -20,6 +22,7 @@ export function collectNewPools(body) {
       mint: base.address,
       symbol: base.symbol ?? null,
       name: base.name ?? null,
+      imageUrl: safeImageUrl(base.image_url),
       quoteSymbol: quote?.symbol ?? null,
       liquidityUsd: numberOrNull(attributes.reserve_in_usd),
       createdAt: attributes.pool_created_at,

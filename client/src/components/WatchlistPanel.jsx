@@ -4,6 +4,7 @@ import { tokenName } from '../core/summary/speakable.js';
 import { describeChoices } from '../core/tokens.js';
 import { resolveToken } from '../hooks/resolveToken.js';
 import { spokenError } from '../core/errorEnvelope.js';
+import { TokenIcon } from './TokenIcon.jsx';
 
 export function WatchlistPanel() {
   const { watchlist, alerts, thresholdPct, listening, announce, previewSound } = useApp();
@@ -51,7 +52,13 @@ export function WatchlistPanel() {
         <ul className="button-row" aria-label={`Tokens called ${choices.query}`}>
           {choices.candidates.map((c) => (
             <li key={c.mint}>
-              <button type="button" onClick={() => addToken({ mint: c.mint, name: tokenName(c) })}>
+              <button
+                type="button"
+                onClick={() =>
+                  addToken({ mint: c.mint, name: tokenName(c), imageUrl: c.imageUrl ?? null })
+                }
+              >
+                <TokenIcon token={c} size="sm" />
                 {c.name ?? tokenName(c)} ({c.mint.slice(0, 4)}…{c.mint.slice(-4)})
               </button>
             </li>
@@ -80,7 +87,10 @@ export function WatchlistPanel() {
             const name = tokenName(item);
             return (
               <li key={item.mint}>
-                <span className="watch-name">{name}</span>
+                <span className="watch-name">
+                  <TokenIcon token={item} />
+                  {name}
+                </span>
                 <button type="button" className="chip" onClick={() => previewSound(item.soundId)}>
                   Hear {name}&apos;s sound
                 </button>

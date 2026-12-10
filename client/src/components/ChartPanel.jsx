@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../appContext.js';
 import { speakUsd, tokenName } from '../core/summary/speakable.js';
 import { ChartTrace } from './ChartTrace.jsx';
+import { TokenIcon } from './TokenIcon.jsx';
 
 const RANGES = [
   { value: 'day', label: 'Day' },
@@ -44,6 +45,7 @@ export function ChartPanel() {
                 className="chip"
                 onClick={() => setTokenText(tokenName(h))}
               >
+                <TokenIcon token={h} size="sm" />
                 {tokenName(h)}
               </button>
             ))}
@@ -109,6 +111,7 @@ export function ChartPanel() {
             {chart.choices.candidates.map((c) => (
               <li key={c.mint}>
                 <button type="button" onClick={() => chart.choose(c)}>
+                  <TokenIcon token={c} size="sm" />
                   {c.name ?? tokenName(c)} ({c.mint.slice(0, 4)}…{c.mint.slice(-4)}),{' '}
                   {speakUsd(c.liquidityUsd ?? 0)} in pools
                 </button>
