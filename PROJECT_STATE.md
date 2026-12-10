@@ -86,6 +86,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10** — Docs: Try-it mode now also accepts any pasted wallet address (FR-TRY-002); demo wallet set; CoinGecko starts on Demo key.
 - **2026-12-09** — Docs created: PRD, CLAUDE, PROJECT_STATE, ROADMAP, README, REAL_VS_MOCKED.
 
 ## 11. Manual tasks for Adesope
@@ -94,8 +95,8 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 
 | # | Task | Blocking? | Needed by | Status |
 |---|---|---|---|---|
-| 1 | Add env vars (API keys, RPC, MongoDB) to the cloud environment | Yes, from Phase 1 | Phase 1 | Open |
-| 2 | Choose a public wallet address for Try-it mode (`DEMO_WALLET_ADDRESS`) | No | Phase 1 | Open |
+| 1 | Add env vars (API keys, RPC, MongoDB) to the cloud environment | Yes, from Phase 1 | Phase 1 | All set except CoinGecko — Adesope is adding a free Demo key now (`COINGECKO_API_TIER=demo`); hackathon key to replace it when it arrives |
+| 2 | Choose a public wallet address for Try-it mode (`DEMO_WALLET_ADDRESS`) | No | Phase 1 | Done (2026-12-10) |
 | 3 | Test the wallet signing pop-up with a screen reader (Gate 0 item 3) | No | Phase 5 | Open |
 | 4 | Real swap test with a small amount | No | Phase 5 | Open |
 | 5 | Real limit order create + cancel (≈ $10) | No | Phase 6 | Open |

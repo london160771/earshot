@@ -25,7 +25,7 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 
 ## Judge path, 60 seconds
 
-1. Open **Try it** (`/try`).
+1. Open **Try it** (`/try`) — the demo wallet loads, or paste any Solana wallet address.
 2. Press **W** — hear the wallet.
 3. Press **C**, pick a token, pick **week** — hear the chart.
 4. Press **S**, type "swap 1 SOL to USDC" — hear the real quote read back.

@@ -10,7 +10,7 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 | Prices, charts, movers (CoinGecko API) | Real (planned) | [ ] |
 | Swaps (Jupiter Swap API v2, mainnet) | Real (planned) | [tx signature] |
 | Limit orders (Jupiter Trigger API v2, mainnet) | Real (planned) | [order ID] |
-| Try-it mode | Real data, read-only public wallet, no signing | [ ] |
+| Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | [ ] |
 | Test fixtures | Used only in automated tests, never shown in the app | [test file names] |
 
 **Fallbacks:** if a provider fails, Earshot says so ("price unavailable", "try again in a moment"). It never shows made-up numbers.

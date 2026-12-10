@@ -191,7 +191,8 @@ Feature numbers match the agreed list. **Must build: F1–F10. If time permits: 
 | FR-SHR-001 (F11) | P1 | Share the sound: export a token's chart melody as a short audio clip + cover card. | Downloadable audio file + image; works for any token with chart data. |
 | FR-ASK-001 (F12) | P1 | Ask your wallet: fixed questions answered from wallet data. | "What's my best token this week?", "What did I swap yesterday?" answered from real data; unknown question → help. |
 | FR-NPR-001 (F13) | P1 | New pool radar: spoken news when new Solana pools appear (CoinGecko new pools). | Announces name, liquidity, age; no buy button inside the radar. |
-| FR-TRY-001 | P0 | "Try it" mode for judges: no signup, no wallet. | One click loads a public demo wallet address (read-only); every listening feature works; swap shows a real quote and read-back, then explains signing needs a connected wallet. |
+| FR-TRY-001 | P0 | "Try it" mode for judges and visitors: no signup, no wallet. | One click loads the demo wallet (`DEMO_WALLET_ADDRESS`, read-only); every listening feature works; swap shows a real quote and read-back, then explains signing needs a connected wallet. |
+| FR-TRY-002 | P0 | Paste or say any Solana wallet address in Try-it mode. | Any valid public address loads read-only with the same listening features; invalid → `invalid_address`; the pasted address is never saved on the server; "Back to demo wallet" option always available. |
 
 ---
 
@@ -389,6 +390,7 @@ No extra MVP endpoints beyond this table.
 | 2026-12-09 | No invented testimonials; state that blind-user testing hasn't happened yet | Honesty rules |
 | 2026-12-09 | Agents never deploy; Adesope deploys | His standing rule |
 | 2026-12-09 | Keyboard is the primary control; voice is required but never the only way | Voice input unsupported in Firefox and needs network |
+| 2026-12-10 | Try-it mode: demo wallet (set by Adesope) + paste-any-address, both read-only; pasted addresses never stored | Judges won't connect funded wallets; visitors may want to hear their own wallet first |
 | 2026-12-09 | Multi-user product: Sign in with Solana (signed message, no fee); private data per wallet; shared provider caches; Try-it is only a door, not the product | Adesope: "this is a multi user product" |
 
 ---
@@ -459,7 +461,7 @@ Live market data changes, so the seeded checks use **fixtures in tests**:
 3. **Car/gym mode** — one giant push-to-talk button.
 4. **Settings + Help** — speech mode, voice speed, alert threshold, shortcut list.
 
-Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
+Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only, plus a field to paste any wallet address. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
 
 ---
 
@@ -486,7 +488,7 @@ Recording rule: record each act the moment it works. The real swap is shown uncu
 - **First 5 min:** watch video, try the safety lab in try-it mode (quote + read-back), read `REAL_VS_MOCKED.md`, open the code.
 
 **60-second judge path (goes in README):**
-1. Open `/try`.
+1. Open `/try` (the demo wallet loads), or paste any Solana wallet address.
 2. Press **W** — hear the wallet.
 3. Press **C**, pick a token, pick **week** — hear the chart.
 4. Press **S**, say or type "swap 1 SOL to USDC" — hear the real quote read back (no signing in try-it mode).
@@ -542,7 +544,7 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 - **Record:** —
 
 ### Phase 1 — Users + F1 Hear your wallet + F2 modes + Try-it mode
-- **Scope:** MongoDB connection; Sign in with Solana (`/v1/auth/*`), sessions, `/v1/me/profile`; per-user rate limit; `/v1/wallet/:address` (public read), Solana + CoinGecko providers with shared caching, holdings list, spoken summary builder, wallet adapter connect, speech mode setting saved per user (browser-only for visitors), `/try`.
+- **Scope:** MongoDB connection; Try-it mode with demo wallet + paste-any-address (FR-TRY-001/002); Sign in with Solana (`/v1/auth/*`), sessions, `/v1/me/profile`; per-user rate limit; `/v1/wallet/:address` (public read), Solana + CoinGecko providers with shared caching, holdings list, spoken summary builder, wallet adapter connect, speech mode setting saved per user (browser-only for visitors), `/try`.
 - **Acceptance:** two different wallets sign in and each sees only their own settings; replayed or expired challenge → `challenge_expired`; real wallet summary announced from mainnet data; unpriced tokens announced honestly; both speech modes work; axe clean.
 - **Tests:** challenge/verify (valid, expired, replayed, wrong signer), INV-10 (user A cannot read/write user B), summary builder, address validation, provider stubs, INV-4, INV-6.
 - **Review:** Checkpoint A.
@@ -662,5 +664,5 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 | # | Question | Owner | Decide by |
 |---|---|---|---|
 | 1 | Founder's personal reason for the story (true only) | Adesope | Before recording |
-| 2 | Which public wallet address to use for `/try` | Adesope | Phase 1 |
+| 2 | Which public wallet address to use for `/try` | Adesope | **Answered 2026-12-10:** Adesope set `DEMO_WALLET_ADDRESS` in the cloud env |
 | 3 | Gate 0 item 3 result (wallet pop-up with screen reader) | Adesope | Phase 5 |
