@@ -15,7 +15,10 @@ import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
 
 const LISTEN_PATH = '/';
+const COMMAND_FIELD = 'command-input';
 const CAR_PATH = '/car';
+const TRADE_PATH = '/trade';
+const SWAP_PROMPT = 'Swap. Say or type a swap, for example: swap 1 SOL to USDC.';
 const PROMPTS = Object.freeze({
   'chart.play': {
     field: 'chart-token',
@@ -62,6 +65,10 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
     if (!tryMode && path !== LISTEN_PATH) navigate(LISTEN_PATH);
   }, [tryMode, path, navigate]);
 
+  const goToTrading = useCallback(() => {
+    if (!tryMode && path !== CAR_PATH && path !== TRADE_PATH) navigate(TRADE_PATH);
+  }, [tryMode, path, navigate]);
+
   const runCommand = useCommandRouter({
     app,
     announce,
@@ -70,6 +77,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
     openHelp,
     navigate,
     goToListening,
+    goToTrading,
     rate,
     setRate,
   });
@@ -90,6 +98,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         case 'control.stop':
           stop();
           app.chart.stop();
+          app.swap.cancel();
           if (helpOpen) closeHelp();
           return;
         case 'wallet.read':
@@ -99,13 +108,33 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
           return app.radio.toggle();
         case 'car.toggle':
           return navigate(path === CAR_PATH ? LISTEN_PATH : CAR_PATH);
+        case 'control.confirm':
+          app.swap.confirm();
+          return;
+        case 'swap.start':
+          goToTrading();
+          setTimeout(() => document.getElementById(COMMAND_FIELD)?.focus(), 0);
+          return announce(SWAP_PROMPT);
         case 'wallet.connect':
-          return app.auth.session ? announce('You are already signed in.') : app.auth.startSignIn();
+          return app.auth.session && app.auth.connectedAddress
+            ? announce('You are already signed in.')
+            : app.auth.startSignIn();
         default:
           announce(`${shortcut.label} is not built yet.`);
       }
     },
-    [announce, stop, app, helpOpen, openHelp, closeHelp, goToListening, navigate, path],
+    [
+      announce,
+      stop,
+      app,
+      helpOpen,
+      openHelp,
+      closeHelp,
+      goToListening,
+      goToTrading,
+      navigate,
+      path,
+    ],
   );
 
   useShortcuts(onShortcut);

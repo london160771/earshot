@@ -14,13 +14,13 @@ export function matchSymbol(tokens, query) {
   return tokens.filter((t) => wanted && normalize(t.symbol) === wanted).sort(rank);
 }
 
-export function resolveCandidates(candidates) {
+export function resolveCandidates(candidates, { strict = false } = {}) {
   if (candidates.length === 0) return { status: 'none', candidates };
   if (candidates.length === 1) return { status: 'one', token: candidates[0], candidates };
   const [top, second] = candidates;
   const onlyListed = top.listed && !second.listed;
   const dominant =
     top.liquidityUsd >= second.liquidityUsd * DOMINANCE_RATIO && top.liquidityUsd > 0;
-  if (onlyListed || dominant) return { status: 'one', token: top, candidates };
+  if (onlyListed || (dominant && !strict)) return { status: 'one', token: top, candidates };
   return { status: 'many', candidates };
 }

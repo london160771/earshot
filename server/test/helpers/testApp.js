@@ -7,6 +7,7 @@ export const TEST_SECRET = 'test-session-secret';
 export function createTestApp({
   store = createMemoryStore(),
   walletService,
+  swapService,
   market,
   coingecko,
   clock,
@@ -18,6 +19,7 @@ export function createTestApp({
     logger: { error: () => {} },
     store,
     walletService: walletService ?? { readWallet: async () => ({}) },
+    swapService,
     market,
     coingecko,
     secret: TEST_SECRET,

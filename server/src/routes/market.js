@@ -6,6 +6,7 @@ import { CHART_RANGES } from '../providers/coingeckoMarket.js';
 
 const MAX_QUERY_LENGTH = 44;
 const MAX_CANDIDATES = 5;
+export const TRADE_PURPOSE = 'trade';
 
 export function marketRouter({ market, coingecko }) {
   const router = Router();
@@ -34,7 +35,10 @@ export function marketRouter({ market, coingecko }) {
       return res.json({ query, status: 'one', token, candidates: [token] });
     }
 
-    const result = resolveCandidates(matchSymbol(await market.searchTokens(query), query));
+    const strict = req.query.purpose === TRADE_PURPOSE;
+    const result = resolveCandidates(matchSymbol(await market.searchTokens(query), query), {
+      strict,
+    });
     if (result.status === 'none') throw new EarshotError('unknown_token');
     res.json({
       query,

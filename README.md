@@ -28,7 +28,7 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 1. Open **Try it** (`/try`) — the demo wallet loads, or paste any Solana wallet address.
 2. Press **W** — hear the wallet.
 3. Press **C**, pick a token, pick **week** — hear the chart.
-4. Press **S**, type "swap 1 SOL to USDC" — hear the real quote read back.
+4. Press **S**, type "swap 1 SOL to USDC" — if the wallet holds less, Earshot says so and sends nothing; a smaller amount (or a pasted wallet that can cover it) gives a real Jupiter quote read back in plain words. Press Enter twice to hear that signing needs a connected wallet.
 
 ## What's real
 

@@ -38,7 +38,7 @@ export function useSession({ announce, onProfile }) {
       let account;
       try {
         account = await connectWallet(wallet);
-        setConnected({ wallet, address: account.address });
+        setConnected({ wallet, account, address: account.address });
         const challenge = await earshotApi.getChallenge(account.address);
         const signature = await signMessage(wallet, account, challenge.message);
         await earshotApi.verify({
@@ -83,6 +83,7 @@ export function useSession({ announce, onProfile }) {
     wallets,
     session,
     connectedAddress: connected?.address ?? null,
+    connected,
     choosing,
     cancelChoosing: () => setChoosing(false),
     startSignIn,

@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 5 — F6 Safe swap (PRD §27)
+- **Active phase:** Phase 6 — F10 Voice limit orders (PRD §27)
 - **Status:** In progress
-- **Next step:** trade state machine, `/v1/swap/quote` + `/v1/swap/execute`, read-back, double confirm, 30 s expiry
+- **Next step:** Jupiter Trigger v2 auth, create/list/cancel orders, `order_below_minimum`
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -23,8 +23,8 @@
 | 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Done | 2026-12-10 | 7de7fa9 | A done |
 | 2 — F3 Hear a chart | Done | 2026-12-10 | f4b135a | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Done | 2026-12-10 | 206d3af | — |
-| 4 — F5 Voice commands + F9 Car/gym mode | Done | 2026-12-10 | see build log | — |
-| 5 — F6 Safe swap | Not started | | | B |
+| 4 — F5 Voice commands + F9 Car/gym mode | Done | 2026-12-10 | 0345991 | — |
+| 5 — F6 Safe swap | Done (real swap = manual task #4) | 2026-12-10 | see build log | B done |
 | 6 — F10 Voice limit orders | Not started | | | — |
 | 7 — F7 Morning Earful | Not started | | | — |
 | 8 — Polish, audit, docs | Not started | | | C |
@@ -35,12 +35,12 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 307 passed (server 115, client 192) | 2026-12-10 |
+| Tests | `npm test` | 363 passed (server 140, client 223) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
 | Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
 | UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
-| Fixture checks (PRD §19) | `npm test` | `ohlcv-week.json` → exact locked notes + "Up 12.4% this week. Highest on Friday. Lowest on Tuesday."; `parser-cases.json` → 55 cases all pass. Trade state machine: Phase 5 | 2026-12-10 |
+| Fixture checks (PRD §19) | `npm test` | `ohlcv-week.json` → exact locked notes + "Up 12.4% this week. Highest on Friday. Lowest on Tuesday."; `parser-cases.json` → 55 cases all pass; trade state machine and read-back text tests pass (`client/test/trade.test.js`) | 2026-12-10 |
 | Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
 
 ## 4. What works (verified)
@@ -52,6 +52,7 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **Phase 5 (safe swap):** `/v1/swap/quote` and `/v1/swap/execute` (Jupiter Swap v2). Trade state machine (PRD §11.1, illegal transitions throw, every transition logged). Read-back says amount in, its USD value (CoinGecko), estimated amount out, minimum, slippage, price impact, Jupiter fee and network fee. Two separate confirmations (Enter, the Confirm button, or "confirm"); a third over 5% price impact; quote older than 30 s → new quote read back; Escape/"cancel" stops before signing. Amounts in BigInt base units end to end. Signing via Wallet Standard `solana:signTransaction`; result announced with amount received and a short signature (full one + Solscan link on screen). Try it gives a real read-only quote and read-back, then says signing needs a wallet. Safety lab 1, 2, 3, 4, 5 (PEPE) and 7 are blocked in automated tests; 1, 2, 5, 7 also checked live in Chromium on `/try` with real data. Checkpoint B review done (see build log).
 - **Phase 4:** deterministic parser for every PRD §11.3 phrase (spoken numbers, "half", "all", "$5", mint addresses kept exact); asks for missing values; re-asks money commands under 0.75 confidence ("I heard 15 SOL. I'm not sure. Please say the amount again."). Speech recognition wrapper (Chrome/Edge/Safari) with plain error messages; Firefox shows "Voice input is not supported in this browser. Use the keys or type a command." "Say or type a command" box on Listen and Try it. Command router to every built feature (swap, orders, brief say "not built yet" until their phases). Voice speed (slower/faster) in built-in voice mode. Car and gym mode: one giant "Tap and speak" button; M or "car mode" / "exit car mode". Verified live in Chromium: 6 typed commands against real data; axe 0 violations on /car.
 - **Phase 3:** `/v1/me/watchlist` (per user, distinct sound per token, max 16; INV-10 tested in memory and on real MongoDB), `/v1/prices` (shared 30 s cache), `/v1/market/movers` (trending pools). Client: watchlist panel (A key; visitors keep it in the browser), "hear its sound" preview, sound alerts (rising chime / low thud + text announcement; threshold from settings, default 3% in 15 min), Market Radio (R key; wallet or market mode; calm when flat, busier when moving; volume). Verified live in Chromium: watched Bonk, alerts on, radio on market and wallet modes with real data; axe 0 violations at 390px.
 - **Phase 2:** `/v1/chart/:mint?range=day|week|month` and `/v1/tokens/search?q=` (symbol or mint; asks when several real tokens share a name). Pure sonify core (log price → pentatonic pitch, high/low dings, ≤ 8 s, deterministic) and chart summary builder. Web Audio player. Chart panel on Listen and Try it: C focuses it; type a token or pick one from your wallet; choose day/week/month; optional compare. Verified live in Chromium: KIMCHI (long-tail), Bonk and JUP charts played and were summarised from real CoinGecko data; axe 0 violations at 390px.
@@ -79,8 +80,8 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 |---|---|---|---|
 | Hook (black screen + melody) | no | no | |
 | Hear the market | yes (wallet + chart + compare on `/try`) | no | |
-| Safe swap (real) | no | no | |
-| Safety lab | no | no | |
+| Safe swap (real) | after manual task #4 passes | no | |
+| Safety lab | yes for items 1, 2, 3, 4, 5, 7 on `/try` (item 6 after Phase 6) | no | |
 | Daily habit | no | no | |
 
 ## 8. Known issues and limitations
@@ -90,6 +91,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 - The demo wallet currently holds 2 tokens worth about $0.39 (SOL + KIMCHI). It works, but a wallet with more tokens would demo better (manual task #12).
 - Built-in voice mode was tested with a fake speech engine; hearing it in a real browser is part of manual task #6.
 - Rate limits are per server instance (PRD §16).
+- The demo wallet holds less than 0.01 SOL, so a SOL swap from it says "You only have … SOL" (Earshot keeps 0.01 SOL for fees). A pasted wallet with more SOL or USDC gives a full read-only read-back. Manual task #12 would fix this for the demo.
 - In a week chart, "Highest on Thursday" can be ambiguous when the 7-day window holds two Thursdays.
 - Alerts depend on the tab staying open; hidden tabs poll about once a minute (browser throttling).
 
@@ -104,6 +106,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 5 done + Checkpoint B.** Server: `providers/jupiter.js`, `core/{requestGate,transactionMessage}.js`, `services/{swapService,swapQuote}.js`, `routes/swap.js`, strict token matching for trades, token decimals in metadata. Client: `core/trade/*` (state machine, read-back, units, amount), `hooks/{useSwap,useSwapSigning,resolveSwap}.js`, `components/SwapPanel.jsx`, Trade screen, Enter = confirm, "choose N". Checkpoint B review found and fixed: (1) a timed-out execute would have said "nothing was sent" although the swap may have landed — now says the result is unknown and to check the wallet; (2) a swap started in Try it could be re-quoted for the real wallet after leaving Try it — any open swap is now dropped when the mode or session changes; (3) a held Enter key could count as two confirmations — confirms need 600 ms between attempts. Also fixed `npm run dev` crashing when there is no `.env` file. Tests: 363 passed (server 140, client 223); verify exit 0; axe 0 serious with a read-back shown. Live: `/try` lab 1 ("You only have 0.006557436 SOL. Nothing was sent."), lab 5 (PEPE: 5 options read), lab 7, two Enters → read-only end; real read-back for a pasted wallet: "Swap 5 USDC, worth about $5.00, for about 25.16 JUP …". PRD §16: 9 decisions. Next: Phase 6.
 - **2026-12-10 — Phase 4 done.** Client: `core/parser/*`, `speech/recognizer.js`, `hooks/{useCommandRouter,useVoiceInput,useVoiceRate}.js`, `components/CommandBar.jsx`, `screens/CarScreen.jsx`, fixture `parser-cases.json`. Tests: 307 passed (server 115, client 192); verify exit 0. PRD §16: confidence scope, command box, empty buy-order amount. Limitation: real microphone input can't be tested in the cloud sandbox (manual task #6 covers it). Next: Phase 5.
 - **2026-12-10 — Phase 3 done.** Server: `core/soundIdentity.js`, `routes/{watchlist,prices}.js`, trending in `providers/coingeckoMarket.js`, `watchlists` in stores. Client: `core/alerts/*`, `core/sound/identities.js`, `core/radio/*`, `audio/{alertSounds,radioEngine}.js`, `hooks/{useWatchlist,useAlerts,useRadio,usePolling,useThreshold,useAppState}.js`, `components/{WatchlistPanel,RadioPanel}.jsx`, alert threshold in Settings. Tests: 228 passed (server 115, client 113); verify exit 0. PRD §16: alert polling design, watchlist size, radio data, shortcut focus rule. Limitation: a real ≥3% move could not be waited for in-session; alert firing is proven on a simulated crossing. Next: Phase 4.
 - **2026-12-10 — Phase 2 done.** Server: `providers/coingeckoMarket.js`, `core/tokenMatch.js`, `routes/market.js`. Client: `core/sonify/*`, `core/tokens.js`, `audio/{audioEngine,melodyPlayer}.js`, `hooks/{useChartListening,resolveToken}.js`, `components/ChartPanel.jsx`, fixtures `ohlcv-week.json` + locked `ohlcv-week.expected-notes.json`. Tests: 197 passed (server 103, client 94); verify exit 0. PRD §16: chart ranges, token search ambiguity rule. Act "Hear the market" is ready to record (manual task #8). Next: Phase 3.
@@ -122,7 +125,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 1 | Add env vars (API keys, RPC, MongoDB) to the cloud environment | Yes, from Phase 1 | Phase 1 | All set except CoinGecko — Adesope is adding a free Demo key now (`COINGECKO_API_TIER=demo`); hackathon key to replace it when it arrives |
 | 2 | Choose a public wallet address for Try-it mode (`DEMO_WALLET_ADDRESS`) | No | Phase 1 | Done (2026-12-10) |
 | 3 | Test the wallet signing pop-up with a screen reader (Gate 0 item 3) | No | Phase 5 | Open |
-| 4 | Real swap test with a small amount | No | Phase 5 | Open |
+| 4 | Real swap test with a small amount: sign in on `/trade` (K), say or type "swap 0.02 SOL to USDC", listen, press Enter twice, approve in the wallet; then tell me the signature it reads out | No | Phase 5 | Open — ready now |
 | 5 | Real limit order create + cancel (≈ $10) | No | Phase 6 | Open |
 | 6 | NVDA / VoiceOver walkthrough | No | Phase 8 | Open |
 | 7 | Deploy client + server | No | Phase 8 | Open |

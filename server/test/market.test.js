@@ -203,4 +203,11 @@ describe('token matching rules', () => {
     expect(resolveCandidates([t('A', false, 1000), t('A', false, 11)]).status).toBe('many');
     expect(resolveCandidates([]).status).toBe('none');
   });
+
+  it('never trusts liquidity alone for trades (INV-9 strict)', () => {
+    const strict = { strict: true };
+    expect(resolveCandidates([t('A', false, 1000), t('A', false, 10)], strict).status).toBe('many');
+    expect(resolveCandidates([t('A', true, 1), t('A', false, 50)], strict).status).toBe('one');
+    expect(resolveCandidates([t('A', true, 900), t('A', true, 1)], strict).status).toBe('many');
+  });
 });

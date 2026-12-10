@@ -472,3 +472,29 @@ select {
   font-size: 1.5rem;
   font-weight: 700;
 }
+
+.read-back {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.quote-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.quote-details dt {
+  font-weight: 700;
+}
+
+.quote-details dd {
+  margin: 0;
+}
+
+.choices {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.5rem;
+}

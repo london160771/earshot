@@ -12,8 +12,8 @@ const NOTHING_TO_CONFIRM = 'There is nothing to confirm right now.';
 const SCREEN_READER_RATE = 'In screen reader mode, your screen reader sets the speed.';
 const CAR_PATH = '/car';
 const LISTEN_PATH = '/';
+const NOTHING_TO_CHOOSE = 'There is nothing to choose right now.';
 const NOT_BUILT = Object.freeze({
-  'swap.start': 'Swaps are not built yet.',
   'order.create': 'Limit orders are not built yet.',
   'order.list': 'Limit orders are not built yet.',
   'order.cancel': 'Limit orders are not built yet.',
@@ -28,6 +28,7 @@ export function useCommandRouter({
   openHelp,
   navigate,
   goToListening,
+  goToTrading,
   rate,
   setRate,
 }) {
@@ -80,6 +81,9 @@ export function useCommandRouter({
           return app.alerts.toggle(slots.on);
         case 'radio.toggle':
           return slots.on ? app.radio.start(slots.mode) : app.radio.stop();
+        case 'swap.start':
+          goToTrading();
+          return app.swap.start(slots);
         case 'car.toggle':
           return navigate(slots.on ? CAR_PATH : LISTEN_PATH);
         case 'control.repeat':
@@ -94,16 +98,30 @@ export function useCommandRouter({
         case 'control.cancel':
           stop();
           app.chart.stop();
+          if (app.swap.cancel()) return;
           return announce('Cancelled. Nothing was sent.');
         case 'control.confirm':
-          return announce(NOTHING_TO_CONFIRM);
+          return app.swap.confirm() || announce(NOTHING_TO_CONFIRM);
+        case 'control.choose':
+          return app.swap.choose(slots.index) || announce(NOTHING_TO_CHOOSE);
         case 'control.help':
           return openHelp();
         default:
           return announce(NOT_BUILT[intent] ?? NOT_UNDERSTOOD);
       }
     },
-    [app, announce, stop, lastSaid, openHelp, navigate, goToListening, watchCommand, changeRate],
+    [
+      app,
+      announce,
+      stop,
+      lastSaid,
+      openHelp,
+      navigate,
+      goToListening,
+      goToTrading,
+      watchCommand,
+      changeRate,
+    ],
   );
 
   return useCallback(

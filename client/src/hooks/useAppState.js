@@ -9,6 +9,7 @@ import { useAlerts } from './useAlerts.js';
 import { useChartListening } from './useChartListening.js';
 import { useRadio } from './useRadio.js';
 import { useSession } from './useSession.js';
+import { useSwap } from './useSwap.js';
 import { useThreshold } from './useThreshold.js';
 import { useWalletListening } from './useWalletListening.js';
 import { useWatchlist } from './useWatchlist.js';
@@ -45,11 +46,19 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
     [watchlist.items, holdings],
   );
   const radio = useRadio({ engine, announce, walletTokens: radioTokens });
+  const swap = useSwap({
+    announce,
+    target: tryMode ? tryTarget : (auth.session?.wallet ?? null),
+    readOnly: tryMode,
+    auth,
+  });
 
   const { clear: clearListening, hear, hearToken: hearTokenAt } = listening;
+  const { abandon: abandonSwap } = swap;
   useEffect(() => {
     clearListening();
-  }, [tryMode, auth.session, clearListening]);
+    abandonSwap();
+  }, [tryMode, auth.session, clearListening, abandonSwap]);
 
   const saveProfile = useCallback(
     (settings) => {
@@ -97,6 +106,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       watchlist,
       alerts,
       radio,
+      swap,
       hearCurrent,
       hearToken,
       saveProfile,
@@ -116,6 +126,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       watchlist,
       alerts,
       radio,
+      swap,
       hearCurrent,
       hearToken,
       saveProfile,

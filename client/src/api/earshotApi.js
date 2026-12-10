@@ -29,7 +29,12 @@ export const earshotApi = {
   getWallet: (address) => request(`/v1/wallet/${encodeURIComponent(address)}`),
   getChart: (mint, range) =>
     request(`/v1/chart/${encodeURIComponent(mint)}?range=${encodeURIComponent(range)}`),
-  searchTokens: (query) => request(`/v1/tokens/search?q=${encodeURIComponent(query)}`),
+  searchTokens: (query, { purpose } = {}) =>
+    request(
+      `/v1/tokens/search?q=${encodeURIComponent(query)}${purpose ? `&purpose=${purpose}` : ''}`,
+    ),
+  swapQuote: (body) => request('/v1/swap/quote', { method: 'POST', body }),
+  swapExecute: (body) => request('/v1/swap/execute', { method: 'POST', body }),
   getPrices: (mints) => request(`/v1/prices?mints=${mints.map(encodeURIComponent).join(',')}`),
   getMovers: () => request('/v1/market/movers'),
   getWatchlist: () => request('/v1/me/watchlist'),

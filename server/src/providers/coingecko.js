@@ -63,6 +63,7 @@ export function createCoingeckoProvider({ config, fetchImpl = fetch, now = Date.
       metadataCache.set(mint, {
         name: attrs?.name ?? null,
         symbol: attrs?.symbol ?? null,
+        decimals: Number.isInteger(attrs?.decimals) ? attrs.decimals : null,
       });
     }
   }

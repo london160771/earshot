@@ -45,6 +45,16 @@ export function control(words) {
   return action ? ok(`control.${action}`) : null;
 }
 
+const CHOOSE_WORDS = new Set(['choose', 'pick', 'option', 'number']);
+
+export function choose(words) {
+  const [first, ...rest] = words;
+  if (!CHOOSE_WORDS.has(first) || rest.length === 0) return null;
+  const number = takeNumber(rest);
+  if (!number || number.rest.length > 0 || !/^\d+$/.test(number.value)) return null;
+  return ok('control.choose', { index: Number(number.value) });
+}
+
 export function car(words) {
   const text = sentence(words);
   if (/^(exit|leave|close|stop) (car|gym) mode$|^(car|gym) mode off$/.test(text))

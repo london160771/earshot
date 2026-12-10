@@ -56,7 +56,14 @@ describe('shortcut map (PRD §11.3)', () => {
 
   it('ignores unknown keys', () => {
     expect(resolveShortcut(key('z'))).toBeNull();
-    expect(resolveShortcut(key('Enter'))).toBeNull();
+  });
+
+  it('uses Enter to confirm only away from controls and never on key repeat', () => {
+    expect(resolveShortcut(key('Enter'))?.action).toBe('control.confirm');
+    expect(resolveShortcut({ ...key('Enter'), repeat: true })).toBeNull();
+    for (const tagName of ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']) {
+      expect(resolveShortcut({ ...key('Enter'), target: { tagName } })).toBeNull();
+    }
   });
 
   it('builds a spoken help list naming every shortcut', () => {

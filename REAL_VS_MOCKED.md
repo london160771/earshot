@@ -11,7 +11,7 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 | Charts (CoinGecko onchain OHLCV) | Real | `server/src/providers/coingeckoMarket.js`; KIMCHI, Bonk and JUP charts played from live data on 2026-12-10 |
 | Movers / trending (CoinGecko trending pools) | Real | `/v1/market/movers`; Market Radio played from live trending data on 2026-12-10 |
 | Sound alerts | Real prices, real threshold check | Fired in tests on a simulated move (`client/test/watchlistUi.test.jsx`); a real 3% move depends on the market |
-| Swaps (Jupiter Swap API v2, mainnet) | Real (planned) | [tx signature] |
+| Swaps (Jupiter Swap API v2, mainnet) | Real code path, real quotes; not yet run with real money (Adesope's test pending) | Live read-only quote and read-back checked on `/try` on 2026-12-10; [tx signature after the real test] |
 | Limit orders (Jupiter Trigger API v2, mainnet) | Real (planned) | [order ID] |
 | Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | `/try`; `client/test/listening.test.jsx` |
 | Sign in with Solana | Real: one signed message, no transaction, no fee; sessions in MongoDB | `server/test/auth.test.js`, `server/test/mongoStore.test.js` |

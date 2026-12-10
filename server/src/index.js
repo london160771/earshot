@@ -3,7 +3,9 @@ import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createCoingeckoProvider } from './providers/coingecko.js';
 import { createCoingeckoMarket } from './providers/coingeckoMarket.js';
+import { createJupiterProvider } from './providers/jupiter.js';
 import { createSolanaProvider } from './providers/solana.js';
+import { createSwapService } from './services/swapService.js';
 import { createWalletService } from './services/walletService.js';
 import { createMongoStore } from './storage/mongoStore.js';
 import { createUnavailableStore } from './storage/unavailableStore.js';
@@ -21,12 +23,20 @@ store.init().catch((err) => console.error(`MongoDB not reachable yet: ${err.name
 
 const coingecko = createCoingeckoProvider({ config: config.coingecko });
 const market = createCoingeckoMarket({ config: config.coingecko });
-const walletService = createWalletService({
-  solana: createSolanaProvider({ rpcUrl: config.solanaRpcUrl }),
-  coingecko,
-});
+const solana = createSolanaProvider({ rpcUrl: config.solanaRpcUrl });
+const walletService = createWalletService({ solana, coingecko });
+const jupiter = createJupiterProvider({ config: config.jupiter });
+const swapService = createSwapService({ solana, coingecko, jupiter });
 
-const app = createApp({ config, store, walletService, market, coingecko, secret });
+const app = createApp({
+  config,
+  store,
+  walletService,
+  swapService,
+  market,
+  coingecko,
+  secret,
+});
 
 app.listen(config.port, () => {
   console.log(`Earshot API listening on port ${config.port}`);

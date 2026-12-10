@@ -4,6 +4,7 @@ const SOLANA_MAINNET = 'solana:mainnet';
 const CONNECT = 'standard:connect';
 const DISCONNECT = 'standard:disconnect';
 const SIGN_MESSAGE = 'solana:signMessage';
+const SIGN_TRANSACTION = 'solana:signTransaction';
 
 export function isUsableSolanaWallet(wallet) {
   return (
@@ -43,4 +44,17 @@ export async function signMessage(wallet, account, text) {
 
 export async function disconnectWallet(wallet) {
   if (DISCONNECT in wallet.features) await wallet.features[DISCONNECT].disconnect();
+}
+
+export function canSignTransactions(wallet) {
+  return SIGN_TRANSACTION in wallet.features;
+}
+
+export async function signTransaction(wallet, account, transaction) {
+  const [result] = await wallet.features[SIGN_TRANSACTION].signTransaction({
+    account,
+    transaction,
+    chain: SOLANA_MAINNET,
+  });
+  return result.signedTransaction;
 }

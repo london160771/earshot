@@ -14,10 +14,10 @@ export function findHolding(holdings, text) {
   );
 }
 
-export function describeChoices(query, candidates) {
+export function describeChoices(query, candidates, ending = 'Choose one.') {
   const options = candidates.map(
     (c, i) =>
       `${i + 1}, ${c.name ?? tokenName(c)}, about ${speakUsd(c.liquidityUsd ?? 0)} in trading pools`,
   );
-  return `I found ${candidates.length} tokens called ${query}: ${options.join('; ')}. Choose one.`;
+  return `I found ${candidates.length} tokens called ${query}: ${options.join('; ')}. ${ending}`;
 }

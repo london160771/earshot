@@ -5,14 +5,16 @@ import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { WatchlistPanel } from '../components/WatchlistPanel.jsx';
 import { WalletPanel } from '../components/WalletPanel.jsx';
+import { SwapPanel } from '../components/SwapPanel.jsx';
 
 export function TryScreen() {
   return (
     <>
       <ScreenHeading>Try it</ScreenHeading>
       <p>
-        Listen without signing up. Read-only: nothing can be signed or sent here. The demo wallet is
-        ready. Press W to hear it, or paste any Solana wallet address.
+        Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a real
+        quote and read-back only. The demo wallet is ready. Press W to hear it, or paste any Solana
+        wallet address.
       </p>
       <AddressForm />
       <CommandBar />
@@ -20,6 +22,7 @@ export function TryScreen() {
       <ChartPanel />
       <WatchlistPanel />
       <RadioPanel />
+      <SwapPanel />
     </>
   );
 }

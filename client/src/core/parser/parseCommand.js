@@ -2,6 +2,7 @@ import {
   brief,
   car,
   chart,
+  choose,
   compare,
   control,
   limitOrder,
@@ -18,6 +19,7 @@ export const CONFIDENCE_THRESHOLD = 0.75;
 const MONEY_INTENTS = new Set(['swap.start', 'order.create', 'order.cancel']);
 const MATCHERS = [
   control,
+  choose,
   car,
   orders,
   limitOrder,
