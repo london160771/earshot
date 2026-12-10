@@ -10,17 +10,17 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 1 — Users + F1 Hear wallet + F2 modes + Try-it (PRD §27)
-- **Status:** In progress
-- **Next step:** MongoDB connection, Sign in with Solana, `/v1/wallet/:address`, `/try`
+- **Active phase:** Checkpoint A review, then Phase 2 — F3 Hear a chart (PRD §27)
+- **Status:** Phase 1 done
+- **Next step:** Opus review of Phase 0–1 code, then `/v1/chart/:mint`, token search, sonify core
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
 
 | Phase (PRD §27) | Status | Verified on | Commit | Review checkpoint |
 |---|---|---|---|---|
-| 0 — Foundation + Gate 0 | Done | 2026-12-10 | see build log | — |
-| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | In progress | | | A |
+| 0 — Foundation + Gate 0 | Done | 2026-12-10 | ffa7aa1 | — |
+| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Done | 2026-12-10 | see build log | A (next) |
 | 2 — F3 Hear a chart | Not started | | | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Not started | | | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Not started | | | — |
@@ -35,10 +35,10 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 78 passed (server 35, client 43) | 2026-12-10 |
+| Tests | `npm test` | 160 passed (server 85, client 75) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
-| Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes); 0 violations of any level in Chromium (light + dark, `/`, `/try`, `/settings`) | 2026-12-10 |
+| Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
 | UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
 | Fixture checks (PRD §19) | `npm test` | Not built yet (Phase 2/4/5) | — |
 | Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
@@ -52,6 +52,9 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **Phase 1:** Sign in with Solana (`/v1/auth/challenge|verify|signout`): single-use 5-minute challenges, ed25519 signature check, HTTP-only session cookie (hashed in DB, 7 days). `/v1/me/profile` GET/PUT keyed by the session wallet only (INV-10). Per-user rate limit.
+- `/v1/wallet/:address` (and `/v1/wallet/demo`): SOL + Token + Token-2022 holdings from mainnet RPC, priced by CoinGecko with a shared cache. Verified live: the demo wallet read in ~0.2–0.8 s; an unpriced token (KIMCHI) announced as "price unavailable".
+- Client: spoken wallet summary (count, total, largest, biggest move, unpriced, price age, "Prices from CoinGecko" once per session); holdings table; W hears the wallet; K signs in via Wallet Standard wallets; `/try` with demo wallet + paste any address (validated, never stored); speech mode saved per signed-in user.
 
 ## 5. Real vs mocked right now
 
@@ -80,7 +83,10 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 ## 8. Known issues and limitations
 
 - CoinGecko token OHLCV needs the paid plan; charts will use top-pool OHLCV on the demo key (PRD §16).
-- Speech mode is browser-only until Phase 1 saves it per signed-in user.
+- MongoDB Atlas is not reachable from the cloud build sandbox (only HTTPS leaves it), so storage was tested against a real MongoDB engine (`mongodb-memory-server`), not Atlas. Without the database, sign-in reports `storage_unavailable` and listening still works.
+- The demo wallet currently holds 2 tokens worth about $0.39 (SOL + KIMCHI). It works, but a wallet with more tokens would demo better (manual task #12).
+- Built-in voice mode was tested with a fake speech engine; hearing it in a real browser is part of manual task #6.
+- Rate limits are per server instance (PRD §16).
 
 ## 9. Handoff notes
 
@@ -93,6 +99,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 1 done.** Server: `src/auth/*`, `src/storage/*`, `src/providers/{solana,coingecko,http}.js`, `src/services/walletService.js`, `src/routes/{auth,me,wallet}.js`, `src/middleware/{session,rateLimit}.js`, `src/core/{base58,address,units,profile}.js`. Client: `api/earshotApi.js`, `wallet/walletStandard.js`, `hooks/{useSession,useWalletListening}.js`, `core/summary/*`, `components/{WalletPanel,HoldingsTable,AccountControls,AddressForm}.jsx`. Tests: 160 passed (server 85, client 75) incl. challenge valid/expired/replayed/wrong signer, INV-10 two users (in memory and real MongoDB engine), INV-4, INV-5, INV-6, summary builder; `npm run verify` exit 0; Chromium axe 0 violations on `/try` at 390px with real data. PRD §16: RPC method change, wallet route partial pricing, demo resolution, rate limit scope. Manual tasks added: #11, #12. Next: Checkpoint A, then Phase 2.
 - **2026-12-10 — Phase 0 done.** Files: root `package.json`, `eslint.config.js`, `.prettierrc.json`, `.env.example`, `client/` (shell, announcer, shortcuts, screens, styles), `server/` (app, config, errors, health route, CORS, error handler, `scripts/check-providers.js`). Tests: 78 passed (server 35, client 43), `npm run verify` exit 0, axe clean in jsdom and Chromium at 390px. Gate 0 evidence in PRD §16. Manual task added: #9. Limitation: token OHLCV is paid-only. Next: Phase 1.
 - **2026-12-10** — Docs: Try-it mode now also accepts any pasted wallet address (FR-TRY-002); demo wallet set; CoinGecko starts on Demo key.
 - **2026-12-09** — Docs created: PRD, CLAUDE, PROJECT_STATE, ROADMAP, README, REAL_VS_MOCKED.
@@ -112,4 +119,6 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 7 | Deploy client + server | No | Phase 8 | Open |
 | 8 | Record the demo video (PRD §22) | No | Phase 8 | Open |
 | 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Open |
+| 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Open |
+| 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | No (pool OHLCV fallback works) | Phase 2 | Open |

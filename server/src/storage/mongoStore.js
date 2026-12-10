@@ -1,0 +1,76 @@
+import { MongoClient } from 'mongodb';
+
+const SERVER_SELECTION_TIMEOUT_MS = 5000;
+
+export function createMongoStore(uri) {
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: SERVER_SELECTION_TIMEOUT_MS });
+  const db = client.db();
+  const challenges = db.collection('challenges');
+  const sessions = db.collection('sessions');
+  const users = db.collection('users');
+  const profiles = db.collection('profiles');
+
+  return {
+    async init() {
+      await Promise.all([
+        challenges.createIndex({ nonce: 1 }, { unique: true }),
+        challenges.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+        sessions.createIndex({ tokenHash: 1 }, { unique: true }),
+        sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+        users.createIndex({ wallet: 1 }, { unique: true }),
+        profiles.createIndex({ wallet: 1 }, { unique: true }),
+      ]);
+    },
+    async ping() {
+      await db.command({ ping: 1 });
+      return true;
+    },
+    async close() {
+      await client.close();
+    },
+    challenges: {
+      async create(record) {
+        await challenges.insertOne({ ...record, used: false });
+      },
+      async consume(nonce, now) {
+        return challenges.findOneAndUpdate(
+          { nonce, used: false, expiresAt: { $gt: now } },
+          { $set: { used: true } },
+          { projection: { _id: 0 } },
+        );
+      },
+    },
+    sessions: {
+      async create(record) {
+        await sessions.insertOne(record);
+      },
+      async find(tokenHash, now) {
+        return sessions.findOne({ tokenHash, expiresAt: { $gt: now } }, { projection: { _id: 0 } });
+      },
+      async remove(tokenHash) {
+        await sessions.deleteOne({ tokenHash });
+      },
+    },
+    users: {
+      async touch(wallet, now) {
+        await users.updateOne(
+          { wallet },
+          { $set: { lastSeenAt: now }, $setOnInsert: { wallet, createdAt: now } },
+          { upsert: true },
+        );
+      },
+    },
+    profiles: {
+      async get(wallet) {
+        return profiles.findOne({ wallet }, { projection: { _id: 0 } });
+      },
+      async put(wallet, settings, now) {
+        return profiles.findOneAndUpdate(
+          { wallet },
+          { $set: settings, $setOnInsert: { wallet, createdAt: now } },
+          { upsert: true, returnDocument: 'after', projection: { _id: 0 } },
+        );
+      },
+    },
+  };
+}

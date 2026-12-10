@@ -8,6 +8,7 @@
   --try-bg: #7a3d00;
   --banner-fg: #ffffff;
   --panel: #f2f2f2;
+  --error: #b00020;
   --space: 1rem;
   --radius: 0.5rem;
   --focus-width: 4px;
@@ -31,6 +32,7 @@
     --accent: #8fb6ff;
     --focus: #ff8ae2;
     --panel: #1f1f1f;
+    --error: #ff8a80;
   }
 }
 
@@ -267,4 +269,88 @@ button {
     flex-direction: column;
     gap: 0;
   }
+}
+
+.panel {
+  margin-top: calc(var(--space) * 1.5);
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space);
+}
+
+.account p {
+  margin: 0;
+}
+
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.wallet-choices,
+.button-row {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space) / 2);
+}
+
+.address-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) / 2);
+}
+
+.address-form label {
+  font-weight: 700;
+}
+
+.address-form input {
+  font: inherit;
+  min-height: 44px;
+  padding: calc(var(--space) / 2);
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  width: 100%;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.error-text {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: var(--space);
+}
+
+.holdings {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.holdings caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: calc(var(--space) / 2);
+}
+
+.holdings th,
+.holdings td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--muted);
+  white-space: nowrap;
 }

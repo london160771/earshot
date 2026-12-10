@@ -1,3 +1,5 @@
+import { useApp } from '../appContext.js';
+import { AccountControls } from '../components/AccountControls.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { ShortcutList } from '../components/ShortcutList.jsx';
 import { SPEECH_MODES } from '../core/speechModes.js';
@@ -15,10 +17,17 @@ const MODE_OPTIONS = [
   },
 ];
 
-export function SettingsScreen({ mode, setMode }) {
+export function SettingsScreen() {
+  const { mode, changeMode, auth } = useApp();
   return (
     <>
       <ScreenHeading>Settings and help</ScreenHeading>
+      <AccountControls />
+      <p className="hint">
+        {auth.session
+          ? 'Your settings are saved to your wallet account.'
+          : 'Not signed in: settings are kept only in this browser.'}
+      </p>
       <fieldset className="mode-fieldset">
         <legend>Speech mode</legend>
         {MODE_OPTIONS.map((option) => (
@@ -29,7 +38,7 @@ export function SettingsScreen({ mode, setMode }) {
               name="speech-mode"
               value={option.value}
               checked={mode === option.value}
-              onChange={() => setMode(option.value)}
+              onChange={() => changeMode(option.value)}
               aria-describedby={`mode-${option.value}-hint`}
             />
             <label htmlFor={`mode-${option.value}`}>{option.label}</label>

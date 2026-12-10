@@ -16,6 +16,7 @@
 |---|---|---|---|---|
 | 2026-12-09 | CoinGecko WebSocket for live alerts instead of 30 s polling | Faster alerts | Polling is simpler and enough for the hackathon | M |
 | 2026-12-09 | Testing sessions with blind users (r/Blind, AppleVis) | Honesty rules | No testers available before the deadline | H |
+| 2026-12-10 | Shared rate-limit store (e.g. MongoDB or Redis) so limits hold across server instances | Multi-user scale | One instance is enough for launch | M |
 | 2026-12-09 | Paid Jupiter tier + more server instances for many users | Multi-user scale | Free tier is enough for launch; queue handles bursts | H |
 
 ## 3. After the hackathon / next version

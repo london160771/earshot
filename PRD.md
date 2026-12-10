@@ -357,8 +357,8 @@ No extra MVP endpoints beyond this table.
 | CoinGecko token OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`, paid plan) or top-pool OHLCV (`/tokens/{address}/pools` → `/pools/{pool}/ohlcv/{timeframe}`, demo-safe) — see §16 | Chart melodies + summaries | same |
 | CoinGecko trending pools (Solana) | Morning Earful movers, market radio | same |
 | CoinGecko new pools (Solana) | New pool radar (F13) | same |
-| CoinGecko token info / search | Token names, symbols for speech; resolving spoken symbols | same |
-| Solana RPC (`getBalance`, `getParsedTokenAccountsByOwner` for Token + Token-2022) | Holdings | `server/src/providers/solana.js` |
+| CoinGecko token info / search (`/onchain/networks/solana/tokens/multi/{addresses}` for names + symbols, up to 30 per call) | Token names, symbols for speech; resolving spoken symbols | same |
+| Solana RPC (`getBalance`, `getTokenAccountsByOwner` with `jsonParsed` encoding for Token + Token-2022 — see §16) | Holdings | `server/src/providers/solana.js` |
 | Solana wallet adapter | Connect + sign | `client/src/wallet/` |
 | Jupiter Swap API v2 (`/swap/v2/order`, `/swap/v2/execute`) | Swaps | `server/src/providers/jupiter.js` |
 | Jupiter Trigger API v2 (`/trigger/v2/...`, JWT + API key) | Limit orders | same |
@@ -396,6 +396,10 @@ No extra MVP endpoints beyond this table.
 | 2026-12-09 | Keyboard is the primary control; voice is required but never the only way | Voice input unsupported in Firefox and needs network |
 | 2026-12-10 | Try-it mode: demo wallet (set by Adesope) + paste-any-address, both read-only; pasted addresses never stored | Judges won't connect funded wallets; visitors may want to hear their own wallet first |
 | 2026-12-10 | Charts use **token OHLCV when the key allows it, else the token's top pool OHLCV** (`/pools/{pool}/ohlcv/{timeframe}?token={mint}`); the spoken summary names nothing different — both are CoinGecko onchain data | Gate 0: token OHLCV returns 401 on the demo key; pool OHLCV returns 200. The hackathon Pro key should enable token OHLCV |
+| 2026-12-10 | Holdings use `getTokenAccountsByOwner` with `{ encoding: 'jsonParsed' }`, not `getParsedTokenAccountsByOwner` | The configured RPC (apiVersion 4.5.0-rc.1) returns `-32601 Method not found` for `getParsedTokenAccountsByOwner`; the standard method with `jsonParsed` returns the same parsed `tokenAmount` data |
+| 2026-12-10 | `/v1/wallet/:address` still returns balances when CoinGecko fails, with `pricing: 'unavailable'` and every price `null`; the summary says "Prices are unavailable right now" | Fail closed on prices (INV-4) without hiding the user's balances; `provider_unavailable` stays for routes that are only price data |
+| 2026-12-10 | `/v1/wallet/demo` resolves to `DEMO_WALLET_ADDRESS` on the server | The client needs the demo wallet without a new endpoint (§14 "no extra endpoints") |
+| 2026-12-10 | Per-user rate limit (120/min per wallet or IP; sign-in challenge 10/min per IP) is in memory per server instance | Simple for launch; a shared store is the scale-up path (ROADMAP) |
 | 2026-12-10 | ESLint pinned to 9.x (not 10) | `eslint-plugin-jsx-a11y@6.10.2` peer range stops at ESLint 9; a11y lint rules matter more than the newest ESLint |
 | 2026-12-09 | Multi-user product: Sign in with Solana (signed message, no fee); private data per wallet; shared provider caches; Try-it is only a door, not the product | Adesope: "this is a multi user product" |
 

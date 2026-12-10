@@ -1,11 +1,17 @@
+import { AddressForm } from '../components/AddressForm.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
+import { WalletPanel } from '../components/WalletPanel.jsx';
 
 export function TryScreen() {
   return (
     <>
       <ScreenHeading>Try it</ScreenHeading>
-      <p>Listen without signing up. Read-only: nothing can be signed or sent here.</p>
-      <p className="status-note">The demo wallet is not built yet.</p>
+      <p>
+        Listen without signing up. Read-only: nothing can be signed or sent here. The demo wallet is
+        ready. Press W to hear it, or paste any Solana wallet address.
+      </p>
+      <AddressForm />
+      <WalletPanel />
     </>
   );
 }

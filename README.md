@@ -36,11 +36,17 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 
 ## How it uses CoinGecko API
 
-[Filled in as built — see PRD §15.]
+- **Onchain token prices** (`/onchain/simple/networks/solana/token_price/…`) price every holding, with 24-hour change. Tokens CoinGecko can't price are announced as "price unavailable", never guessed.
+- **Token names and symbols** (`/onchain/networks/solana/tokens/multi/…`) so Earshot can say "Bonk" instead of a mint address.
+- Responses are cached on the server and shared by every user (prices 30 s, names 1 h). The API key never leaves the server.
+
+More as features land — see PRD §15.
 
 ## How it uses Solana
 
-[Filled in as built — see PRD §15.]
+- **Reads real mainnet wallets**: SOL balance plus every SPL token from both the Token and Token-2022 programs (so xStocks are included).
+- **Sign in with Solana**: you sign one plain message in your own wallet (no transaction, no fee). Your settings are stored under your wallet, and nobody else can read or change them.
+- Wallets are found through the Wallet Standard (Phantom, Solflare, Backpack). Earshot never sees your keys.
 
 ## Run it locally
 

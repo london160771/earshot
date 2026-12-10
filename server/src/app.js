@@ -1,14 +1,42 @@
 import express from 'express';
-import { healthRouter } from './routes/health.js';
-import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { corsFor } from './middleware/cors.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { clientKey, rateLimit } from './middleware/rateLimit.js';
+import { attachSession } from './middleware/session.js';
+import { authRouter } from './routes/auth.js';
+import { healthRouter } from './routes/health.js';
+import { meRouter } from './routes/me.js';
+import { walletRouter } from './routes/wallet.js';
 
-export function createApp({ config, logger = console }) {
+export const RATE_LIMITS = Object.freeze({
+  api: { limit: 120, windowMs: 60 * 1000 },
+  challenge: { limit: 10, windowMs: 60 * 1000 },
+});
+
+export function createApp({
+  config,
+  logger = console,
+  store,
+  walletService,
+  secret,
+  now = Date.now,
+}) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(corsFor(config.clientOrigin));
   app.use(express.json({ limit: '32kb' }));
   app.use(healthRouter(config));
+
+  if (store && walletService) {
+    const challengeLimiter = rateLimit({ ...RATE_LIMITS.challenge, keyOf: (req) => req.ip, now });
+    app.use(attachSession({ store, secret, now }));
+    app.use('/v1', rateLimit({ ...RATE_LIMITS.api, keyOf: clientKey, now }));
+    app.use(authRouter({ store, config, secret, now, challengeLimiter }));
+    app.use(meRouter({ store, now }));
+    app.use(walletRouter({ walletService, demoWalletAddress: config.demoWalletAddress }));
+  }
+
   app.use(notFound);
   app.use(errorHandler(logger));
   return app;

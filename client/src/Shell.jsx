@@ -1,22 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { earshotApi } from './api/earshotApi.js';
+import { AppContext } from './appContext.js';
 import { Banner } from './components/Banner.jsx';
 import { Footer } from './components/Footer.jsx';
 import { HelpPanel } from './components/HelpPanel.jsx';
 import { LastSaid } from './components/LastSaid.jsx';
 import { NavBar } from './components/NavBar.jsx';
 import { SkipLink } from './components/SkipLink.jsx';
+import { DEMO_TARGET } from './config.js';
 import { shortcutHelpText } from './core/shortcuts.js';
+import { useSession } from './hooks/useSession.js';
+import { useWalletListening } from './hooks/useWalletListening.js';
 import { isTryMode, matchRoute } from './routing/routes.js';
 import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
 
+const LISTEN_PATH = '/';
+
 export function Shell({ path, navigate, mode, setMode }) {
   const { announce, stop } = useAnnouncer();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [tryTarget, setTryTarget] = useState(DEMO_TARGET);
   const returnFocusRef = useRef(null);
   const firstRenderRef = useRef(true);
   const route = matchRoute(path);
+  const tryMode = isTryMode(path);
   const { Screen } = route;
+
+  const onProfile = useCallback((profile) => setMode(profile.speechMode), [setMode]);
+  const auth = useSession({ announce, onProfile });
+  const listening = useWalletListening({ announce });
+  const { clear: clearListening } = listening;
+
+  useEffect(() => {
+    clearListening();
+  }, [tryMode, auth.session, clearListening]);
 
   useEffect(() => {
     document.title = `${route.title} · Earshot`;
@@ -26,6 +44,18 @@ export function Shell({ path, navigate, mode, setMode }) {
     }
     document.querySelector('main h1')?.focus();
   }, [route]);
+
+  const changeMode = useCallback(
+    (next) => {
+      setMode(next);
+      if (auth.session) earshotApi.putProfile({ speechMode: next }).catch(() => null);
+    },
+    [setMode, auth.session],
+  );
+
+  const currentTarget = tryMode ? tryTarget : (auth.session?.wallet ?? auth.connectedAddress);
+  const { hear } = listening;
+  const hearCurrent = useCallback(() => hear(currentTarget), [hear, currentTarget]);
 
   const openHelp = useCallback(() => {
     returnFocusRef.current = document.activeElement;
@@ -41,36 +71,51 @@ export function Shell({ path, navigate, mode, setMode }) {
 
   const onShortcut = useCallback(
     (shortcut) => {
-      if (shortcut.action === 'help.toggle') return helpOpen ? closeHelp() : openHelp();
-      if (shortcut.action === 'control.stop') {
-        stop();
-        if (helpOpen) closeHelp();
-        return;
+      switch (shortcut.action) {
+        case 'help.toggle':
+          return helpOpen ? closeHelp() : openHelp();
+        case 'control.stop':
+          stop();
+          if (helpOpen) closeHelp();
+          return;
+        case 'wallet.read':
+          if (!tryMode && path !== LISTEN_PATH) navigate(LISTEN_PATH);
+          return hearCurrent();
+        case 'wallet.connect':
+          return auth.session ? announce('You are already signed in.') : auth.startSignIn();
+        default:
+          announce(`${shortcut.label} is not built yet.`);
       }
-      announce(`${shortcut.label} is not built yet.`);
     },
-    [announce, stop, helpOpen, openHelp, closeHelp],
+    [announce, stop, helpOpen, openHelp, closeHelp, tryMode, path, navigate, hearCurrent, auth],
   );
 
   useShortcuts(onShortcut);
 
+  const app = useMemo(
+    () => ({ auth, listening, hearCurrent, tryTarget, setTryTarget, announce, mode, changeMode }),
+    [auth, listening, hearCurrent, tryTarget, announce, mode, changeMode],
+  );
+
   return (
-    <div className="app">
-      <SkipLink />
-      <header className="site-header">
-        <Banner tryMode={isTryMode(path)} />
-        <p className="brand">
-          <span className="brand-name">Earshot</span>
-          <span className="brand-tagline">Hear the market.</span>
-        </p>
-        <NavBar path={path} navigate={navigate} />
-      </header>
-      <main id="main" tabIndex={-1}>
-        {helpOpen && <HelpPanel onClose={closeHelp} />}
-        <Screen mode={mode} setMode={setMode} />
-        <LastSaid />
-      </main>
-      <Footer />
-    </div>
+    <AppContext.Provider value={app}>
+      <div className="app">
+        <SkipLink />
+        <header className="site-header">
+          <Banner tryMode={tryMode} />
+          <p className="brand">
+            <span className="brand-name">Earshot</span>
+            <span className="brand-tagline">Hear the market.</span>
+          </p>
+          <NavBar path={path} navigate={navigate} />
+        </header>
+        <main id="main" tabIndex={-1}>
+          {helpOpen && <HelpPanel onClose={closeHelp} />}
+          <Screen />
+          <LastSaid />
+        </main>
+        <Footer />
+      </div>
+    </AppContext.Provider>
   );
 }

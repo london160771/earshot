@@ -6,12 +6,14 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 
 | Part | Real or mocked | Proof |
 |---|---|---|
-| Wallet holdings (Solana mainnet RPC) | Real (planned) | [ ] |
-| Prices, charts, movers (CoinGecko API) | Real (planned) | [ ] |
+| Wallet holdings (Solana mainnet RPC, Token + Token-2022) | Real | `server/src/providers/solana.js`; demo wallet read from mainnet on 2026-12-10 |
+| Prices (CoinGecko onchain API) | Real | `server/src/providers/coingecko.js`; tokens without a price are announced as "price unavailable" |
+| Charts, movers (CoinGecko API) | Real (planned) | [ ] |
 | Swaps (Jupiter Swap API v2, mainnet) | Real (planned) | [tx signature] |
 | Limit orders (Jupiter Trigger API v2, mainnet) | Real (planned) | [order ID] |
-| Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | [ ] |
-| Test fixtures | Used only in automated tests, never shown in the app | [test file names] |
+| Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | `/try`; `client/test/listening.test.jsx` |
+| Sign in with Solana | Real: one signed message, no transaction, no fee; sessions in MongoDB | `server/test/auth.test.js`, `server/test/mongoStore.test.js` |
+| Test fixtures | Used only in automated tests, never shown in the app | `server/test/**`, `client/test/**` |
 
 **Fallbacks:** if a provider fails, Earshot says so ("price unavailable", "try again in a moment"). It never shows made-up numbers.
 
