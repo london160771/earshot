@@ -7,6 +7,7 @@ import { sonify } from '../core/sonify/sonify.js';
 import { tokenName } from '../core/summary/speakable.js';
 import { describeChoices } from '../core/tokens.js';
 import { resolveToken } from './resolveToken.js';
+import { useShareSound } from './useShareSound.js';
 
 const RANGE_WORD = Object.freeze({ day: 'day', week: 'week', month: 'month' });
 const NO_AUDIO = 'Sound is not available in this browser, so here is the summary.';
@@ -34,7 +35,12 @@ export function useChartListening({ announce, engine, holdings }) {
   const playOne = useCallback(async (context, token, range) => {
     const chart = await earshotApi.getChart(token.mint, range);
     const summary = buildChartSummary(chart.points, range, { includePrices: true });
-    const result = { name: token.name, changePct: chartChangePct(chart.points), summary };
+    const result = {
+      name: token.name,
+      changePct: chartChangePct(chart.points),
+      summary,
+      points: chart.points,
+    };
     if (!context) return { ...result, ended: true };
     handleRef.current = playMelody(context, sonify(chart.points));
     const ended = (await handleRef.current.done) === 'ended';
@@ -57,7 +63,9 @@ export function useChartListening({ announce, engine, holdings }) {
         if (!context) spoken.unshift(NO_AUDIO);
         const summary = spoken.join(' ');
         announce(summary);
-        setState({ status: 'idle', choices: null, error: null, summary });
+        const [first] = results;
+        const shareable = { name: first.name, range, summary: first.summary, points: first.points };
+        setState({ status: 'idle', choices: null, error: null, summary, shareable });
       } catch (err) {
         fail(err, 'The chart could not play. Try again.');
       }
@@ -112,5 +120,7 @@ export function useChartListening({ announce, engine, holdings }) {
     [continueWith],
   );
 
-  return { ...state, play, choose, stop };
+  const share = useShareSound({ shareable: state.shareable, announce });
+
+  return { ...state, play, choose, stop, ...share };
 }

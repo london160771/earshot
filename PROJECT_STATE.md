@@ -12,7 +12,7 @@
 
 - **Active phase:** Phase 9 — P1: F11, F12, F13 (PRD §27)
 - **Status:** Phase 8 done; all P0 features built. Real-money runs, deploy and video are Adesope's (§11).
-- **Next step:** Phase 9, F11 first
+- **Next step:** Phase 9, F12 Ask your wallet
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -28,14 +28,14 @@
 | 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | ce4f10c | — |
 | 7 — F7 Morning Earful | Done | 2026-12-10 | 9c1049a | — |
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
-| 9 — P1: F11, F12, F13 | Not started | | | — |
+| 9 — P1: F11, F12, F13 | F11 done; F12 next | 2026-12-10 | see build log | — |
 
 ## 3. Last verification
 
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 412 passed (server 166, client 246) | 2026-12-10 |
+| Tests | `npm test` | 424 passed (server 166, client 258) | 2026-12-10 |
 | Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
@@ -54,6 +54,7 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); every shortcut works.
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **F11 (Share the sound):** after any chart plays, save its melody as a WAV and a cover card PNG (name, range, price line, summary, "Data by CoinGecko API"), by button or voice.
 - **Phase 7 (Morning Earful):** B, "morning brief" or the Play button. Under 60 s (≤ 150 words): wallet worth, change since your last brief, biggest wallet move, top 3 watchlist moves, top 3 Solana movers (CoinGecko trending), streak. Signed-in users get a daily streak (`/v1/me/brief`, once per day, per wallet); Try it and visitors get the brief without a streak. Verified live in Chromium on `/try`: "Your wallet is worth 39 cents. Biggest move: SOL, down 4.6 percent today. Top Solana movers today: QEPE up 1029 percent, …"; axe 0 violations, no overflow at 390px.
 - **Phase 6 (limit orders):** "sell my WIF if it hits 3 dollars", "buy 20 dollars of SOL if it drops to 120", "read my orders", "cancel order 1" (O and L keys too). One-time Jupiter login (a signed message, no fee) when first needed. Read-back states amount, value, direction (from the live price), current price and 30-day lifetime; two confirmations; the wallet signs the deposit; the order ID's transaction is linked. Cancel: read-back + two confirms, then the withdrawal is signed. Orders under $10 are refused before any login or signing (safety lab #6). Fills are announced while Earshot is open. Order records saved per wallet in MongoDB (`orders`). Verified live against Jupiter with a throwaway unfunded key through Earshot's own API: login, vault, history and the balance check.
 - **Phase 5 (safe swap):** `/v1/swap/quote` and `/v1/swap/execute` (Jupiter Swap v2). Trade state machine (PRD §11.1, illegal transitions throw, every transition logged). Read-back says amount in, its USD value (CoinGecko), estimated amount out, minimum, slippage, price impact, Jupiter fee and network fee. Two separate confirmations (Enter, the Confirm button, or "confirm"); a third over 5% price impact; quote older than 30 s → new quote read back; Escape/"cancel" stops before signing. Amounts in BigInt base units end to end. Signing via Wallet Standard `solana:signTransaction`; result announced with amount received and a short signature (full one + Solscan link on screen). Try it gives a real read-only quote and read-back, then says signing needs a wallet. Safety lab 1, 2, 3, 4, 5 (PEPE) and 7 are blocked in automated tests; 1, 2, 5, 7 also checked live in Chromium on `/try` with real data. Checkpoint B review done (see build log).
@@ -113,6 +114,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-10 — Phase 9 F11 done (Share the sound).** Client: `core/share/{renderMelody,wav,coverCard,config}.js`, `core/sonify/voices.js` (shared with playback), `share/{coverImage,download}.js`, `hooks/useShareSound.js`; Save sound / Save cover card buttons after a chart plays; voice "save the sound", "save the cover". Tests: 424 passed (server 166, client 258); verify exit 0. Live in Chromium: JUP week saved as a 7.3 s WAV (22.05 kHz) and a PNG card with real data and the CoinGecko line. PRD §16: 1 entry; §11.3 grammar row. Next: F12.
 - **2026-12-10 — Phase 8 done + Checkpoint C (4f7e153).** Deploy config: `vercel.json`, `render.yaml`, `TRUST_PROXY_HOPS` (server `config.js`, `app.js`). Chart summary stays on screen after play. README rewritten (judge path, screenshots, safety lab, limits, deploy). Real screenshots at 390px in `docs/screenshots/`. Tests added: `server/test/custody.test.js` (INV-8), `client/test/operable.test.jsx` (INV-7, INV-8 on every screen). Audit: axe 0 violations on every screen in Chromium (light + dark, 390px), keyboard walk with no trap. Checkpoint C review (inline): every `/v1/me/*` route requires the session; read-only quotes can never be executed; no stack traces or secrets in responses; client reads only `VITE_API_URL`. Gap found and fixed: INV-7 and INV-8 had no explicit tests. Tests: 412 passed (server 166, client 246); verify exit 0; clean clone + `npm ci` + verify exit 0. PRD §16: 4 entries; §30 items the agent can check are ticked. Next: Phase 9.
 - **2026-12-10 — Phase 7 done.** Server: `core/streak.js`, `routes/brief.js`, `briefs` in stores. Client: `core/brief/briefText.js`, `hooks/useBrief.js`, `components/BriefPanel.jsx` on Listen and Try it; B shortcut. All shortcuts now work (no "not built yet" left). Tests: 397 passed (server 163, client 234); verify exit 0. PRD §16: 4 decisions (route name fixed to `/v1/me/brief`). Next: Phase 8.
 - **2026-12-10 — Phase 6 done.** Server: `providers/{jupiterHttp,jupiterTrigger}.js` (shared 1 req/s Jupiter queue), `services/{triggerAuth,orderService,orderDraft}.js`, `routes/orders.js`, `orders` in stores. Client: swap engine generalised to `hooks/trade/*` (one state machine for swap, limit order and cancel), `core/trade/orderText.js`, `hooks/useOrders.js` (list + fill announcements), `components/{TradePanel,OrdersPanel}.jsx`. Tests: 385 passed (server 156, client 229); verify exit 0. Live: Jupiter login, vault registration and order history through `/v1/me/orders*` with a throwaway key. PRD §16: 7 decisions. Manual task #5 is ready. Next: Phase 7.

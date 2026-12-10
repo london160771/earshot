@@ -1,15 +1,9 @@
 import { midiToHz } from '../core/sonify/sonify.js';
+import { NOTE_ENVELOPE, VOICES } from '../core/sonify/voices.js';
 
 const MS_PER_SECOND = 1000;
-const ATTACK_S = 0.01;
-const SILENT = 0.0001;
-const STOP_PADDING_S = 0.05;
+const { attackS: ATTACK_S, silent: SILENT, stopPaddingS: STOP_PADDING_S } = NOTE_ENVELOPE;
 const LEAD_IN_S = 0.05;
-const VOICES = Object.freeze({
-  tone: { type: 'sine', volume: 0.25 },
-  'ding-high': { type: 'triangle', volume: 0.35 },
-  'ding-low': { type: 'triangle', volume: 0.45 },
-});
 
 export function playMelody(context, { notes, totalMs }, { volume = 1 } = {}) {
   const startAt = context.currentTime + LEAD_IN_S;

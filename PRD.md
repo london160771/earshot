@@ -259,6 +259,7 @@ Every error is `{ code, message, retryable, nextAction }`. `message` is one plai
 | alerts.toggle | "alerts on", "alerts off" | — |
 | radio.toggle | "radio on", "radio off", "radio market", "radio wallet" | R |
 | brief.play | "morning brief", "play my earful" | B |
+| share.sound / share.cover (F11) | "save the sound", "share the sound", "save the cover" | — |
 | car.toggle | "car mode", "exit car mode" | M |
 | control | "repeat", "slower", "faster", "stop", "cancel", "confirm", "help" | Space / Esc / Enter / ? |
 
@@ -422,6 +423,7 @@ No extra MVP endpoints beyond this table.
 | 2026-12-10 | Orders expire after 30 days (Jupiter needs `expiresAt`); "sell my X if…" sells all of X for USDC (USDC sells for SOL); "buy N dollars of X if…" spends USDC (or SOL) | Simple defaults that the read-back states |
 | 2026-12-10 | Cancelling reads the order back and needs two confirmations **before** Earshot asks Jupiter to stop it, because Jupiter stops the order as soon as the cancel starts. If the user then rejects the withdrawal in the wallet, Earshot says the order is stopped and the tokens are still in the order vault | INV-2 applies to the withdrawal too; honest about the in-between state |
 | 2026-12-10 | Fill announcements: while Earshot is open and the user has open orders, the browser checks `/v1/me/orders` every 60 s and announces any order that moved to `filled` | No background service in the MVP; the read-back tells the user it only announces while Earshot is open |
+| 2026-12-10 | F11 runs fully in the browser: the melody is rendered by a pure synth (same voices and envelope as playback) into a 16-bit mono 22.05 kHz WAV, and a 1200×630 PNG cover card (name, range, price line, summary, "Data by CoinGecko API") is drawn on a canvas. Two separate buttons and voice phrases ("save the sound", "save the cover"); with a comparison, the first token is shared. No new endpoint | No server cost, works for any token with chart data; separate downloads avoid the browser's multiple-download prompt |
 | 2026-12-10 | Deploy shape: the client on Vercel proxies `/api/*` to the API on Render (`vercel.json` rewrite), so the session cookie is first-party (Safari blocks third-party cookies). The API trusts `TRUST_PROXY_HOPS` proxies (default 1, Render + Vercel = 2) so per-user rate limits see the real client IP | A cross-site cookie would break sign-in on Safari; trusting all proxies would let anyone spoof their IP |
 | 2026-12-10 | `VITE_SOLANA_RPC_URL` removed from env examples | Nothing used it; the client has no RPC calls |
 | 2026-12-10 | After a chart plays, its spoken summary also stays on screen in the chart panel | Sighted and low-vision users can re-read it; screen readers also find it without waiting for the live region |

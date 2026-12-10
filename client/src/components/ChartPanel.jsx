@@ -83,6 +83,20 @@ export function ChartPanel() {
       </form>
       {chart.status === 'playing' && <p>Playing…</p>}
       {chart.status === 'idle' && chart.summary && <p className="read-back">{chart.summary}</p>}
+      {chart.status === 'idle' && chart.shareable && (
+        <div
+          className="button-row"
+          role="group"
+          aria-label={`Share the ${chart.shareable.name} sound`}
+        >
+          <button type="button" onClick={chart.saveSound}>
+            Save sound (WAV)
+          </button>
+          <button type="button" onClick={chart.saveCover}>
+            Save cover card (PNG)
+          </button>
+        </div>
+      )}
       {chart.status === 'error' && chart.error && (
         <p className="error-text">{chart.error.message}</p>
       )}

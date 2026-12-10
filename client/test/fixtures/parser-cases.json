@@ -1,24 +1,41 @@
 {
-  "note": "Test fixture only. Every phrase in PRD §11.3 plus ambiguity and low-confidence cases.",
+  "note": "Test fixture only. Every phrase in PRD \u00a711.3 plus ambiguity and low-confidence cases.",
   "cases": [
     {
       "text": "read my wallet",
-      "expect": { "status": "ok", "intent": "wallet.read", "slots": {} }
+      "expect": {
+        "status": "ok",
+        "intent": "wallet.read",
+        "slots": {}
+      }
     },
     {
       "text": "what's in my wallet",
-      "expect": { "status": "ok", "intent": "wallet.read", "slots": {} }
+      "expect": {
+        "status": "ok",
+        "intent": "wallet.read",
+        "slots": {}
+      }
     },
     {
       "text": "how much is my BONK worth",
-      "expect": { "status": "ok", "intent": "wallet.read", "slots": { "token": "bonk" } }
+      "expect": {
+        "status": "ok",
+        "intent": "wallet.read",
+        "slots": {
+          "token": "bonk"
+        }
+      }
     },
     {
       "text": "play BONK's week",
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "bonk", "range": "week" }
+        "slots": {
+          "token": "bonk",
+          "range": "week"
+        }
       }
     },
     {
@@ -26,7 +43,10 @@
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "sol", "range": "day" }
+        "slots": {
+          "token": "sol",
+          "range": "day"
+        }
       }
     },
     {
@@ -34,7 +54,10 @@
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "jup", "range": "month" }
+        "slots": {
+          "token": "jup",
+          "range": "month"
+        }
       }
     },
     {
@@ -42,7 +65,10 @@
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "wif", "range": "month" }
+        "slots": {
+          "token": "wif",
+          "range": "month"
+        }
       }
     },
     {
@@ -50,7 +76,10 @@
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "bonk", "range": "week" }
+        "slots": {
+          "token": "bonk",
+          "range": "week"
+        }
       }
     },
     {
@@ -58,7 +87,11 @@
       "expect": {
         "status": "ok",
         "intent": "chart.compare",
-        "slots": { "token": "sol", "compareWith": "jup", "range": "week" }
+        "slots": {
+          "token": "sol",
+          "compareWith": "jup",
+          "range": "week"
+        }
       }
     },
     {
@@ -66,7 +99,11 @@
       "expect": {
         "status": "ok",
         "intent": "chart.compare",
-        "slots": { "token": "sol", "compareWith": "jup", "range": "month" }
+        "slots": {
+          "token": "sol",
+          "compareWith": "jup",
+          "range": "month"
+        }
       }
     },
     {
@@ -74,7 +111,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "units", "value": "1" }, "from": "sol", "to": "usdc" }
+        "slots": {
+          "amount": {
+            "kind": "units",
+            "value": "1"
+          },
+          "from": "sol",
+          "to": "usdc"
+        }
       }
     },
     {
@@ -82,7 +126,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "units", "value": "1.5" }, "from": "sol", "to": "usdc" }
+        "slots": {
+          "amount": {
+            "kind": "units",
+            "value": "1.5"
+          },
+          "from": "sol",
+          "to": "usdc"
+        }
       }
     },
     {
@@ -90,7 +141,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "units", "value": "0.25" }, "from": "sol", "to": "bonk" }
+        "slots": {
+          "amount": {
+            "kind": "units",
+            "value": "0.25"
+          },
+          "from": "sol",
+          "to": "bonk"
+        }
       }
     },
     {
@@ -98,7 +156,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "units", "value": "25" }, "from": "bonk", "to": "sol" }
+        "slots": {
+          "amount": {
+            "kind": "units",
+            "value": "25"
+          },
+          "from": "bonk",
+          "to": "sol"
+        }
       }
     },
     {
@@ -106,7 +171,13 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "all" }, "from": "bonk", "to": "sol" }
+        "slots": {
+          "amount": {
+            "kind": "all"
+          },
+          "from": "bonk",
+          "to": "sol"
+        }
       }
     },
     {
@@ -114,7 +185,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "usd", "value": "5" }, "from": "sol", "to": "usdc" }
+        "slots": {
+          "amount": {
+            "kind": "usd",
+            "value": "5"
+          },
+          "from": "sol",
+          "to": "usdc"
+        }
       }
     },
     {
@@ -122,7 +200,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "usd", "value": "10" }, "from": null, "to": "wif" }
+        "slots": {
+          "amount": {
+            "kind": "usd",
+            "value": "10"
+          },
+          "from": null,
+          "to": "wif"
+        }
       }
     },
     {
@@ -130,7 +215,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "usd", "value": "10" }, "from": null, "to": "wif" }
+        "slots": {
+          "amount": {
+            "kind": "usd",
+            "value": "10"
+          },
+          "from": null,
+          "to": "wif"
+        }
       }
     },
     {
@@ -138,7 +230,14 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "fraction", "value": "0.5" }, "from": "bonk", "to": null }
+        "slots": {
+          "amount": {
+            "kind": "fraction",
+            "value": "0.5"
+          },
+          "from": "bonk",
+          "to": null
+        }
       }
     },
     {
@@ -146,7 +245,13 @@
       "expect": {
         "status": "ok",
         "intent": "swap.start",
-        "slots": { "amount": { "kind": "all" }, "from": "bonk", "to": "usdc" }
+        "slots": {
+          "amount": {
+            "kind": "all"
+          },
+          "from": "bonk",
+          "to": "usdc"
+        }
       }
     },
     {
@@ -158,7 +263,9 @@
           "side": "sell",
           "token": "wif",
           "triggerPriceUsd": "3",
-          "amount": { "kind": "all" }
+          "amount": {
+            "kind": "all"
+          }
         }
       }
     },
@@ -167,7 +274,12 @@
       "expect": {
         "status": "ok",
         "intent": "order.create",
-        "slots": { "side": "buy", "token": "sol", "triggerPriceUsd": "120", "amount": null }
+        "slots": {
+          "side": "buy",
+          "token": "sol",
+          "triggerPriceUsd": "120",
+          "amount": null
+        }
       }
     },
     {
@@ -179,49 +291,110 @@
           "side": "buy",
           "token": "sol",
           "triggerPriceUsd": "120",
-          "amount": { "kind": "usd", "value": "20" }
+          "amount": {
+            "kind": "usd",
+            "value": "20"
+          }
         }
       }
     },
-    { "text": "read my orders", "expect": { "status": "ok", "intent": "order.list", "slots": {} } },
+    {
+      "text": "read my orders",
+      "expect": {
+        "status": "ok",
+        "intent": "order.list",
+        "slots": {}
+      }
+    },
     {
       "text": "cancel order 2",
-      "expect": { "status": "ok", "intent": "order.cancel", "slots": { "index": 2 } }
+      "expect": {
+        "status": "ok",
+        "intent": "order.cancel",
+        "slots": {
+          "index": 2
+        }
+      }
     },
     {
       "text": "cancel order two",
-      "expect": { "status": "ok", "intent": "order.cancel", "slots": { "index": 2 } }
+      "expect": {
+        "status": "ok",
+        "intent": "order.cancel",
+        "slots": {
+          "index": 2
+        }
+      }
     },
     {
       "text": "watch BONK",
-      "expect": { "status": "ok", "intent": "watch.add", "slots": { "token": "bonk" } }
+      "expect": {
+        "status": "ok",
+        "intent": "watch.add",
+        "slots": {
+          "token": "bonk"
+        }
+      }
     },
     {
       "text": "stop watching BONK",
-      "expect": { "status": "ok", "intent": "watch.remove", "slots": { "token": "bonk" } }
+      "expect": {
+        "status": "ok",
+        "intent": "watch.remove",
+        "slots": {
+          "token": "bonk"
+        }
+      }
     },
     {
       "text": "alerts on",
-      "expect": { "status": "ok", "intent": "alerts.toggle", "slots": { "on": true } }
+      "expect": {
+        "status": "ok",
+        "intent": "alerts.toggle",
+        "slots": {
+          "on": true
+        }
+      }
     },
     {
       "text": "alerts off",
-      "expect": { "status": "ok", "intent": "alerts.toggle", "slots": { "on": false } }
+      "expect": {
+        "status": "ok",
+        "intent": "alerts.toggle",
+        "slots": {
+          "on": false
+        }
+      }
     },
     {
       "text": "radio on",
-      "expect": { "status": "ok", "intent": "radio.toggle", "slots": { "on": true } }
+      "expect": {
+        "status": "ok",
+        "intent": "radio.toggle",
+        "slots": {
+          "on": true
+        }
+      }
     },
     {
       "text": "radio off",
-      "expect": { "status": "ok", "intent": "radio.toggle", "slots": { "on": false } }
+      "expect": {
+        "status": "ok",
+        "intent": "radio.toggle",
+        "slots": {
+          "on": false
+        }
+      }
     },
     {
       "text": "radio market",
       "expect": {
         "status": "ok",
         "intent": "radio.toggle",
-        "slots": { "on": true, "mode": "market" }
+        "slots": {
+          "on": true,
+          "mode": "market"
+        }
       }
     },
     {
@@ -229,45 +402,143 @@
       "expect": {
         "status": "ok",
         "intent": "radio.toggle",
-        "slots": { "on": true, "mode": "wallet" }
+        "slots": {
+          "on": true,
+          "mode": "wallet"
+        }
       }
     },
-    { "text": "morning brief", "expect": { "status": "ok", "intent": "brief.play", "slots": {} } },
-    { "text": "play my earful", "expect": { "status": "ok", "intent": "brief.play", "slots": {} } },
+    {
+      "text": "morning brief",
+      "expect": {
+        "status": "ok",
+        "intent": "brief.play",
+        "slots": {}
+      }
+    },
+    {
+      "text": "play my earful",
+      "expect": {
+        "status": "ok",
+        "intent": "brief.play",
+        "slots": {}
+      }
+    },
     {
       "text": "car mode",
-      "expect": { "status": "ok", "intent": "car.toggle", "slots": { "on": true } }
+      "expect": {
+        "status": "ok",
+        "intent": "car.toggle",
+        "slots": {
+          "on": true
+        }
+      }
     },
     {
       "text": "exit car mode",
-      "expect": { "status": "ok", "intent": "car.toggle", "slots": { "on": false } }
+      "expect": {
+        "status": "ok",
+        "intent": "car.toggle",
+        "slots": {
+          "on": false
+        }
+      }
     },
-    { "text": "repeat", "expect": { "status": "ok", "intent": "control.repeat", "slots": {} } },
-    { "text": "slower", "expect": { "status": "ok", "intent": "control.slower", "slots": {} } },
-    { "text": "faster", "expect": { "status": "ok", "intent": "control.faster", "slots": {} } },
-    { "text": "stop", "expect": { "status": "ok", "intent": "control.stop", "slots": {} } },
-    { "text": "cancel", "expect": { "status": "ok", "intent": "control.cancel", "slots": {} } },
-    { "text": "confirm", "expect": { "status": "ok", "intent": "control.confirm", "slots": {} } },
-    { "text": "help", "expect": { "status": "ok", "intent": "control.help", "slots": {} } },
+    {
+      "text": "repeat",
+      "expect": {
+        "status": "ok",
+        "intent": "control.repeat",
+        "slots": {}
+      }
+    },
+    {
+      "text": "slower",
+      "expect": {
+        "status": "ok",
+        "intent": "control.slower",
+        "slots": {}
+      }
+    },
+    {
+      "text": "faster",
+      "expect": {
+        "status": "ok",
+        "intent": "control.faster",
+        "slots": {}
+      }
+    },
+    {
+      "text": "stop",
+      "expect": {
+        "status": "ok",
+        "intent": "control.stop",
+        "slots": {}
+      }
+    },
+    {
+      "text": "cancel",
+      "expect": {
+        "status": "ok",
+        "intent": "control.cancel",
+        "slots": {}
+      }
+    },
+    {
+      "text": "confirm",
+      "expect": {
+        "status": "ok",
+        "intent": "control.confirm",
+        "slots": {}
+      }
+    },
+    {
+      "text": "help",
+      "expect": {
+        "status": "ok",
+        "intent": "control.help",
+        "slots": {}
+      }
+    },
     {
       "text": "swap SOL to USDC",
-      "expect": { "status": "ask", "intent": "swap.start", "missing": "amount" }
+      "expect": {
+        "status": "ask",
+        "intent": "swap.start",
+        "missing": "amount"
+      }
     },
     {
       "text": "swap 1 SOL",
-      "expect": { "status": "ask", "intent": "swap.start", "missing": "token" }
+      "expect": {
+        "status": "ask",
+        "intent": "swap.start",
+        "missing": "token"
+      }
     },
     {
       "text": "buy some WIF",
-      "expect": { "status": "ask", "intent": "swap.start", "missing": "amount" }
+      "expect": {
+        "status": "ask",
+        "intent": "swap.start",
+        "missing": "amount"
+      }
     },
     {
       "text": "sell my WIF if it hits",
-      "expect": { "status": "ask", "intent": "order.create", "missing": "price" }
+      "expect": {
+        "status": "ask",
+        "intent": "order.create",
+        "missing": "price"
+      }
     },
     {
       "text": "compare SOL",
-      "expect": { "status": "ask", "intent": "chart.compare", "missing": "token" }
+      "expect": {
+        "status": "ask",
+        "intent": "chart.compare",
+        "missing": "token"
+      }
     },
     {
       "text": "swap fifteen SOL to USDC",
@@ -288,15 +559,52 @@
       }
     },
     {
+      "text": "save the sound",
+      "expect": {
+        "status": "ok",
+        "intent": "share.sound",
+        "slots": {}
+      }
+    },
+    {
+      "text": "share the sound",
+      "expect": {
+        "status": "ok",
+        "intent": "share.sound",
+        "slots": {}
+      }
+    },
+    {
+      "text": "save the cover",
+      "expect": {
+        "status": "ok",
+        "intent": "share.cover",
+        "slots": {}
+      }
+    },
+    {
       "text": "play bonk week",
       "confidence": 0.4,
       "expect": {
         "status": "ok",
         "intent": "chart.play",
-        "slots": { "token": "bonk", "range": "week" }
+        "slots": {
+          "token": "bonk",
+          "range": "week"
+        }
       }
     },
-    { "text": "make me rich", "expect": { "status": "not_understood" } },
-    { "text": "", "expect": { "status": "not_understood" } }
+    {
+      "text": "make me rich",
+      "expect": {
+        "status": "not_understood"
+      }
+    },
+    {
+      "text": "",
+      "expect": {
+        "status": "not_understood"
+      }
+    }
   ]
 }

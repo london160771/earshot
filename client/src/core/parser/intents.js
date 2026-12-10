@@ -71,6 +71,15 @@ export function brief(words) {
     : null;
 }
 
+export function share(words) {
+  const text = sentence(words);
+  if (/^(save|share|download) (the )?(cover|card|cover card|image|picture)$/.test(text))
+    return ok('share.cover');
+  if (/^(save|share|download) (the |this )?(sound|melody|tune|chart sound)$/.test(text))
+    return ok('share.sound');
+  return null;
+}
+
 export function radio(words) {
   const text = sentence(words);
   if (!/\bradio\b/.test(text)) return null;

@@ -85,6 +85,10 @@ export function useCommandRouter({
           return app.trade.start('cancelOrder', slots);
         case 'order.list':
           return app.orders.hear();
+        case 'share.sound':
+          return app.chart.saveSound();
+        case 'share.cover':
+          return app.chart.saveCover();
         case 'brief.play':
           goToListening();
           return app.brief.play();
