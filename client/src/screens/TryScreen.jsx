@@ -1,4 +1,5 @@
 import { AddressForm } from '../components/AddressForm.jsx';
+import { ChartPanel } from '../components/ChartPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { WalletPanel } from '../components/WalletPanel.jsx';
 
@@ -12,6 +13,7 @@ export function TryScreen() {
       </p>
       <AddressForm />
       <WalletPanel />
+      <ChartPanel />
     </>
   );
 }

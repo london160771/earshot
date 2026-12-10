@@ -9,6 +9,8 @@ const ONE_DOLLAR = 1;
 const CENTS_PER_DOLLAR = 100;
 const MIN_SPOKEN_USD = 0.01;
 const MINT_TAIL = 4;
+const PRICE_SIGNIFICANT = 1;
+const MAX_PRICE_DECIMALS = 20;
 
 export { STALE_PRICE_SECONDS, MAX_NAMED };
 
@@ -66,4 +68,11 @@ export function listNames(names) {
 export function minutesOld(seconds) {
   const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
   return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+}
+
+export function speakPrice(value) {
+  if (value >= MIN_SPOKEN_USD)
+    return value >= LARGE_AMOUNT ? usdWhole.format(value) : usdWithCents.format(value);
+  const decimals = Math.min(MAX_PRICE_DECIMALS, PRICE_SIGNIFICANT - Math.floor(Math.log10(value)));
+  return `$${value.toFixed(decimals).replace(/0+$/, '')}`;
 }

@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 2 — F3 Hear a chart (PRD §27)
+- **Active phase:** Phase 3 — F4 Sound alerts + F8 Market Radio (PRD §27)
 - **Status:** In progress
-- **Next step:** `/v1/chart/:mint`, token search, sonify core, Web Audio player
+- **Next step:** `/v1/me/watchlist`, sound identities, shared batched price polling, alert sounds, Market Radio
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | 0 — Foundation + Gate 0 | Done | 2026-12-10 | ffa7aa1 | — |
 | 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Done | 2026-12-10 | 7de7fa9 | A done |
-| 2 — F3 Hear a chart | Not started | | | — |
+| 2 — F3 Hear a chart | Done | 2026-12-10 | see build log | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Not started | | | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Not started | | | — |
 | 5 — F6 Safe swap | Not started | | | B |
@@ -35,12 +35,12 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 164 passed (server 89, client 75) | 2026-12-10 |
+| Tests | `npm test` | 197 passed (server 103, client 94) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
 | Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
 | UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
-| Fixture checks (PRD §19) | `npm test` | Not built yet (Phase 2/4/5) | — |
+| Fixture checks (PRD §19) | `npm test` | `ohlcv-week.json` → exact locked notes + "Up 12.4% this week. Highest on Friday. Lowest on Tuesday." Parser and trade fixtures: Phases 4–5 | 2026-12-10 |
 | Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
 
 ## 4. What works (verified)
@@ -52,6 +52,7 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **Phase 2:** `/v1/chart/:mint?range=day|week|month` and `/v1/tokens/search?q=` (symbol or mint; asks when several real tokens share a name). Pure sonify core (log price → pentatonic pitch, high/low dings, ≤ 8 s, deterministic) and chart summary builder. Web Audio player. Chart panel on Listen and Try it: C focuses it; type a token or pick one from your wallet; choose day/week/month; optional compare. Verified live in Chromium: KIMCHI (long-tail), Bonk and JUP charts played and were summarised from real CoinGecko data; axe 0 violations at 390px.
 - **Phase 1:** Sign in with Solana (`/v1/auth/challenge|verify|signout`): single-use 5-minute challenges, ed25519 signature check, HTTP-only session cookie (hashed in DB, 7 days). `/v1/me/profile` GET/PUT keyed by the session wallet only (INV-10). Per-user rate limit.
 - `/v1/wallet/:address` (and `/v1/wallet/demo`): SOL + Token + Token-2022 holdings from mainnet RPC, priced by CoinGecko with a shared cache. Verified live: the demo wallet read in ~0.2–0.8 s; an unpriced token (KIMCHI) announced as "price unavailable".
 - Client: spoken wallet summary (count, total, largest, biggest move, unpriced, price age, "Prices from CoinGecko" once per session); holdings table; W hears the wallet; K signs in via Wallet Standard wallets; `/try` with demo wallet + paste any address (validated, never stored); speech mode saved per signed-in user.
@@ -75,7 +76,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 | Act | Ready to record? | Recorded? | Link |
 |---|---|---|---|
 | Hook (black screen + melody) | no | no | |
-| Hear the market | no | no | |
+| Hear the market | yes (wallet + chart + compare on `/try`) | no | |
 | Safe swap (real) | no | no | |
 | Safety lab | no | no | |
 | Daily habit | no | no | |
@@ -99,6 +100,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 2 done.** Server: `providers/coingeckoMarket.js`, `core/tokenMatch.js`, `routes/market.js`. Client: `core/sonify/*`, `core/tokens.js`, `audio/{audioEngine,melodyPlayer}.js`, `hooks/{useChartListening,resolveToken}.js`, `components/ChartPanel.jsx`, fixtures `ohlcv-week.json` + locked `ohlcv-week.expected-notes.json`. Tests: 197 passed (server 103, client 94); verify exit 0. PRD §16: chart ranges, token search ambiguity rule. Act "Hear the market" is ready to record (manual task #8). Next: Phase 3.
 - **2026-12-10 — Checkpoint A (Opus review of Phases 0–1).** Found and fixed: (1) a signed-in user's wallet listening failed when the database was down — sessions now fail open to "not signed in" for public routes and `storage_unavailable` for private ones; (2) cross-site state-changing requests (e.g. a forged sign-out) — writes from any origin other than `CLIENT_ORIGIN` now get `not_authorized`; (3) unexpected-error logs included the URL path, which can hold a pasted wallet address — logs now keep only the route family (`/v1/wallet`). 4 tests added; 164 passed; verify exit 0.
 - **2026-12-10 — Phase 1 done.** Server: `src/auth/*`, `src/storage/*`, `src/providers/{solana,coingecko,http}.js`, `src/services/walletService.js`, `src/routes/{auth,me,wallet}.js`, `src/middleware/{session,rateLimit}.js`, `src/core/{base58,address,units,profile}.js`. Client: `api/earshotApi.js`, `wallet/walletStandard.js`, `hooks/{useSession,useWalletListening}.js`, `core/summary/*`, `components/{WalletPanel,HoldingsTable,AccountControls,AddressForm}.jsx`. Tests: 160 passed (server 85, client 75) incl. challenge valid/expired/replayed/wrong signer, INV-10 two users (in memory and real MongoDB engine), INV-4, INV-5, INV-6, summary builder; `npm run verify` exit 0; Chromium axe 0 violations on `/try` at 390px with real data. PRD §16: RPC method change, wallet route partial pricing, demo resolution, rate limit scope. Manual tasks added: #11, #12. Next: Checkpoint A, then Phase 2.
 - **2026-12-10 — Phase 0 done.** Files: root `package.json`, `eslint.config.js`, `.prettierrc.json`, `.env.example`, `client/` (shell, announcer, shortcuts, screens, styles), `server/` (app, config, errors, health route, CORS, error handler, `scripts/check-providers.js`). Tests: 78 passed (server 35, client 43), `npm run verify` exit 0, axe clean in jsdom and Chromium at 390px. Gate 0 evidence in PRD §16. Manual task added: #9. Limitation: token OHLCV is paid-only. Next: Phase 1.

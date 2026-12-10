@@ -8,7 +8,8 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 |---|---|---|
 | Wallet holdings (Solana mainnet RPC, Token + Token-2022) | Real | `server/src/providers/solana.js`; demo wallet read from mainnet on 2026-12-10 |
 | Prices (CoinGecko onchain API) | Real | `server/src/providers/coingecko.js`; tokens without a price are announced as "price unavailable" |
-| Charts, movers (CoinGecko API) | Real (planned) | [ ] |
+| Charts (CoinGecko onchain OHLCV) | Real | `server/src/providers/coingeckoMarket.js`; KIMCHI, Bonk and JUP charts played from live data on 2026-12-10 |
+| Movers (CoinGecko API) | Real (planned) | [ ] |
 | Swaps (Jupiter Swap API v2, mainnet) | Real (planned) | [tx signature] |
 | Limit orders (Jupiter Trigger API v2, mainnet) | Real (planned) | [order ID] |
 | Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | `/try`; `client/test/listening.test.jsx` |

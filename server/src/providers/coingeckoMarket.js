@@ -1,0 +1,124 @@
+import { createTtlCache } from '../cache.js';
+import { EarshotError } from '../errors.js';
+import { fetchJson } from './http.js';
+
+const NETWORK = 'solana';
+const OHLCV_TTL_MS = 5 * 60 * 1000;
+const POOL_TTL_MS = 60 * 60 * 1000;
+const SEARCH_TTL_MS = 5 * 60 * 1000;
+const TOKEN_ID_PREFIX = `${NETWORK}_`;
+
+export const CHART_RANGES = Object.freeze({
+  day: { timeframe: 'hour', aggregate: 1, limit: 24 },
+  week: { timeframe: 'hour', aggregate: 4, limit: 42 },
+  month: { timeframe: 'day', aggregate: 1, limit: 30 },
+});
+
+function toPoints(list) {
+  return list
+    .map(([t, o, h, l, c]) => ({ t, o, h, l, c }))
+    .filter((p) => [p.o, p.h, p.l, p.c].every((v) => Number.isFinite(v) && v > 0))
+    .sort((a, b) => a.t - b.t);
+}
+
+export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.now }) {
+  const ohlcvCache = createTtlCache({ ttlMs: OHLCV_TTL_MS, now });
+  const poolCache = createTtlCache({ ttlMs: POOL_TTL_MS, now });
+  const searchCache = createTtlCache({ ttlMs: SEARCH_TTL_MS, now });
+  const headers = { [config.keyHeader]: config.apiKey, accept: 'application/json' };
+
+  function get(path) {
+    return fetchJson(fetchImpl, `${config.baseUrl}${path}`, {
+      errorCode: 'provider_unavailable',
+      headers,
+    });
+  }
+
+  async function topPool(mint) {
+    const cached = poolCache.get(mint);
+    if (cached) return cached.value;
+    const body = await get(`/onchain/networks/${NETWORK}/tokens/${mint}/pools?page=1`);
+    const pool = body?.data?.[0]?.attributes?.address ?? null;
+    poolCache.set(mint, pool);
+    return pool;
+  }
+
+  async function tokenOhlcv(mint, { timeframe, aggregate, limit }) {
+    const body = await get(
+      `/onchain/networks/${NETWORK}/tokens/${mint}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${limit}&currency=usd`,
+    );
+    return body?.data?.attributes?.ohlcv_list ?? [];
+  }
+
+  async function poolOhlcv(mint, { timeframe, aggregate, limit }) {
+    const pool = await topPool(mint);
+    if (!pool) return [];
+    const body = await get(
+      `/onchain/networks/${NETWORK}/pools/${pool}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${limit}&currency=usd&token=${mint}`,
+    );
+    return body?.data?.attributes?.ohlcv_list ?? [];
+  }
+
+  async function loadChart(mint, range) {
+    const spec = CHART_RANGES[range];
+    if (config.tier === 'pro') {
+      try {
+        return { source: 'token', list: await tokenOhlcv(mint, spec) };
+      } catch {
+        return { source: 'pool', list: await poolOhlcv(mint, spec) };
+      }
+    }
+    return { source: 'pool', list: await poolOhlcv(mint, spec) };
+  }
+
+  return {
+    async getChart(mint, range) {
+      const key = `${mint}:${range}`;
+      const cached = ohlcvCache.get(key);
+      if (cached) return cached.value;
+      const { source, list } = await loadChart(mint, range);
+      const points = toPoints(list);
+      if (points.length < 2) throw new EarshotError('chart_unavailable');
+      const chart = { mint, range, source, points };
+      ohlcvCache.set(key, chart);
+      return chart;
+    },
+
+    async searchTokens(query) {
+      const key = query.toLowerCase();
+      const cached = searchCache.get(key);
+      if (cached) return cached.value;
+      const body = await get(
+        `/onchain/search/pools?query=${encodeURIComponent(query)}&network=${NETWORK}&include=base_token,quote_token`,
+      );
+      const tokens = collectTokens(body);
+      searchCache.set(key, tokens);
+      return tokens;
+    },
+  };
+}
+
+function collectTokens(body) {
+  const info = new Map(
+    (body?.included ?? [])
+      .filter((item) => item.type === 'token')
+      .map((item) => [item.id, item.attributes]),
+  );
+  const liquidity = new Map();
+  for (const pool of body?.data ?? []) {
+    const reserve = Number(pool.attributes?.reserve_in_usd) || 0;
+    for (const side of ['base_token', 'quote_token']) {
+      const id = pool.relationships?.[side]?.data?.id;
+      if (id) liquidity.set(id, (liquidity.get(id) ?? 0) + reserve);
+    }
+  }
+  return [...info.entries()]
+    .filter(([id]) => id.startsWith(TOKEN_ID_PREFIX))
+    .map(([id, attrs]) => ({
+      mint: attrs.address,
+      symbol: attrs.symbol,
+      name: attrs.name,
+      listed: Boolean(attrs.coingecko_coin_id),
+      liquidityUsd: liquidity.get(id) ?? 0,
+    }));
+}

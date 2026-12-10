@@ -354,3 +354,50 @@ button {
   border-bottom: 1px solid var(--muted);
   white-space: nowrap;
 }
+
+.chart-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) / 2);
+}
+
+.chart-form > label {
+  font-weight: 700;
+}
+
+.chart-form input[type='text'] {
+  font: inherit;
+  min-height: 44px;
+  padding: calc(var(--space) / 2);
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  width: 100%;
+}
+
+.range-fieldset {
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.inline-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.inline-radio input {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+button.chip {
+  background: var(--panel);
+  color: var(--fg);
+  border-color: var(--muted);
+}

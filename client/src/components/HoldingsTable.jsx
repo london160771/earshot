@@ -1,7 +1,7 @@
-import { speakMove, speakUsd, tokenName } from '../core/summary/speakable.js';
+import { speakMove, speakPrice, speakUsd, tokenName } from '../core/summary/speakable.js';
 
 function priceCell(h) {
-  return h.priceUsd === null ? 'Price unavailable' : speakUsd(h.priceUsd);
+  return h.priceUsd === null ? 'Price unavailable' : speakPrice(h.priceUsd);
 }
 
 export function HoldingsTable({ wallet }) {

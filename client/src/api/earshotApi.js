@@ -27,6 +27,9 @@ async function request(path, { method = 'GET', body } = {}) {
 
 export const earshotApi = {
   getWallet: (address) => request(`/v1/wallet/${encodeURIComponent(address)}`),
+  getChart: (mint, range) =>
+    request(`/v1/chart/${encodeURIComponent(mint)}?range=${encodeURIComponent(range)}`),
+  searchTokens: (query) => request(`/v1/tokens/search?q=${encodeURIComponent(query)}`),
   getChallenge: (wallet) => request('/v1/auth/challenge', { method: 'POST', body: { wallet } }),
   verify: (body) => request('/v1/auth/verify', { method: 'POST', body }),
   signOut: () => request('/v1/auth/signout', { method: 'POST' }),

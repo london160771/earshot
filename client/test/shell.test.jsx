@@ -65,9 +65,11 @@ describe('app shell', () => {
   it('announces honestly when a feature is not built yet', async () => {
     const user = userEvent.setup();
     renderAt('/');
-    await user.keyboard('c');
+    await user.keyboard('r');
     await act(() => new Promise((r) => setTimeout(r, 80)));
-    expect(screen.getByTestId('live-polite').textContent).toBe('Play a chart is not built yet.');
+    expect(screen.getByTestId('live-polite').textContent).toBe(
+      'Market Radio on or off is not built yet.',
+    );
   });
 
   it('navigates by the main menu and moves focus to the new heading', async () => {

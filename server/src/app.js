@@ -6,6 +6,7 @@ import { rejectCrossSiteWrites } from './middleware/sameOrigin.js';
 import { attachSession } from './middleware/session.js';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
+import { marketRouter } from './routes/market.js';
 import { meRouter } from './routes/me.js';
 import { walletRouter } from './routes/wallet.js';
 
@@ -18,6 +19,8 @@ export function createApp({
   config,
   logger = console,
   store,
+  market,
+  coingecko,
   walletService,
   secret,
   now = Date.now,
@@ -37,6 +40,7 @@ export function createApp({
     app.use(authRouter({ store, config, secret, now, challengeLimiter }));
     app.use(meRouter({ store, now }));
     app.use(walletRouter({ walletService, demoWalletAddress: config.demoWalletAddress }));
+    if (market && coingecko) app.use(marketRouter({ market, coingecko }));
   }
 
   app.use(notFound);
