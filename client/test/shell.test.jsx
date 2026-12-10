@@ -65,10 +65,10 @@ describe('app shell', () => {
   it('announces honestly when a feature is not built yet', async () => {
     const user = userEvent.setup();
     renderAt('/');
-    await user.keyboard('r');
+    await user.keyboard('b');
     await act(() => new Promise((r) => setTimeout(r, 80)));
     expect(screen.getByTestId('live-polite').textContent).toBe(
-      'Market Radio on or off is not built yet.',
+      'Play the Morning Earful is not built yet.',
     );
   });
 

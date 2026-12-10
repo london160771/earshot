@@ -59,4 +59,24 @@ describe('Mongo store (real driver)', () => {
       speechMode: 'screen-reader',
     });
   });
+
+  it('stores watchlists per wallet with a unique wallet + mint pair', async () => {
+    const record = {
+      wallet: 'w1',
+      mint: 'm1',
+      symbol: 'A',
+      name: 'A',
+      soundId: 0,
+      addedAt: new Date(),
+    };
+    await store.watchlists.add(record);
+    await store.watchlists.add({ ...record, soundId: 5 });
+    await store.watchlists.add({ ...record, wallet: 'w2' });
+    expect(await store.watchlists.list('w1')).toEqual([
+      { mint: 'm1', symbol: 'A', name: 'A', soundId: 0, addedAt: record.addedAt },
+    ]);
+    await store.watchlists.remove('w1', 'm1');
+    expect(await store.watchlists.list('w1')).toEqual([]);
+    expect(await store.watchlists.list('w2')).toHaveLength(1);
+  });
 });

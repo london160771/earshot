@@ -45,6 +45,15 @@ describe('shortcut map (PRD §11.3)', () => {
     );
   });
 
+  it('still works on radio buttons, checkboxes and sliders', () => {
+    for (const type of ['radio', 'checkbox', 'range']) {
+      expect(resolveShortcut(key('r', { target: { tagName: 'INPUT', type } })).action).toBe(
+        'radio.toggle',
+      );
+    }
+    expect(resolveShortcut(key('r', { target: { tagName: 'INPUT', type: 'text' } }))).toBeNull();
+  });
+
   it('ignores unknown keys', () => {
     expect(resolveShortcut(key('z'))).toBeNull();
     expect(resolveShortcut(key('Enter'))).toBeNull();

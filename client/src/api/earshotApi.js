@@ -30,6 +30,12 @@ export const earshotApi = {
   getChart: (mint, range) =>
     request(`/v1/chart/${encodeURIComponent(mint)}?range=${encodeURIComponent(range)}`),
   searchTokens: (query) => request(`/v1/tokens/search?q=${encodeURIComponent(query)}`),
+  getPrices: (mints) => request(`/v1/prices?mints=${mints.map(encodeURIComponent).join(',')}`),
+  getMovers: () => request('/v1/market/movers'),
+  getWatchlist: () => request('/v1/me/watchlist'),
+  addWatch: (mint) => request('/v1/me/watchlist', { method: 'POST', body: { mint } }),
+  removeWatch: (mint) =>
+    request(`/v1/me/watchlist?mint=${encodeURIComponent(mint)}`, { method: 'DELETE' }),
   getChallenge: (wallet) => request('/v1/auth/challenge', { method: 'POST', body: { wallet } }),
   verify: (body) => request('/v1/auth/verify', { method: 'POST', body }),
   signOut: () => request('/v1/auth/signout', { method: 'POST' }),

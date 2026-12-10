@@ -1,6 +1,8 @@
 import { AccountControls } from '../components/AccountControls.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
+import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
+import { WatchlistPanel } from '../components/WatchlistPanel.jsx';
 import { WalletPanel } from '../components/WalletPanel.jsx';
 
 export function ListenScreen() {
@@ -11,6 +13,8 @@ export function ListenScreen() {
       <AccountControls />
       <WalletPanel />
       <ChartPanel />
+      <WatchlistPanel />
+      <RadioPanel />
     </>
   );
 }

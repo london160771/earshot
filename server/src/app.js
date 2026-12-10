@@ -8,6 +8,8 @@ import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 import { marketRouter } from './routes/market.js';
 import { meRouter } from './routes/me.js';
+import { pricesRouter } from './routes/prices.js';
+import { watchlistRouter } from './routes/watchlist.js';
 import { walletRouter } from './routes/wallet.js';
 
 export const RATE_LIMITS = Object.freeze({
@@ -40,7 +42,11 @@ export function createApp({
     app.use(authRouter({ store, config, secret, now, challengeLimiter }));
     app.use(meRouter({ store, now }));
     app.use(walletRouter({ walletService, demoWalletAddress: config.demoWalletAddress }));
-    if (market && coingecko) app.use(marketRouter({ market, coingecko }));
+    if (market && coingecko) {
+      app.use(marketRouter({ market, coingecko }));
+      app.use(pricesRouter({ market, coingecko }));
+      app.use(watchlistRouter({ store, coingecko, now }));
+    }
   }
 
   app.use(notFound);

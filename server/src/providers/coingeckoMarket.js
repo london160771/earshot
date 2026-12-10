@@ -6,6 +6,9 @@ const NETWORK = 'solana';
 const OHLCV_TTL_MS = 5 * 60 * 1000;
 const POOL_TTL_MS = 60 * 60 * 1000;
 const SEARCH_TTL_MS = 5 * 60 * 1000;
+const TRENDING_TTL_MS = 5 * 60 * 1000;
+const TRENDING_KEY = 'trending';
+export const MAX_MOVERS = 10;
 const TOKEN_ID_PREFIX = `${NETWORK}_`;
 
 export const CHART_RANGES = Object.freeze({
@@ -25,6 +28,7 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
   const ohlcvCache = createTtlCache({ ttlMs: OHLCV_TTL_MS, now });
   const poolCache = createTtlCache({ ttlMs: POOL_TTL_MS, now });
   const searchCache = createTtlCache({ ttlMs: SEARCH_TTL_MS, now });
+  const trendingCache = createTtlCache({ ttlMs: TRENDING_TTL_MS, now });
   const headers = { [config.keyHeader]: config.apiKey, accept: 'application/json' };
 
   function get(path) {
@@ -84,6 +88,17 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
       return chart;
     },
 
+    async trendingTokens() {
+      const cached = trendingCache.get(TRENDING_KEY);
+      if (cached) return cached.value;
+      const body = await get(
+        `/onchain/networks/${NETWORK}/trending_pools?include=base_token&page=1`,
+      );
+      const movers = collectMovers(body);
+      trendingCache.set(TRENDING_KEY, movers);
+      return movers;
+    },
+
     async searchTokens(query) {
       const key = query.toLowerCase();
       const cached = searchCache.get(key);
@@ -96,6 +111,36 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
       return tokens;
     },
   };
+}
+
+function percent(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function collectMovers(body) {
+  const tokens = new Map(
+    (body?.included ?? []).filter((i) => i.type === 'token').map((i) => [i.id, i.attributes]),
+  );
+  const seen = new Set();
+  const movers = [];
+  for (const pool of body?.data ?? []) {
+    const token = tokens.get(pool.relationships?.base_token?.data?.id);
+    if (!token || seen.has(token.address)) continue;
+    seen.add(token.address);
+    const change = pool.attributes?.price_change_percentage ?? {};
+    movers.push({
+      mint: token.address,
+      symbol: token.symbol,
+      name: token.name,
+      priceUsd: percent(pool.attributes?.base_token_price_usd),
+      change: { m5: percent(change.m5), h1: percent(change.h1), h24: percent(change.h24) },
+      volume24hUsd: percent(pool.attributes?.volume_usd?.h24),
+      poolCreatedAt: pool.attributes?.pool_created_at ?? null,
+    });
+    if (movers.length === MAX_MOVERS) break;
+  }
+  return movers;
 }
 
 function collectTokens(body) {

@@ -5,6 +5,9 @@ export function createFakeAudioContextClass() {
     linearRampToValueAtTime() {}
     exponentialRampToValueAtTime() {}
   }
+  function node(extra = {}) {
+    return { connect() {}, disconnect() {}, ...extra };
+  }
   class FakeAudioContext {
     constructor() {
       this.state = 'running';
@@ -20,6 +23,7 @@ export function createFakeAudioContextClass() {
       const osc = {
         type: 'sine',
         frequency: new FakeParam(),
+        detune: new FakeParam(),
         connect() {},
         start: (t) => (osc.startedAt = t),
         stop: (t) => {
@@ -30,7 +34,7 @@ export function createFakeAudioContextClass() {
       return osc;
     }
     createGain() {
-      return { gain: new FakeParam(), connect() {} };
+      return node({ gain: new FakeParam() });
     }
   }
   return { FakeAudioContext, created };

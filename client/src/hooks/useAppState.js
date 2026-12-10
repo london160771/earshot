@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { earshotApi } from '../api/earshotApi.js';
+import { playIdentity } from '../audio/alertSounds.js';
+import { createAudioEngine } from '../audio/audioEngine.js';
+import { DEMO_TARGET } from '../config.js';
+import { walletRadioTokens } from '../core/radio/walletTokens.js';
+import { tokenName } from '../core/summary/speakable.js';
+import { useAlerts } from './useAlerts.js';
+import { useChartListening } from './useChartListening.js';
+import { useRadio } from './useRadio.js';
+import { useSession } from './useSession.js';
+import { useThreshold } from './useThreshold.js';
+import { useWalletListening } from './useWalletListening.js';
+import { useWatchlist } from './useWatchlist.js';
+
+const NO_HOLDINGS = [];
+
+export function useAppState({ announce, mode, setMode, tryMode }) {
+  const [tryTarget, setTryTarget] = useState(DEMO_TARGET);
+  const [thresholdPct, setThreshold] = useThreshold();
+  const [engine] = useState(() => createAudioEngine());
+
+  const onProfile = useCallback(
+    (profile) => {
+      setMode(profile.speechMode);
+      setThreshold(profile.alertThresholdPct);
+    },
+    [setMode, setThreshold],
+  );
+  const auth = useSession({ announce, onProfile });
+  const listening = useWalletListening({ announce });
+  const holdings = listening.wallet?.holdings ?? NO_HOLDINGS;
+  const chart = useChartListening({ announce, engine, holdings });
+  const watchlist = useWatchlist({ session: auth.session, announce });
+  const alerts = useAlerts({
+    items: watchlist.items,
+    thresholdPct,
+    engine,
+    announce,
+    nameOf: tokenName,
+  });
+  const radioTokens = useMemo(
+    () => walletRadioTokens(watchlist.items, holdings),
+    [watchlist.items, holdings],
+  );
+  const radio = useRadio({ engine, announce, walletTokens: radioTokens });
+
+  const { clear: clearListening, hear } = listening;
+  useEffect(() => {
+    clearListening();
+  }, [tryMode, auth.session, clearListening]);
+
+  const saveProfile = useCallback(
+    (settings) => {
+      if (auth.session) earshotApi.putProfile(settings).catch(() => null);
+    },
+    [auth.session],
+  );
+
+  const changeMode = useCallback(
+    (next) => {
+      setMode(next);
+      saveProfile({ speechMode: next });
+    },
+    [setMode, saveProfile],
+  );
+
+  const changeThreshold = useCallback(
+    (next) => {
+      setThreshold(next);
+      saveProfile({ alertThresholdPct: next });
+    },
+    [setThreshold, saveProfile],
+  );
+
+  const previewSound = useCallback(
+    async (soundId) => {
+      const context = await engine.context();
+      if (context) playIdentity(context, soundId);
+    },
+    [engine],
+  );
+
+  const currentTarget = tryMode ? tryTarget : (auth.session?.wallet ?? auth.connectedAddress);
+  const hearCurrent = useCallback(() => hear(currentTarget), [hear, currentTarget]);
+
+  return useMemo(
+    () => ({
+      auth,
+      listening,
+      chart,
+      watchlist,
+      alerts,
+      radio,
+      hearCurrent,
+      tryTarget,
+      setTryTarget,
+      announce,
+      mode,
+      changeMode,
+      thresholdPct,
+      changeThreshold,
+      previewSound,
+    }),
+    [
+      auth,
+      listening,
+      chart,
+      watchlist,
+      alerts,
+      radio,
+      hearCurrent,
+      tryTarget,
+      announce,
+      mode,
+      changeMode,
+      thresholdPct,
+      changeThreshold,
+      previewSound,
+    ],
+  );
+}

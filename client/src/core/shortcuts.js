@@ -13,13 +13,19 @@ export const SHORTCUTS = Object.freeze([
   { key: 'Escape', action: 'control.stop', label: 'Stop speech, cancel, or close' },
 ]);
 
-const TYPING_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+const TYPING_TAGS = new Set(['TEXTAREA', 'SELECT']);
+const NON_TYPING_INPUTS = new Set(['radio', 'checkbox', 'range', 'button', 'submit', 'reset']);
+
+function isTypingTarget(target) {
+  if (!target) return false;
+  if (target.isContentEditable || TYPING_TAGS.has(target.tagName)) return true;
+  return target.tagName === 'INPUT' && !NON_TYPING_INPUTS.has(target.type);
+}
 const BY_KEY = new Map(SHORTCUTS.map((s) => [s.key, s]));
 
 export function resolveShortcut({ key, ctrlKey, metaKey, altKey, target }) {
   if (ctrlKey || metaKey || altKey) return null;
-  const isTyping = Boolean(target && (TYPING_TAGS.has(target.tagName) || target.isContentEditable));
-  if (isTyping && key !== 'Escape') return null;
+  if (isTypingTarget(target) && key !== 'Escape') return null;
   const normalized = key.length === 1 ? key.toLowerCase() : key;
   return BY_KEY.get(normalized) ?? null;
 }

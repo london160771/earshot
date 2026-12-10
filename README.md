@@ -39,6 +39,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Onchain token prices** (`/onchain/simple/networks/solana/token_price/…`) price every holding, with 24-hour change. Tokens CoinGecko can't price are announced as "price unavailable", never guessed.
 - **Token names and symbols** (`/onchain/networks/solana/tokens/multi/…`) so Earshot can say "Bonk" instead of a mint address.
 - **Onchain OHLCV** turns any token's day, week or month into a melody: the token's own OHLCV on the paid plan, or its top pool's OHLCV (`/onchain/networks/solana/pools/{pool}/ohlcv/…?token={mint}`) on the demo plan. Long-tail tokens work too.
+- **Trending pools** (`/onchain/networks/solana/trending_pools`) drive Market Radio's market mode.
 - **Pool search** (`/onchain/search/pools`) turns a spoken name like "bonk" into a mint address. If several real tokens share a name, Earshot reads the options and asks.
 - Responses are cached on the server and shared by every user (prices 30 s, charts 5 min, names 1 h). The API key never leaves the server.
 

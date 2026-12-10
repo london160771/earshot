@@ -3,8 +3,9 @@ export function createMemoryStore() {
   const sessions = new Map();
   const users = new Map();
   const profiles = new Map();
+  const watchlists = [];
   return {
-    data: { challenges, sessions, users, profiles },
+    data: { challenges, sessions, users, profiles, watchlists },
     challenges: {
       async create(record) {
         challenges.set(record.nonce, { ...record, used: false });
@@ -35,6 +36,28 @@ export function createMemoryStore() {
           createdAt: users.get(wallet)?.createdAt ?? now,
           lastSeenAt: now,
         });
+      },
+    },
+    watchlists: {
+      async list(wallet) {
+        return watchlists
+          .filter((w) => w.wallet === wallet)
+          .map((w) => ({
+            mint: w.mint,
+            symbol: w.symbol,
+            name: w.name,
+            soundId: w.soundId,
+            addedAt: w.addedAt,
+          }));
+      },
+      async add(record) {
+        if (!watchlists.some((w) => w.wallet === record.wallet && w.mint === record.mint)) {
+          watchlists.push({ ...record });
+        }
+      },
+      async remove(wallet, mint) {
+        const index = watchlists.findIndex((w) => w.wallet === wallet && w.mint === mint);
+        if (index !== -1) watchlists.splice(index, 1);
       },
     },
     profiles: {

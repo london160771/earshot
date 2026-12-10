@@ -4,6 +4,8 @@ import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { ShortcutList } from '../components/ShortcutList.jsx';
 import { SPEECH_MODES } from '../core/speechModes.js';
 
+const THRESHOLD_OPTIONS = [1, 2, 3, 5, 10, 20];
+
 const MODE_OPTIONS = [
   {
     value: SPEECH_MODES.SCREEN_READER,
@@ -18,7 +20,7 @@ const MODE_OPTIONS = [
 ];
 
 export function SettingsScreen() {
-  const { mode, changeMode, auth } = useApp();
+  const { mode, changeMode, auth, thresholdPct, changeThreshold } = useApp();
   return (
     <>
       <ScreenHeading>Settings and help</ScreenHeading>
@@ -48,6 +50,20 @@ export function SettingsScreen() {
           </div>
         ))}
       </fieldset>
+      <label htmlFor="alert-threshold" className="block-label">
+        Alert when a watched token moves this many percent in 15 minutes
+      </label>
+      <select
+        id="alert-threshold"
+        value={thresholdPct}
+        onChange={(event) => changeThreshold(Number(event.target.value))}
+      >
+        {THRESHOLD_OPTIONS.map((value) => (
+          <option key={value} value={value}>
+            {value}%
+          </option>
+        ))}
+      </select>
       <h2>Keyboard shortcuts</h2>
       <ShortcutList />
     </>
