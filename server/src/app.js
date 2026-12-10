@@ -2,6 +2,7 @@ import express from 'express';
 import { corsFor } from './middleware/cors.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { clientKey, rateLimit } from './middleware/rateLimit.js';
+import { rejectCrossSiteWrites } from './middleware/sameOrigin.js';
 import { attachSession } from './middleware/session.js';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
@@ -25,6 +26,7 @@ export function createApp({
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(corsFor(config.clientOrigin));
+  app.use(rejectCrossSiteWrites(config.clientOrigin));
   app.use(express.json({ limit: '32kb' }));
   app.use(healthRouter(config));
 

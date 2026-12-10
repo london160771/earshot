@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Checkpoint A review, then Phase 2 — F3 Hear a chart (PRD §27)
-- **Status:** Phase 1 done
-- **Next step:** Opus review of Phase 0–1 code, then `/v1/chart/:mint`, token search, sonify core
+- **Active phase:** Phase 2 — F3 Hear a chart (PRD §27)
+- **Status:** In progress
+- **Next step:** `/v1/chart/:mint`, token search, sonify core, Web Audio player
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -20,7 +20,7 @@
 | Phase (PRD §27) | Status | Verified on | Commit | Review checkpoint |
 |---|---|---|---|---|
 | 0 — Foundation + Gate 0 | Done | 2026-12-10 | ffa7aa1 | — |
-| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Done | 2026-12-10 | see build log | A (next) |
+| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Done | 2026-12-10 | 7de7fa9 | A done |
 | 2 — F3 Hear a chart | Not started | | | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Not started | | | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Not started | | | — |
@@ -35,7 +35,7 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 160 passed (server 85, client 75) | 2026-12-10 |
+| Tests | `npm test` | 164 passed (server 89, client 75) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
 | Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
@@ -99,6 +99,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Checkpoint A (Opus review of Phases 0–1).** Found and fixed: (1) a signed-in user's wallet listening failed when the database was down — sessions now fail open to "not signed in" for public routes and `storage_unavailable` for private ones; (2) cross-site state-changing requests (e.g. a forged sign-out) — writes from any origin other than `CLIENT_ORIGIN` now get `not_authorized`; (3) unexpected-error logs included the URL path, which can hold a pasted wallet address — logs now keep only the route family (`/v1/wallet`). 4 tests added; 164 passed; verify exit 0.
 - **2026-12-10 — Phase 1 done.** Server: `src/auth/*`, `src/storage/*`, `src/providers/{solana,coingecko,http}.js`, `src/services/walletService.js`, `src/routes/{auth,me,wallet}.js`, `src/middleware/{session,rateLimit}.js`, `src/core/{base58,address,units,profile}.js`. Client: `api/earshotApi.js`, `wallet/walletStandard.js`, `hooks/{useSession,useWalletListening}.js`, `core/summary/*`, `components/{WalletPanel,HoldingsTable,AccountControls,AddressForm}.jsx`. Tests: 160 passed (server 85, client 75) incl. challenge valid/expired/replayed/wrong signer, INV-10 two users (in memory and real MongoDB engine), INV-4, INV-5, INV-6, summary builder; `npm run verify` exit 0; Chromium axe 0 violations on `/try` at 390px with real data. PRD §16: RPC method change, wallet route partial pricing, demo resolution, rate limit scope. Manual tasks added: #11, #12. Next: Checkpoint A, then Phase 2.
 - **2026-12-10 — Phase 0 done.** Files: root `package.json`, `eslint.config.js`, `.prettierrc.json`, `.env.example`, `client/` (shell, announcer, shortcuts, screens, styles), `server/` (app, config, errors, health route, CORS, error handler, `scripts/check-providers.js`). Tests: 78 passed (server 35, client 43), `npm run verify` exit 0, axe clean in jsdom and Chromium at 390px. Gate 0 evidence in PRD §16. Manual task added: #9. Limitation: token OHLCV is paid-only. Next: Phase 1.
 - **2026-12-10** — Docs: Try-it mode now also accepts any pasted wallet address (FR-TRY-002); demo wallet set; CoinGecko starts on Demo key.
