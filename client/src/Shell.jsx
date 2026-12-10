@@ -15,6 +15,7 @@ import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
 import { useSidebar } from './hooks/useSidebar.js';
 import { LogoMark } from './components/LogoMark.jsx';
+import { ThemeSwitch } from './components/ThemeSwitch.jsx';
 
 const LISTEN_PATH = '/';
 const COMMAND_FIELD = 'command-input';
@@ -182,9 +183,12 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
           </div>
           <div id="sidebar" className={menuOpen ? 'sidebar is-open' : 'sidebar'} ref={panelRef}>
             <NavBar path={path} navigate={navigate} />
-            <p className="sidebar-hint">
-              <kbd>?</kbd> Shortcuts
-            </p>
+            <div className="sidebar-footer">
+              <ThemeSwitch compact />
+              <p className="sidebar-hint">
+                <kbd>?</kbd> Shortcuts
+              </p>
+            </div>
           </div>
           {menuOpen && (
             <button

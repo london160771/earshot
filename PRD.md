@@ -391,6 +391,7 @@ No extra MVP endpoints beyond this table.
 
 | Date | Decision | Reason / evidence |
 |---|---|---|
+| 2026-12-10 | Theme switch (Light, Dark, System; default System) in the sidebar and Settings, kept in this browser only, not in the wallet profile | Adesope asked for a switch; a display preference needs no account |
 | 2026-12-10 | Token logos: the server passes CoinGecko `image_url` through as `imageUrl` only when it is `https` on `coin-images.coingecko.com` or `assets.coingecko.com` (else `null`, the client shows a letter monogram). The browser loads these public images directly from the CDN with `referrerpolicy="no-referrer"` and `alt=""` (the token name is already in the text). This is the only non-Earshot request the client makes; no key and no user data are sent | Logos make holdings and choices recognizable at a glance; INV-5 is about provider keys, which stay on the server. Credits in `docs/IMAGE_CREDITS.md` |
 | 2026-12-10 | One decorative hero photo on Listen and Try it: a CC0 mixing-desk photo from Wikimedia Commons, stored in the repo as WebP, no AI editing | Adesope asked for real images; licensed for reuse; source and license in `docs/IMAGE_CREDITS.md` |
 | 2026-12-10 | CoinGecko Pro key verified in the build container: `COINGECKO_API_TIER=pro`, `npm run check:providers` all pass, token OHLCV (BONK) HTTP 200 with 7 candles. With tier `pro` charts use the token's own OHLCV and fall back to the busiest established pool (`core/chartPool.js`) only if that call fails | Gate 0 item 1 now passes on the paid endpoint |

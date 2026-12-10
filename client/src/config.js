@@ -10,3 +10,4 @@ export const MOVERS_POLL_MS = 60 * 1000;
 export const DEFAULT_RADIO_VOLUME = 0.5;
 export const VOICE_RATE_STORAGE_KEY = 'earshot.voiceRate';
 export const ORDER_POLL_MS = 60 * 1000;
+export const THEME_STORAGE_KEY = 'earshot.theme';

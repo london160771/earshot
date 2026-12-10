@@ -1,6 +1,7 @@
 import { useApp } from '../appContext.js';
 import { AccountControls } from '../components/AccountControls.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
+import { ThemeSwitch } from '../components/ThemeSwitch.jsx';
 import { ShortcutList } from '../components/ShortcutList.jsx';
 import { SPEECH_MODES } from '../core/speechModes.js';
 
@@ -50,6 +51,7 @@ export function SettingsScreen() {
           </div>
         ))}
       </fieldset>
+      <ThemeSwitch />
       <label htmlFor="alert-threshold" className="block-label">
         Alert when a watched token moves this many percent in 15 minutes
       </label>
