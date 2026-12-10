@@ -3,11 +3,11 @@ const BAR_WIDTH = 3;
 const BAR_GAP = 2;
 const HEIGHT = 20;
 
-export function BrandMark() {
+export function BrandMark({ live = false }) {
   const width = BARS.length * (BAR_WIDTH + BAR_GAP) - BAR_GAP;
   return (
     <svg
-      className="brand-mark"
+      className={live ? 'brand-mark is-live' : 'brand-mark'}
       viewBox={`0 0 ${width} ${HEIGHT}`}
       width={width}
       height={HEIGHT}
@@ -22,6 +22,7 @@ export function BrandMark() {
           width={BAR_WIDTH}
           height={h}
           rx={BAR_WIDTH / 2}
+          style={{ '--bar': i }}
         />
       ))}
     </svg>

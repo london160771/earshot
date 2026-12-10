@@ -13,6 +13,7 @@ import { useVoiceInput } from './hooks/useVoiceInput.js';
 import { isTryMode, matchRoute } from './routing/routes.js';
 import { useAnnouncer } from './speech/announcerContext.js';
 import { useShortcuts } from './useShortcuts.js';
+import { useSidebar } from './hooks/useSidebar.js';
 import { BrandMark } from './components/BrandMark.jsx';
 
 const LISTEN_PATH = '/';
@@ -146,6 +147,14 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
   );
 
   useShortcuts(onShortcut);
+  const {
+    open: menuOpen,
+    toggle: toggleMenu,
+    close: closeMenu,
+    buttonRef,
+    panelRef,
+  } = useSidebar(path);
+  const live = app.chart.status === 'playing' || app.radio.on || voice.listening;
 
   return (
     <AppContext.Provider value={context}>
@@ -154,13 +163,38 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         <header className="site-header">
           <div className="brand-row">
             <p className="brand">
-              <BrandMark />
+              <BrandMark live={live} />
               <span className="brand-name">Earshot</span>
               <span className="brand-tagline">Hear the market</span>
             </p>
             <Banner tryMode={tryMode} />
+            <button
+              type="button"
+              className="menu-button"
+              ref={buttonRef}
+              aria-expanded={menuOpen}
+              aria-controls="sidebar"
+              onClick={toggleMenu}
+            >
+              <span className="menu-lines" aria-hidden="true" />
+              <span className="visually-hidden">Menu</span>
+            </button>
           </div>
-          <NavBar path={path} navigate={navigate} />
+          <div id="sidebar" className={menuOpen ? 'sidebar is-open' : 'sidebar'} ref={panelRef}>
+            <NavBar path={path} navigate={navigate} />
+            <p className="sidebar-hint">
+              <kbd>?</kbd> Shortcuts
+            </p>
+          </div>
+          {menuOpen && (
+            <button
+              type="button"
+              className="scrim"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={closeMenu}
+            />
+          )}
         </header>
         <div className="workspace">
           <main id="main" tabIndex={-1}>

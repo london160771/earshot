@@ -17,7 +17,7 @@ export function CarScreen() {
           aria-pressed={voice.listening}
           aria-describedby="car-hint"
         >
-          <BrandMark />
+          <BrandMark live={voice.listening} />
           {voice.listening ? 'Listening…' : 'Tap and speak'}
         </button>
       ) : (
