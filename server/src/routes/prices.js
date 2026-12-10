@@ -35,6 +35,10 @@ export function pricesRouter({ coingecko, market }) {
     });
   });
 
+  router.get('/v1/market/new-pools', async (req, res) => {
+    res.json({ pools: await market.newPools() });
+  });
+
   router.get('/v1/market/movers', async (req, res) => {
     res.json({ movers: await market.trendingTokens() });
   });

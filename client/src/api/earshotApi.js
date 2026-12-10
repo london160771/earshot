@@ -49,6 +49,7 @@ export const earshotApi = {
     request(`/v1/me/orders?id=${encodeURIComponent(id)}`, { method: 'DELETE', body }),
   getPrices: (mints) => request(`/v1/prices?mints=${mints.map(encodeURIComponent).join(',')}`),
   getMovers: () => request('/v1/market/movers'),
+  getNewPools: () => request('/v1/market/new-pools'),
   getWatchlist: () => request('/v1/me/watchlist'),
   addWatch: (mint) => request('/v1/me/watchlist', { method: 'POST', body: { mint } }),
   removeWatch: (mint) =>

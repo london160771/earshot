@@ -641,6 +641,34 @@
       }
     },
     {
+      "text": "pool radar on",
+      "expect": {
+        "status": "ok",
+        "intent": "pools.toggle",
+        "slots": {
+          "on": true
+        }
+      }
+    },
+    {
+      "text": "pool radar off",
+      "expect": {
+        "status": "ok",
+        "intent": "pools.toggle",
+        "slots": {
+          "on": false
+        }
+      }
+    },
+    {
+      "text": "any new pools",
+      "expect": {
+        "status": "ok",
+        "intent": "pools.read",
+        "slots": {}
+      }
+    },
+    {
       "text": "play bonk week",
       "confidence": 0.4,
       "expect": {

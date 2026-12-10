@@ -90,6 +90,10 @@ export function useCommandRouter({
         case 'ask.swaps':
         case 'ask.unknown':
           return app.ask.answer(intent, slots);
+        case 'pools.toggle':
+          return app.newPools.setRadar(slots.on);
+        case 'pools.read':
+          return app.newPools.hear();
         case 'share.sound':
           return app.chart.saveSound();
         case 'share.cover':

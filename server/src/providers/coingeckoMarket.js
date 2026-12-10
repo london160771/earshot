@@ -1,5 +1,6 @@
 import { createTtlCache } from '../cache.js';
 import { chooseChartPool } from '../core/chartPool.js';
+import { collectNewPools } from '../core/newPools.js';
 import { EarshotError } from '../errors.js';
 import { fetchJson } from './http.js';
 
@@ -9,6 +10,8 @@ const POOL_TTL_MS = 60 * 60 * 1000;
 const SEARCH_TTL_MS = 5 * 60 * 1000;
 const TRENDING_TTL_MS = 5 * 60 * 1000;
 const TRENDING_KEY = 'trending';
+const NEW_POOLS_TTL_MS = 60 * 1000;
+const NEW_POOLS_KEY = 'new-pools';
 export const MAX_MOVERS = 10;
 const TOKEN_ID_PREFIX = `${NETWORK}_`;
 
@@ -30,6 +33,7 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
   const poolCache = createTtlCache({ ttlMs: POOL_TTL_MS, now });
   const searchCache = createTtlCache({ ttlMs: SEARCH_TTL_MS, now });
   const trendingCache = createTtlCache({ ttlMs: TRENDING_TTL_MS, now });
+  const newPoolsCache = createTtlCache({ ttlMs: NEW_POOLS_TTL_MS, now });
   const headers = { [config.keyHeader]: config.apiKey, accept: 'application/json' };
 
   function get(path) {
@@ -98,6 +102,17 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
       const movers = collectMovers(body);
       trendingCache.set(TRENDING_KEY, movers);
       return movers;
+    },
+
+    async newPools() {
+      const cached = newPoolsCache.get(NEW_POOLS_KEY);
+      if (cached) return cached.value;
+      const body = await get(
+        `/onchain/networks/${NETWORK}/new_pools?include=base_token,quote_token&page=1`,
+      );
+      const pools = collectNewPools(body);
+      newPoolsCache.set(NEW_POOLS_KEY, pools);
+      return pools;
     },
 
     async searchTokens(query) {

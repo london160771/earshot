@@ -2,6 +2,7 @@ import { AddressForm } from '../components/AddressForm.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
 import { BriefPanel } from '../components/BriefPanel.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
+import { NewPoolPanel } from '../components/NewPoolPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { WatchlistPanel } from '../components/WatchlistPanel.jsx';
@@ -24,6 +25,7 @@ export function TryScreen() {
       <ChartPanel />
       <WatchlistPanel />
       <RadioPanel />
+      <NewPoolPanel />
       <TradePanel />
     </>
   );

@@ -13,7 +13,7 @@ import {
   watch,
   alerts,
 } from './intents.js';
-import { question, share, walletQuestion } from './askIntents.js';
+import { newPools, question, share, walletQuestion } from './askIntents.js';
 import { normalizeCommand } from './normalize.js';
 
 export const CONFIDENCE_THRESHOLD = 0.75;
@@ -23,6 +23,7 @@ const MATCHERS = [
   choose,
   car,
   share,
+  newPools,
   walletQuestion,
   orders,
   limitOrder,

@@ -12,6 +12,7 @@ import { useChartListening } from './useChartListening.js';
 import { useRadio } from './useRadio.js';
 import { useSession } from './useSession.js';
 import { useTrade } from './trade/useTrade.js';
+import { useNewPoolRadar } from './useNewPoolRadar.js';
 import { useOrders } from './useOrders.js';
 import { useThreshold } from './useThreshold.js';
 import { useWalletListening } from './useWalletListening.js';
@@ -49,6 +50,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
     [watchlist.items, holdings],
   );
   const radio = useRadio({ engine, announce, walletTokens: radioTokens });
+  const newPools = useNewPoolRadar({ announce });
   const trade = useTrade({
     announce,
     target: tryMode ? tryTarget : (auth.session?.wallet ?? null),
@@ -122,6 +124,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       watchlist,
       alerts,
       radio,
+      newPools,
       trade,
       orders,
       brief,
@@ -145,6 +148,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       watchlist,
       alerts,
       radio,
+      newPools,
       trade,
       orders,
       brief,

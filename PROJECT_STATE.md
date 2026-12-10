@@ -10,9 +10,9 @@
 
 ## 1. Right now
 
-- **Active phase:** Phase 9 — P1: F11, F12, F13 (PRD §27)
-- **Status:** Phase 8 done; all P0 features built. Real-money runs, deploy and video are Adesope's (§11).
-- **Next step:** Phase 9, F13 New pool radar
+- **Active phase:** none — all phases built (PRD §27)
+- **Status:** P0 and P1 (F11–F13) built and verified. Real-money runs, deploy, video and the Pro-key check are left (§11).
+- **Next step:** Adesope's manual tasks (§11); then verify token OHLCV on the Pro key
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -28,14 +28,14 @@
 | 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | ce4f10c | — |
 | 7 — F7 Morning Earful | Done | 2026-12-10 | 9c1049a | — |
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
-| 9 — P1: F11, F12, F13 | F11, F12 done; F13 next | 2026-12-10 | see build log | — |
+| 9 — P1: F11, F12, F13 | Done | 2026-12-10 | see build log | — |
 
 ## 3. Last verification
 
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 448 passed (server 175, client 273) | 2026-12-10 |
+| Tests | `npm test` | 458 passed (server 177, client 281) | 2026-12-10 |
 | Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
@@ -54,6 +54,7 @@
 - Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); every shortcut works.
 - Speech mode switch saved in the browser.
 - `npm run check:providers` (Gate 0).
+- **F13 (New pool radar):** off by default; when on, warns about risk and reads new Solana pools (name, pair, liquidity, age) every minute, only ones not heard before. No buy button.
 - **F12 (Ask your wallet):** "what's my best/worst token today / this week", "what's my biggest holding", "what did I swap today / yesterday" (signed in; swaps made through Earshot). Other questions get the list.
 - **F11 (Share the sound):** after any chart plays, save its melody as a WAV and a cover card PNG (name, range, price line, summary, "Data by CoinGecko API"), by button or voice.
 - **Phase 7 (Morning Earful):** B, "morning brief" or the Play button. Under 60 s (≤ 150 words): wallet worth, change since your last brief, biggest wallet move, top 3 watchlist moves, top 3 Solana movers (CoinGecko trending), streak. Signed-in users get a daily streak (`/v1/me/brief`, once per day, per wallet); Try it and visitors get the brief without a streak. Verified live in Chromium on `/try`: "Your wallet is worth 39 cents. Biggest move: SOL, down 4.6 percent today. Top Solana movers today: QEPE up 1029 percent, …"; axe 0 violations, no overflow at 390px.
@@ -115,6 +116,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-10 — Phase 9 F13 done (New pool radar); Phase 9 complete.** Server: `core/newPools.js`, `newPools()` in `providers/coingeckoMarket.js`, `GET /v1/market/new-pools`. Client: `core/newPools/poolText.js`, `hooks/useNewPoolRadar.js`, `components/NewPoolPanel.jsx` on Listen and Try it; voice "pool radar on/off", "any new pools". Tests: 458 passed (server 177, client 281); verify exit 0. Live on `/try`: radar read 3 of 20 real new pools with liquidity and age; axe 0 violations, no overflow at 390px. PRD §16: 1 entry; §11.3 row. README and REAL_VS_MOCKED updated.
 - **2026-12-10 — Phase 9 F12 done (Ask your wallet) + chart pool fix.** Server: `routes/history.js` (`GET /v1/me/swaps`), `storage/quiet.js`, `swaps` in stores, swap execute records landed swaps, `core/chartPool.js`. Client: `core/ask/*`, `core/parser/askIntents.js`, `hooks/useAsk.js`. Found live: SOL's "week" chart used a 1-day-old fake-liquidity pool and held only 24 h; now the busiest pool old enough for the range is used (SOL week: 42 candles from 3 Dec, −11%). Tests: 448 passed (server 175, client 273); verify exit 0. Live on `/try`: best token today/week, biggest holding, Try-it swap refusal, unknown question → list. PRD §14 + §16: 2 entries. Next: F13.
 - **2026-12-10 — Phase 9 F11 done (Share the sound).** Client: `core/share/{renderMelody,wav,coverCard,config}.js`, `core/sonify/voices.js` (shared with playback), `share/{coverImage,download}.js`, `hooks/useShareSound.js`; Save sound / Save cover card buttons after a chart plays; voice "save the sound", "save the cover". Tests: 424 passed (server 166, client 258); verify exit 0. Live in Chromium: JUP week saved as a 7.3 s WAV (22.05 kHz) and a PNG card with real data and the CoinGecko line. PRD §16: 1 entry; §11.3 grammar row. Next: F12.
 - **2026-12-10 — Phase 8 done + Checkpoint C (4f7e153).** Deploy config: `vercel.json`, `render.yaml`, `TRUST_PROXY_HOPS` (server `config.js`, `app.js`). Chart summary stays on screen after play. README rewritten (judge path, screenshots, safety lab, limits, deploy). Real screenshots at 390px in `docs/screenshots/`. Tests added: `server/test/custody.test.js` (INV-8), `client/test/operable.test.jsx` (INV-7, INV-8 on every screen). Audit: axe 0 violations on every screen in Chromium (light + dark, 390px), keyboard walk with no trap. Checkpoint C review (inline): every `/v1/me/*` route requires the session; read-only quotes can never be executed; no stack traces or secrets in responses; client reads only `VITE_API_URL`. Gap found and fixed: INV-7 and INV-8 had no explicit tests. Tests: 412 passed (server 166, client 246); verify exit 0; clean clone + `npm ci` + verify exit 0. PRD §16: 4 entries; §30 items the agent can check are ticked. Next: Phase 9.

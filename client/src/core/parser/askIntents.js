@@ -34,6 +34,17 @@ export function walletQuestion(words) {
   return null;
 }
 
+export function newPools(words) {
+  const text = sentence(words);
+  if (/^(new )?pool radar (off|stop)$|^(stop|turn off) (the )?(new )?pool radar$/.test(text))
+    return ok('pools.toggle', { on: false });
+  if (/^(new )?pool radar( on)?$|^(start|turn on) (the )?(new )?pool radar$/.test(text))
+    return ok('pools.toggle', { on: true });
+  if (/^((read|hear|any|show|what are) )?(the |me )?(newest |new )pools$/.test(text))
+    return ok('pools.read');
+  return null;
+}
+
 export function question(words) {
   return QUESTION_WORDS.has(words[0]) ? ok('ask.unknown') : null;
 }

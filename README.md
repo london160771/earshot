@@ -22,6 +22,9 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 - **Voice commands** — rule-based, no AI guessing with your money. Keyboard always works too.
 - **Safe swaps & limit orders** — read back in plain words, then you confirm twice before your wallet opens.
 - **Morning Earful** — a spoken brief under 60 seconds from live data, with a daily streak.
+- **Share the sound** — save any chart's melody as a WAV plus a cover card image.
+- **Ask your wallet** — fixed questions: best or worst token today or this week, biggest holding, what you swapped today or yesterday.
+- **New pool radar** — hear new Solana pools (name, liquidity, age) as they appear. No buy button.
 - **Car and gym mode** — one big push-to-talk button.
 
 ## Judge path, 60 seconds
@@ -49,6 +52,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Token names and symbols** (`/onchain/networks/solana/tokens/multi/…`) so Earshot can say "Bonk" instead of a mint address.
 - **Onchain OHLCV** turns any token's day, week or month into a melody: the token's own OHLCV on the paid plan, or its top pool's OHLCV (`/onchain/networks/solana/pools/{pool}/ohlcv/…?token={mint}`) on the demo plan. Long-tail tokens work too.
 - **Trending pools** (`/onchain/networks/solana/trending_pools`) drive Market Radio's market mode and the Morning Earful's top movers.
+- **New pools** (`/onchain/networks/solana/new_pools`) drive the new pool radar (one shared call a minute for all users).
 - **USD values in every trade read-back** ("1 SOL, worth about $59") and the $10 limit-order minimum check use CoinGecko prices. With no price, Earshot refuses rather than guess.
 - **Pool search** (`/onchain/search/pools`) turns a spoken name like "bonk" into a mint address. If several real tokens share a name, Earshot reads the options and asks.
 - Responses are cached on the server and shared by every user (prices 30 s, charts 5 min, names 1 h). The API key never leaves the server.
