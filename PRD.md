@@ -354,7 +354,7 @@ No extra MVP endpoints beyond this table.
 | Sponsor tool | Job it does in the core path | File(s) |
 |---|---|---|
 | CoinGecko onchain token prices (Solana) | Wallet summary, alerts, radio, brief | `server/src/providers/coingecko.js` |
-| CoinGecko token OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`) | Chart melodies + summaries | same |
+| CoinGecko token OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`, paid plan) or top-pool OHLCV (`/tokens/{address}/pools` → `/pools/{pool}/ohlcv/{timeframe}`, demo-safe) — see §16 | Chart melodies + summaries | same |
 | CoinGecko trending pools (Solana) | Morning Earful movers, market radio | same |
 | CoinGecko new pools (Solana) | New pool radar (F13) | same |
 | CoinGecko token info / search | Token names, symbols for speech; resolving spoken symbols | same |
@@ -377,7 +377,11 @@ No extra MVP endpoints beyond this table.
 2. Jupiter Swap v2 order/execute works with a free key for a small mainnet swap. *Option B:* build the unsigned transaction and sign/send via RPC.
 3. Wallet signing pop-up is usable with a screen reader (manual test by Adesope — see `PROJECT_STATE.md` manual tasks). *Option B:* keep Earshot's read-back + double confirm as the accessible step and say honestly that the wallet pop-up itself depends on the wallet.
 
-**Result:** [ ] (fill with date + raw evidence)
+**Result (2026-12-10, `npm run check:providers`, CoinGecko tier `demo`):**
+- Item 1 — **PASS with a limit.** `GET /onchain/simple/networks/solana/token_price/{BONK}` → 200, `data.attributes.token_prices[mint]` is a decimal string, `h24_price_change_percentage[mint]` available with `include_24hr_price_change=true`. `GET /onchain/networks/solana/tokens/{mint}/ohlcv/{timeframe}` → **401 "exclusive to Analyst plan or above"** on the demo key. Fallback that works on demo: `GET /onchain/networks/solana/tokens/{mint}/pools` (top pool by liquidity) then `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}?token={mint}` → 200, `data.attributes.ohlcv_list` = `[unixSeconds, open, high, low, close, volumeUsd]`. Also 200 on demo: `/tokens/{mint}/info`, `/trending_pools`, `/new_pools`, `/onchain/search/pools`.
+- Item 2 — **PASS (quote).** `GET https://api.jup.ag/swap/v2/order?inputMint&outputMint&amount` with `x-api-key` → 200 with `inAmount`, `outAmount`, `priceImpactPct`, `slippageBps`, `routePlan`, `feeBps` (no `taker` → quote only, no transaction). Execute needs a wallet-signed transaction: manual real-swap test by Adesope (Phase 5).
+- Solana RPC (`getSlot`, `getBalance`) → 200.
+- Item 3 — open, manual (PROJECT_STATE §11).
 
 **Resolved decisions — do not re-litigate:**
 
@@ -391,6 +395,8 @@ No extra MVP endpoints beyond this table.
 | 2026-12-09 | Agents never deploy; Adesope deploys | His standing rule |
 | 2026-12-09 | Keyboard is the primary control; voice is required but never the only way | Voice input unsupported in Firefox and needs network |
 | 2026-12-10 | Try-it mode: demo wallet (set by Adesope) + paste-any-address, both read-only; pasted addresses never stored | Judges won't connect funded wallets; visitors may want to hear their own wallet first |
+| 2026-12-10 | Charts use **token OHLCV when the key allows it, else the token's top pool OHLCV** (`/pools/{pool}/ohlcv/{timeframe}?token={mint}`); the spoken summary names nothing different — both are CoinGecko onchain data | Gate 0: token OHLCV returns 401 on the demo key; pool OHLCV returns 200. The hackathon Pro key should enable token OHLCV |
+| 2026-12-10 | ESLint pinned to 9.x (not 10) | `eslint-plugin-jsx-a11y@6.10.2` peer range stops at ESLint 9; a11y lint rules matter more than the newest ESLint |
 | 2026-12-09 | Multi-user product: Sign in with Solana (signed message, no fee); private data per wallet; shared provider caches; Try-it is only a door, not the product | Adesope: "this is a multi user product" |
 
 ---

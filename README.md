@@ -44,7 +44,15 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 
 ## Run it locally
 
-[Filled in after Phase 0 — see CLAUDE.md §4.]
+Needs Node 22+.
+
+```bash
+cp .env.example .env          # fill in values (names only in the example)
+npm install
+npm run dev                   # API on :8787, app on :5173
+npm run verify                # lint + tests + build
+npm run check:providers       # one call per provider, prints pass/fail, never prints keys
+```
 
 ## Honest note
 

@@ -4,23 +4,23 @@
 > Update at the end of every phase, before committing. Only write what was verified.
 > If this file and the repo disagree, the repo wins. Fix this file.
 
-**Last updated:** 2026-12-09 · **By:** Claude (docs setup) · **Commit:** none yet
+**Last updated:** 2026-12-10 · **By:** Claude (Phase 0) · **Commit:** see build log
 
 ---
 
 ## 1. Right now
 
-- **Active phase:** Phase 0 — Foundation + Gate 0 (PRD §27)
-- **Status:** Not started
-- **Next step:** Scaffold the monorepo and app shell
-- **Blocked by:** nothing for Phase 0. Phase 1 needs the env vars in §9.
+- **Active phase:** Phase 1 — Users + F1 Hear wallet + F2 modes + Try-it (PRD §27)
+- **Status:** In progress
+- **Next step:** MongoDB connection, Sign in with Solana, `/v1/wallet/:address`, `/try`
+- **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
 
 | Phase (PRD §27) | Status | Verified on | Commit | Review checkpoint |
 |---|---|---|---|---|
-| 0 — Foundation + Gate 0 | Not started | | | — |
-| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | Not started | | | A |
+| 0 — Foundation + Gate 0 | Done | 2026-12-10 | see build log | — |
+| 1 — Users (Sign in with Solana) + F1 Hear wallet + F2 modes + Try-it | In progress | | | A |
 | 2 — F3 Hear a chart | Not started | | | — |
 | 3 — F4 Sound alerts + F8 Market Radio | Not started | | | — |
 | 4 — F5 Voice commands + F9 Car/gym mode | Not started | | | — |
@@ -34,18 +34,24 @@
 
 | Check | Command | Result | Date |
 |---|---|---|---|
-| Full gate | `npm run verify` | — | — |
-| Tests | `npm test` | — | — |
-| Lint | `npm run lint` | — | — |
-| Build | `npm run build` | — | — |
-| Accessibility (axe) | in `npm test` | — | — |
-| UI at 390px | screenshot | — | — |
-| Fixture checks (PRD §19) | `npm test` | — | — |
-| Providers (Gate 0) | `npm run check:providers` | — | — |
+| Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
+| Tests | `npm test` | 78 passed (server 35, client 43) | 2026-12-10 |
+| Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
+| Build | `npm run build` | Pass | 2026-12-10 |
+| Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes); 0 violations of any level in Chromium (light + dark, `/`, `/try`, `/settings`) | 2026-12-10 |
+| UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
+| Fixture checks (PRD §19) | `npm test` | Not built yet (Phase 2/4/5) | — |
+| Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
 
 ## 4. What works (verified)
 
-- Nothing yet.
+- Monorepo (`client/`, `server/`, npm workspaces); `npm run verify` gate.
+- Express 5 API with `GET /health` (`{ ok, providers }`, never returns secrets), CORS locked to `CLIENT_ORIGIN`, structured error envelope for all PRD §11.2 codes, fail-closed error handler.
+- React 19 app shell: skip link, banner (`REAL · SOLANA MAINNET` / `TRY IT · READ-ONLY` on `/try`), main menu for the 4 screens + `/try`, focus moves to the new heading on navigation, "Data by CoinGecko API" footer on every screen.
+- Announcer: screen reader mode writes only to ARIA live regions (INV-6); built-in voice mode queues speech without overlap; Escape stops speech.
+- Keyboard shortcuts from PRD §11.3 + `?` help panel (spoken list); unbuilt features say "… is not built yet."
+- Speech mode switch saved in the browser.
+- `npm run check:providers` (Gate 0).
 
 ## 5. Real vs mocked right now
 
@@ -73,7 +79,8 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 ## 8. Known issues and limitations
 
-- None yet.
+- CoinGecko token OHLCV needs the paid plan; charts will use top-pool OHLCV on the demo key (PRD §16).
+- Speech mode is browser-only until Phase 1 saves it per signed-in user.
 
 ## 9. Handoff notes
 
@@ -86,6 +93,7 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 Newest first.
 
+- **2026-12-10 — Phase 0 done.** Files: root `package.json`, `eslint.config.js`, `.prettierrc.json`, `.env.example`, `client/` (shell, announcer, shortcuts, screens, styles), `server/` (app, config, errors, health route, CORS, error handler, `scripts/check-providers.js`). Tests: 78 passed (server 35, client 43), `npm run verify` exit 0, axe clean in jsdom and Chromium at 390px. Gate 0 evidence in PRD §16. Manual task added: #9. Limitation: token OHLCV is paid-only. Next: Phase 1.
 - **2026-12-10** — Docs: Try-it mode now also accepts any pasted wallet address (FR-TRY-002); demo wallet set; CoinGecko starts on Demo key.
 - **2026-12-09** — Docs created: PRD, CLAUDE, PROJECT_STATE, ROADMAP, README, REAL_VS_MOCKED.
 
@@ -103,3 +111,5 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 6 | NVDA / VoiceOver walkthrough | No | Phase 8 | Open |
 | 7 | Deploy client + server | No | Phase 8 | Open |
 | 8 | Record the demo video (PRD §22) | No | Phase 8 | Open |
+| 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Open |
+| 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | No (pool OHLCV fallback works) | Phase 2 | Open |
