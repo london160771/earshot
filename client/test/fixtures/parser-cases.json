@@ -583,6 +583,64 @@
       }
     },
     {
+      "text": "What's my best token this week?",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.ranking",
+        "slots": {
+          "which": "best",
+          "period": "week"
+        }
+      }
+    },
+    {
+      "text": "what is my worst token today",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.ranking",
+        "slots": {
+          "which": "worst",
+          "period": "day"
+        }
+      }
+    },
+    {
+      "text": "what is my biggest holding",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.largest",
+        "slots": {}
+      }
+    },
+    {
+      "text": "What did I swap yesterday?",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.swaps",
+        "slots": {
+          "day": "yesterday"
+        }
+      }
+    },
+    {
+      "text": "what did I swap today",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.swaps",
+        "slots": {
+          "day": "today"
+        }
+      }
+    },
+    {
+      "text": "what is the weather",
+      "expect": {
+        "status": "ok",
+        "intent": "ask.unknown",
+        "slots": {}
+      }
+    },
+    {
       "text": "play bonk week",
       "confidence": 0.4,
       "expect": {

@@ -1,5 +1,6 @@
 import { sameMessage } from '../core/transactionMessage.js';
 import { EarshotError } from '../errors.js';
+import { storeQuietly } from '../storage/quiet.js';
 import {
   ORDER_LIFETIME_MS,
   assertMinimum,
@@ -67,14 +68,6 @@ function assertSigned(entry, signedTransaction) {
       message: 'The signed transaction does not match what you heard. Nothing was sent.',
       nextAction: 'Start again.',
     });
-  }
-}
-
-async function storeQuietly(promise) {
-  try {
-    await promise;
-  } catch {
-    return;
   }
 }
 

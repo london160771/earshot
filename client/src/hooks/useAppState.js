@@ -6,6 +6,7 @@ import { DEMO_TARGET } from '../config.js';
 import { walletRadioTokens } from '../core/radio/walletTokens.js';
 import { tokenName } from '../core/summary/speakable.js';
 import { useAlerts } from './useAlerts.js';
+import { useAsk } from './useAsk.js';
 import { useBrief } from './useBrief.js';
 import { useChartListening } from './useChartListening.js';
 import { useRadio } from './useRadio.js';
@@ -101,6 +102,12 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
     signedIn: Boolean(auth.session) && !tryMode,
     watchItems: watchlist.items,
   });
+  const ask = useAsk({
+    announce,
+    target: currentTarget,
+    signedIn: Boolean(auth.session) && !tryMode,
+    tryMode,
+  });
   const hearCurrent = useCallback(() => hear(currentTarget), [hear, currentTarget]);
   const hearToken = useCallback(
     (query) => hearTokenAt(currentTarget, query),
@@ -118,6 +125,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       trade,
       orders,
       brief,
+      ask,
       hearCurrent,
       hearToken,
       saveProfile,
@@ -140,6 +148,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       trade,
       orders,
       brief,
+      ask,
       hearCurrent,
       hearToken,
       saveProfile,

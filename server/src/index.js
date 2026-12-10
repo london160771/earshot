@@ -31,7 +31,7 @@ const walletService = createWalletService({ solana, coingecko });
 const jupiterGate = createJupiterGate();
 const jupiter = createJupiterProvider({ config: config.jupiter, gate: jupiterGate });
 const trigger = createJupiterTrigger({ config: config.jupiter, gate: jupiterGate });
-const swapService = createSwapService({ solana, coingecko, jupiter });
+const swapService = createSwapService({ solana, coingecko, jupiter, store });
 const triggerAuth = createTriggerAuth({ trigger });
 const orderService = createOrderService({ solana, coingecko, trigger, auth: triggerAuth, store });
 

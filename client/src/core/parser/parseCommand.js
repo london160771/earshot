@@ -8,12 +8,12 @@ import {
   limitOrder,
   orders,
   radio,
-  share,
   swap,
   wallet,
   watch,
   alerts,
 } from './intents.js';
+import { question, share, walletQuestion } from './askIntents.js';
 import { normalizeCommand } from './normalize.js';
 
 export const CONFIDENCE_THRESHOLD = 0.75;
@@ -23,6 +23,7 @@ const MATCHERS = [
   choose,
   car,
   share,
+  walletQuestion,
   orders,
   limitOrder,
   swap,
@@ -33,6 +34,7 @@ const MATCHERS = [
   compare,
   wallet,
   chart,
+  question,
 ];
 
 export function parseCommand(text, { confidence = 1 } = {}) {

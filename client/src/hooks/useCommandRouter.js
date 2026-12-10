@@ -85,6 +85,11 @@ export function useCommandRouter({
           return app.trade.start('cancelOrder', slots);
         case 'order.list':
           return app.orders.hear();
+        case 'ask.ranking':
+        case 'ask.largest':
+        case 'ask.swaps':
+        case 'ask.unknown':
+          return app.ask.answer(intent, slots);
         case 'share.sound':
           return app.chart.saveSound();
         case 'share.cover':

@@ -1,6 +1,7 @@
 import { isSolanaAddress } from '../core/address.js';
 import { sameMessage } from '../core/transactionMessage.js';
 import { EarshotError } from '../errors.js';
+import { storeQuietly } from '../storage/quiet.js';
 import {
   HIGH_PRICE_IMPACT_PCT,
   assertCovered,
@@ -28,7 +29,31 @@ function mintFrom(value) {
   return value;
 }
 
-export function createSwapService({ solana, coingecko, jupiter, now = Date.now }) {
+const NO_STORE = Object.freeze({ swaps: { add: () => Promise.reject(new Error('no store')) } });
+
+function swapRecord(wallet, entry, result, at) {
+  return {
+    wallet,
+    signature: result.signature,
+    mintIn: entry.tokenIn.mint,
+    mintOut: entry.tokenOut.mint,
+    symbolIn: entry.tokenIn.symbol,
+    symbolOut: entry.tokenOut.symbol,
+    decimalsIn: entry.tokenIn.decimals,
+    decimalsOut: entry.tokenOut.decimals,
+    amountIn: result.amountIn,
+    amountOut: result.amountOut,
+    at,
+  };
+}
+
+export function createSwapService({
+  solana,
+  coingecko,
+  jupiter,
+  store = NO_STORE,
+  now = Date.now,
+}) {
   const pending = new Map();
 
   function prune() {
@@ -77,7 +102,15 @@ export function createSwapService({ solana, coingecko, jupiter, now = Date.now }
       const createdAt = now();
       if (!readOnly) {
         prune();
-        pending.set(order.requestId, { wallet, transaction: order.transaction, createdAt });
+        pending.set(order.requestId, {
+          wallet,
+          transaction: order.transaction,
+          createdAt,
+          tokenIn,
+          tokenOut,
+          amountIn: amount.toString(),
+          amountOut: order.outAmount,
+        });
       }
       const impact = priceImpactPercent(order);
       return {
@@ -122,12 +155,23 @@ export function createSwapService({ solana, coingecko, jupiter, now = Date.now }
         throw new EarshotError('swap_failed', UNCONFIRMED);
       }
       if (result.status === 'Success' && result.signature) {
-        return {
+        const landed = {
           status: 'success',
           signature: result.signature,
           amountIn: result.totalInputAmount ?? result.inputAmountResult ?? null,
           amountOut: result.totalOutputAmount ?? result.outputAmountResult ?? null,
         };
+        const record = swapRecord(
+          wallet,
+          entry,
+          {
+            ...landed,
+            amountIn: landed.amountIn ?? entry.amountIn,
+            amountOut: landed.amountOut ?? entry.amountOut,
+          },
+          new Date(now()),
+        );
+        return { ...landed, historySaved: await storeQuietly(store.swaps.add(record)) };
       }
       if (EXPIRED_CODES.has(result.code)) {
         throw new EarshotError('quote_expired', {

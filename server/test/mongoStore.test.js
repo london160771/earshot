@@ -82,6 +82,19 @@ describe('Mongo store (real driver)', () => {
     expect((await readOrders())[0].status).toBe('filled');
   });
 
+  it('stores swaps once per signature and lists only the owner in range', async () => {
+    const at = new Date('2027-01-15T10:00:00Z');
+    const record = { wallet: 'w1', signature: 's1', amountIn: '1', at };
+    await store.swaps.add(record);
+    await store.swaps.add({ ...record, amountIn: '2' });
+    const from = new Date('2027-01-15T00:00:00Z');
+    const to = new Date('2027-01-16T00:00:00Z');
+    const mine = await store.swaps.between('w1', from, to, 10);
+    expect(mine).toEqual([{ signature: 's1', amountIn: '1', at }]);
+    expect(await store.swaps.between('w2', from, to, 10)).toEqual([]);
+    expect(await store.swaps.between('w1', to, new Date('2027-01-17T00:00:00Z'), 10)).toEqual([]);
+  });
+
   it('stores watchlists per wallet with a unique wallet + mint pair', async () => {
     const record = {
       wallet: 'w1',

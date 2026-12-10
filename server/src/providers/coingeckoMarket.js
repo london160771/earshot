@@ -1,4 +1,5 @@
 import { createTtlCache } from '../cache.js';
+import { chooseChartPool } from '../core/chartPool.js';
 import { EarshotError } from '../errors.js';
 import { fetchJson } from './http.js';
 
@@ -38,13 +39,13 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
     });
   }
 
-  async function topPool(mint) {
+  async function tokenPools(mint) {
     const cached = poolCache.get(mint);
     if (cached) return cached.value;
     const body = await get(`/onchain/networks/${NETWORK}/tokens/${mint}/pools?page=1`);
-    const pool = body?.data?.[0]?.attributes?.address ?? null;
-    poolCache.set(mint, pool);
-    return pool;
+    const pools = Array.isArray(body?.data) ? body.data : [];
+    poolCache.set(mint, pools);
+    return pools;
   }
 
   async function tokenOhlcv(mint, { timeframe, aggregate, limit }) {
@@ -54,8 +55,8 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
     return body?.data?.attributes?.ohlcv_list ?? [];
   }
 
-  async function poolOhlcv(mint, { timeframe, aggregate, limit }) {
-    const pool = await topPool(mint);
+  async function poolOhlcv(mint, range, { timeframe, aggregate, limit }) {
+    const pool = chooseChartPool(await tokenPools(mint), range, now());
     if (!pool) return [];
     const body = await get(
       `/onchain/networks/${NETWORK}/pools/${pool}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${limit}&currency=usd&token=${mint}`,
@@ -69,10 +70,10 @@ export function createCoingeckoMarket({ config, fetchImpl = fetch, now = Date.no
       try {
         return { source: 'token', list: await tokenOhlcv(mint, spec) };
       } catch {
-        return { source: 'pool', list: await poolOhlcv(mint, spec) };
+        return { source: 'pool', list: await poolOhlcv(mint, range, spec) };
       }
     }
-    return { source: 'pool', list: await poolOhlcv(mint, spec) };
+    return { source: 'pool', list: await poolOhlcv(mint, range, spec) };
   }
 
   return {

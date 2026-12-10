@@ -17,6 +17,7 @@ const section = {
   updateStatus: fail,
   record: fail,
   recent: fail,
+  between: fail,
 };
 
 export function createUnavailableStore() {
@@ -30,5 +31,6 @@ export function createUnavailableStore() {
     watchlists: section,
     orders: section,
     briefs: section,
+    swaps: section,
   };
 }

@@ -12,6 +12,7 @@ export function createMongoStore(uri) {
   const watchlists = db.collection('watchlists');
   const orders = db.collection('orders');
   const briefs = db.collection('briefs');
+  const swaps = db.collection('swaps');
 
   return {
     async init() {
@@ -26,6 +27,8 @@ export function createMongoStore(uri) {
         orders.createIndex({ orderId: 1 }, { unique: true }),
         orders.createIndex({ wallet: 1, createdAt: -1 }),
         briefs.createIndex({ wallet: 1, date: 1 }, { unique: true }),
+        swaps.createIndex({ signature: 1 }, { unique: true }),
+        swaps.createIndex({ wallet: 1, at: -1 }),
       ]);
     },
     async ping() {
@@ -79,6 +82,22 @@ export function createMongoStore(uri) {
         return briefs
           .find({ wallet }, { projection: { _id: 0, date: 1, totalUsd: 1 } })
           .sort({ date: -1 })
+          .limit(limit)
+          .toArray();
+      },
+    },
+    swaps: {
+      async add(record) {
+        await swaps.updateOne(
+          { signature: record.signature },
+          { $setOnInsert: { ...record } },
+          { upsert: true },
+        );
+      },
+      async between(wallet, from, to, limit) {
+        return swaps
+          .find({ wallet, at: { $gte: from, $lt: to } }, { projection: { _id: 0, wallet: 0 } })
+          .sort({ at: -1 })
           .limit(limit)
           .toArray();
       },

@@ -259,6 +259,7 @@ Every error is `{ code, message, retryable, nextAction }`. `message` is one plai
 | alerts.toggle | "alerts on", "alerts off" | — |
 | radio.toggle | "radio on", "radio off", "radio market", "radio wallet" | R |
 | brief.play | "morning brief", "play my earful" | B |
+| ask.ranking / ask.largest / ask.swaps (F12) | "what's my best token this week", "what's my worst token today", "what's my biggest holding", "what did I swap yesterday"; any other question → the list of questions | — |
 | share.sound / share.cover (F11) | "save the sound", "share the sound", "save the cover" | — |
 | car.toggle | "car mode", "exit car mode" | M |
 | control | "repeat", "slower", "faster", "stop", "cancel", "confirm", "help" | Space / Esc / Enter / ? |
@@ -336,6 +337,7 @@ Amounts: digits and spoken numbers ("one point five", "half", "all", "ten dollar
 | GET/PUT | `/v1/me/profile` | session (+ settings) | profile | `not_signed_in`, `storage_unavailable` |
 | GET/POST/DELETE | `/v1/me/watchlist` | session (+ mint) | watchlist | `not_signed_in`, `storage_unavailable` |
 | GET/POST | `/v1/me/brief` | session | brief data + streak | `not_signed_in`, `storage_unavailable`, `provider_unavailable` |
+| GET | `/v1/me/swaps?from&to` (F12, P1) | session | the user's swaps made through Earshot in a time range (≤ 31 days, max 50) | `not_signed_in`, `command_not_understood`, `storage_unavailable` |
 | POST | `/v1/swap/quote` | wallet, mintIn, mintOut, amountIn | quote + unsigned tx + expiresAt | `insufficient_balance`, `provider_unavailable` |
 | POST | `/v1/swap/execute` | signed tx, requestId | signature + amounts | `swap_failed`, `quote_expired` |
 | POST | `/v1/me/orders/auth` | session (+ Jupiter challenge signed in wallet) | Jupiter order session | `not_signed_in`, `auth_failed` |
@@ -423,6 +425,8 @@ No extra MVP endpoints beyond this table.
 | 2026-12-10 | Orders expire after 30 days (Jupiter needs `expiresAt`); "sell my X if…" sells all of X for USDC (USDC sells for SOL); "buy N dollars of X if…" spends USDC (or SOL) | Simple defaults that the read-back states |
 | 2026-12-10 | Cancelling reads the order back and needs two confirmations **before** Earshot asks Jupiter to stop it, because Jupiter stops the order as soon as the cancel starts. If the user then rejects the withdrawal in the wallet, Earshot says the order is stopped and the tokens are still in the order vault | INV-2 applies to the withdrawal too; honest about the in-between state |
 | 2026-12-10 | Fill announcements: while Earshot is open and the user has open orders, the browser checks `/v1/me/orders` every 60 s and announces any order that moved to `filled` | No background service in the MVP; the read-back tells the user it only announces while Earshot is open |
+| 2026-12-10 | Chart pool choice: CoinGecko's first pool for SOL was a 1-day-old MONERO/SOL pool reporting $1.7B reserve, so a SOL "week" chart held only 24 h of candles. Live evidence (`/tokens/So111…112/pools?page=1`): pools created 2026-12-09, 12-05, 12-08, then SOL/USDC (created 2026-05-01, $82M 24 h volume). Now the chart uses the busiest pool (24 h volume) that is at least as old as the range; if none, the oldest pool. After the fix the SOL week chart has 42 candles from 3 Dec | A young or fake-liquidity pool must never define a token's history |
+| 2026-12-10 | F12 answers only fixed questions: best/worst token today (CoinGecko 24 h change) or this week (live week chart of up to 8 biggest priced holdings), biggest holding, swaps today/yesterday. Any other question gets the list. Swaps come from Earshot's own record of swaps it executed (`swaps` collection, saved after a landed swap; if saving fails the swap still reports success with `historySaved: false`); Earshot says it only knows swaps made in Earshot. New route `GET /v1/me/swaps` | Reading all chain history is out of scope; honest about the source |
 | 2026-12-10 | F11 runs fully in the browser: the melody is rendered by a pure synth (same voices and envelope as playback) into a 16-bit mono 22.05 kHz WAV, and a 1200×630 PNG cover card (name, range, price line, summary, "Data by CoinGecko API") is drawn on a canvas. Two separate buttons and voice phrases ("save the sound", "save the cover"); with a comparison, the first token is shared. No new endpoint | No server cost, works for any token with chart data; separate downloads avoid the browser's multiple-download prompt |
 | 2026-12-10 | Deploy shape: the client on Vercel proxies `/api/*` to the API on Render (`vercel.json` rewrite), so the session cookie is first-party (Safari blocks third-party cookies). The API trusts `TRUST_PROXY_HOPS` proxies (default 1, Render + Vercel = 2) so per-user rate limits see the real client IP | A cross-site cookie would break sign-in on Safari; trusting all proxies would let anyone spoof their IP |
 | 2026-12-10 | `VITE_SOLANA_RPC_URL` removed from env examples | Nothing used it; the client has no RPC calls |

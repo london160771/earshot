@@ -6,8 +6,9 @@ export function createMemoryStore() {
   const watchlists = [];
   const orders = [];
   const briefs = [];
+  const swaps = [];
   return {
-    data: { challenges, sessions, users, profiles, watchlists, orders, briefs },
+    data: { challenges, sessions, users, profiles, watchlists, orders, briefs, swaps },
     challenges: {
       async create(record) {
         challenges.set(record.nonce, { ...record, used: false });
@@ -51,6 +52,22 @@ export function createMemoryStore() {
           .sort((a, b) => b.date.localeCompare(a.date))
           .slice(0, limit)
           .map(({ date, totalUsd }) => ({ date, totalUsd }));
+      },
+    },
+    swaps: {
+      async add(record) {
+        if (!swaps.some((s) => s.signature === record.signature)) swaps.push({ ...record });
+      },
+      async between(wallet, from, to, limit) {
+        return swaps
+          .filter((s) => s.wallet === wallet && s.at >= from && s.at < to)
+          .sort((a, b) => b.at - a.at)
+          .slice(0, limit)
+          .map((s) => {
+            const copy = { ...s };
+            delete copy.wallet;
+            return copy;
+          });
       },
     },
     orders: {
