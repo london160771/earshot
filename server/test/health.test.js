@@ -17,6 +17,16 @@ const SECRETS = {
 };
 const silentLogger = { error: () => {} };
 
+describe('proxy trust', () => {
+  it('trusts one proxy hop by default and the configured number behind a rewrite', () => {
+    const silent = { error: () => {} };
+    expect(createApp({ config: loadConfig({}), logger: silent }).get('trust proxy')).toBe(1);
+    const proxied = createApp({ config: loadConfig({ TRUST_PROXY_HOPS: '2' }), logger: silent });
+    expect(proxied.get('trust proxy')).toBe(2);
+    expect(loadConfig({ TRUST_PROXY_HOPS: 'lots' }).trustProxyHops).toBe(1);
+  });
+});
+
 describe('GET /health', () => {
   it('reports ok and which providers are configured', async () => {
     const app = createApp({ config: loadConfig(SECRETS), logger: silentLogger });

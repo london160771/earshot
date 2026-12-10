@@ -82,6 +82,7 @@ export function ChartPanel() {
         </div>
       </form>
       {chart.status === 'playing' && <p>Playing…</p>}
+      {chart.status === 'idle' && chart.summary && <p className="read-back">{chart.summary}</p>}
       {chart.status === 'error' && chart.error && (
         <p className="error-text">{chart.error.message}</p>
       )}

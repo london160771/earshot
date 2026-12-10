@@ -5,6 +5,15 @@ const COINGECKO_TIERS = Object.freeze({
 
 const DEFAULT_PORT = 8787;
 const DEFAULT_CLIENT_ORIGIN = 'http://localhost:5173';
+const DEFAULT_TRUST_PROXY_HOPS = 1;
+const MAX_TRUST_PROXY_HOPS = 5;
+
+function trustProxyHops(value) {
+  const hops = Number(value);
+  return Number.isInteger(hops) && hops >= 0 && hops <= MAX_TRUST_PROXY_HOPS
+    ? hops
+    : DEFAULT_TRUST_PROXY_HOPS;
+}
 
 export const JUPITER_BASE_URL = 'https://api.jup.ag';
 
@@ -13,6 +22,7 @@ export function loadConfig(env = process.env) {
   return Object.freeze({
     port: Number(env.PORT) || DEFAULT_PORT,
     clientOrigin: env.CLIENT_ORIGIN || DEFAULT_CLIENT_ORIGIN,
+    trustProxyHops: trustProxyHops(env.TRUST_PROXY_HOPS ?? DEFAULT_TRUST_PROXY_HOPS),
     coingecko: Object.freeze({
       tier,
       apiKey: env.COINGECKO_API_KEY || '',

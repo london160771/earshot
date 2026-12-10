@@ -4,15 +4,15 @@
 > Update at the end of every phase, before committing. Only write what was verified.
 > If this file and the repo disagree, the repo wins. Fix this file.
 
-**Last updated:** 2026-12-10 · **By:** Claude (Phase 0) · **Commit:** see build log
+**Last updated:** 2026-12-10 · **By:** Claude (Phase 8) · **Commit:** see build log
 
 ---
 
 ## 1. Right now
 
-- **Active phase:** Phase 8 — Polish, audit, docs (PRD §27)
-- **Status:** In progress
-- **Next step:** full audit (axe on every screen, 390px), README/REAL_VS_MOCKED, deploy config files (no deploying), Checkpoint C
+- **Active phase:** Phase 9 — P1: F11, F12, F13 (PRD §27)
+- **Status:** Phase 8 done; all P0 features built. Real-money runs, deploy and video are Adesope's (§11).
+- **Next step:** Phase 9, F11 first
 - **Blocked by:** nothing. `SESSION_SECRET` and `CLIENT_ORIGIN` are not set in the cloud env (§11 task 9); tests and local dev use generated values.
 
 ## 2. Phase tracker
@@ -26,8 +26,8 @@
 | 4 — F5 Voice commands + F9 Car/gym mode | Done | 2026-12-10 | 0345991 | — |
 | 5 — F6 Safe swap | Done (real swap = manual task #4) | 2026-12-10 | dba1579 | B done |
 | 6 — F10 Voice limit orders | Done (real order = manual task #5) | 2026-12-10 | ce4f10c | — |
-| 7 — F7 Morning Earful | Done | 2026-12-10 | see build log | — |
-| 8 — Polish, audit, docs | Not started | | | C |
+| 7 — F7 Morning Earful | Done | 2026-12-10 | 9c1049a | — |
+| 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
 | 9 — P1: F11, F12, F13 | Not started | | | — |
 
 ## 3. Last verification
@@ -35,10 +35,12 @@
 | Check | Command | Result | Date |
 |---|---|---|---|
 | Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
-| Tests | `npm test` | 397 passed (server 163, client 234) | 2026-12-10 |
+| Tests | `npm test` | 412 passed (server 166, client 246) | 2026-12-10 |
+| Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
 | Build | `npm run build` | Pass | 2026-12-10 |
-| Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious (jsdom, all 5 routes + holdings table); 0 violations in Chromium on `/try` with the real demo wallet table shown | 2026-12-10 |
+| Accessibility (axe) | in `npm test` + Chromium axe at 390px | 0 critical/serious in jsdom on every screen; Chromium: 0 violations on `/`, `/trade`, `/car`, `/settings`, `/try` and the 404 page, light and dark, at 390px | 2026-12-10 |
+| Keyboard | Playwright Tab walk on `/try` | 80 Tab presses: 25 distinct stops, wraps (no trap), every stop shows a focus ring | 2026-12-10 |
 | UI at 390px | Playwright screenshot | No horizontal overflow; skip link visible on focus | 2026-12-10 |
 | Fixture checks (PRD §19) | `npm test` | `ohlcv-week.json` → exact locked notes + "Up 12.4% this week. Highest on Friday. Lowest on Tuesday."; `parser-cases.json` → 55 cases all pass; trade state machine and read-back text tests pass (`client/test/trade.test.js`) | 2026-12-10 |
 | Providers (Gate 0) | `npm run check:providers` | Items 1–2 pass; token OHLCV needs paid plan, pool OHLCV fallback passes (PRD §16) | 2026-12-10 |
@@ -64,7 +66,7 @@
 
 ## 5. Real vs mocked right now
 
-See `REAL_VS_MOCKED.md`. Nothing built yet.
+See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet proven with real money: swap (task #4) and limit order (task #5).
 
 ## 6. Live proof
 
@@ -103,13 +105,15 @@ See `REAL_VS_MOCKED.md`. Nothing built yet.
 
 - **Read first:** `CLAUDE.md`, PRD §27 for the active phase, then this file.
 - **Branch:** `main` · **Uncommitted work:** none
-- **Env vars needed (names only):** `COINGECKO_API_KEY`, `COINGECKO_API_TIER`, `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `DEMO_WALLET_ADDRESS`, `PORT`, `VITE_API_URL`, `VITE_SOLANA_RPC_URL`
+- **Env vars needed (names only):** server: `COINGECKO_API_KEY`, `COINGECKO_API_TIER`, `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `DEMO_WALLET_ADDRESS`, `PORT`, `TRUST_PROXY_HOPS`; client: `VITE_API_URL`
+- **Deploy files:** `vercel.json` (client + `/api` proxy), `render.yaml` (API). Guide: §11 task 7.
 - **Watch out for:** CLAUDE.md §8 gotchas.
 
 ## 10. Build log
 
 Newest first.
 
+- **2026-12-10 — Phase 8 done + Checkpoint C.** Deploy config: `vercel.json`, `render.yaml`, `TRUST_PROXY_HOPS` (server `config.js`, `app.js`). Chart summary stays on screen after play. README rewritten (judge path, screenshots, safety lab, limits, deploy). Real screenshots at 390px in `docs/screenshots/`. Tests added: `server/test/custody.test.js` (INV-8), `client/test/operable.test.jsx` (INV-7, INV-8 on every screen). Audit: axe 0 violations on every screen in Chromium (light + dark, 390px), keyboard walk with no trap. Checkpoint C review (inline): every `/v1/me/*` route requires the session; read-only quotes can never be executed; no stack traces or secrets in responses; client reads only `VITE_API_URL`. Gap found and fixed: INV-7 and INV-8 had no explicit tests. Tests: 412 passed (server 166, client 246); verify exit 0; clean clone + `npm ci` + verify exit 0. PRD §16: 4 entries; §30 items the agent can check are ticked. Next: Phase 9.
 - **2026-12-10 — Phase 7 done.** Server: `core/streak.js`, `routes/brief.js`, `briefs` in stores. Client: `core/brief/briefText.js`, `hooks/useBrief.js`, `components/BriefPanel.jsx` on Listen and Try it; B shortcut. All shortcuts now work (no "not built yet" left). Tests: 397 passed (server 163, client 234); verify exit 0. PRD §16: 4 decisions (route name fixed to `/v1/me/brief`). Next: Phase 8.
 - **2026-12-10 — Phase 6 done.** Server: `providers/{jupiterHttp,jupiterTrigger}.js` (shared 1 req/s Jupiter queue), `services/{triggerAuth,orderService,orderDraft}.js`, `routes/orders.js`, `orders` in stores. Client: swap engine generalised to `hooks/trade/*` (one state machine for swap, limit order and cancel), `core/trade/orderText.js`, `hooks/useOrders.js` (list + fill announcements), `components/{TradePanel,OrdersPanel}.jsx`. Tests: 385 passed (server 156, client 229); verify exit 0. Live: Jupiter login, vault registration and order history through `/v1/me/orders*` with a throwaway key. PRD §16: 7 decisions. Manual task #5 is ready. Next: Phase 7.
 - **2026-12-10 — Phase 5 done + Checkpoint B.** Server: `providers/jupiter.js`, `core/{requestGate,transactionMessage}.js`, `services/{swapService,swapQuote}.js`, `routes/swap.js`, strict token matching for trades, token decimals in metadata. Client: `core/trade/*` (state machine, read-back, units, amount), `hooks/{useSwap,useSwapSigning,resolveSwap}.js`, `components/SwapPanel.jsx`, Trade screen, Enter = confirm, "choose N". Checkpoint B review found and fixed: (1) a timed-out execute would have said "nothing was sent" although the swap may have landed — now says the result is unknown and to check the wallet; (2) a swap started in Try it could be re-quoted for the real wallet after leaving Try it — any open swap is now dropped when the mode or session changes; (3) a held Enter key could count as two confirmations — confirms need 600 ms between attempts. Also fixed `npm run dev` crashing when there is no `.env` file. Tests: 363 passed (server 140, client 223); verify exit 0; axe 0 serious with a read-back shown. Live: `/try` lab 1 ("You only have 0.006557436 SOL. Nothing was sent."), lab 5 (PEPE: 5 options read), lab 7, two Enters → read-only end; real read-back for a pasted wallet: "Swap 5 USDC, worth about $5.00, for about 25.16 JUP …". PRD §16: 9 decisions. Next: Phase 6.
@@ -134,9 +138,22 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 4 | Real swap test with a small amount: sign in on `/trade` (K), say or type "swap 0.02 SOL to USDC", listen, press Enter twice, approve in the wallet; then tell me the signature it reads out | No | Phase 5 | Open — ready now |
 | 5 | Real limit order create + cancel (about $12): sign in on `/trade`, say or type "buy 12 dollars of SOL if it drops to 20" (needs 12 USDC). Sign the Jupiter login message once, listen, Enter twice, approve. Then "read my orders", "cancel order 1", Enter twice, approve. Tell me the order ID it reads | No | Phase 6 | Open — ready now |
 | 6 | NVDA / VoiceOver walkthrough | No | Phase 8 | Open |
-| 7 | Deploy client + server | No | Phase 8 | Open |
+| 7 | Deploy client + server (guide below) | No | Phase 8 | Open — config ready |
 | 8 | Record the demo video (PRD §22) | No | Phase 8 | Open |
 | 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Open |
 | 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Open |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | No (pool OHLCV fallback works) | Phase 2 | Open |
+
+### Deploy guide (task 7)
+
+1. **API on Render.** Go to https://dashboard.render.com → New → Blueprint → pick the `london160771/earshot` repo. Render reads `render.yaml` and creates `earshot-api`.
+2. When Render asks for env values, paste the same values you use in the cloud env: `COINGECKO_API_KEY`, `COINGECKO_API_TIER`, `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `DEMO_WALLET_ADDRESS`. Leave `SESSION_SECRET` (Render makes one) and `TRUST_PROXY_HOPS` (already 2). Skip `CLIENT_ORIGIN` for now.
+3. Wait for the deploy, then open `https://<your-render-name>.onrender.com/health`. It should say `"ok": true`.
+4. **Client on Vercel.** In the repo, open `vercel.json` and replace `EARSHOT-API-HOST` with your Render host (for example `earshot-api.onrender.com`). Commit that change.
+5. Go to https://vercel.com/new → import `london160771/earshot`. Keep the root folder as the repo root (Vercel reads `vercel.json`). Add one env var: `VITE_API_URL` = `/api`. Deploy.
+6. Copy the Vercel URL (for example `https://earshot.vercel.app`). In Render → `earshot-api` → Environment, set `CLIENT_ORIGIN` to that URL exactly (no trailing slash). Save; Render redeploys.
+7. MongoDB Atlas → Network Access → Add IP Address → `0.0.0.0/0` (task 11).
+8. Open the Vercel URL: check `/try` plays the wallet, then sign in once on `/` with your wallet.
+9. Put the live URL in README line 9 and PRD §31, or tell me the URL and I will.
+

@@ -304,7 +304,7 @@ Amounts: digits and spoken numbers ("one point five", "half", "all", "ten dollar
 - **Pure core, effects at the edges:** parser, sonify, trade state machine, summary/brief text builders are pure and unit-tested.
 
 **Env vars (names only):**
-`COINGECKO_API_KEY`, `COINGECKO_API_TIER` (`pro` | `demo`), `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `DEMO_WALLET_ADDRESS`, `PORT`; client: `VITE_API_URL`, `VITE_SOLANA_RPC_URL` (public RPC for the wallet adapter only — no secret).
+`COINGECKO_API_KEY`, `COINGECKO_API_TIER` (`pro` | `demo`), `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `DEMO_WALLET_ADDRESS`, `PORT`; `TRUST_PROXY_HOPS` (proxies in front of the API; 2 behind the Vercel rewrite + Render); client: `VITE_API_URL` only (`/api` when deployed). `VITE_SOLANA_RPC_URL` was dropped: the client never talks to an RPC (all chain reads go through the Earshot API; signing goes through the wallet).
 
 ---
 
@@ -422,6 +422,10 @@ No extra MVP endpoints beyond this table.
 | 2026-12-10 | Orders expire after 30 days (Jupiter needs `expiresAt`); "sell my X if…" sells all of X for USDC (USDC sells for SOL); "buy N dollars of X if…" spends USDC (or SOL) | Simple defaults that the read-back states |
 | 2026-12-10 | Cancelling reads the order back and needs two confirmations **before** Earshot asks Jupiter to stop it, because Jupiter stops the order as soon as the cancel starts. If the user then rejects the withdrawal in the wallet, Earshot says the order is stopped and the tokens are still in the order vault | INV-2 applies to the withdrawal too; honest about the in-between state |
 | 2026-12-10 | Fill announcements: while Earshot is open and the user has open orders, the browser checks `/v1/me/orders` every 60 s and announces any order that moved to `filled` | No background service in the MVP; the read-back tells the user it only announces while Earshot is open |
+| 2026-12-10 | Deploy shape: the client on Vercel proxies `/api/*` to the API on Render (`vercel.json` rewrite), so the session cookie is first-party (Safari blocks third-party cookies). The API trusts `TRUST_PROXY_HOPS` proxies (default 1, Render + Vercel = 2) so per-user rate limits see the real client IP | A cross-site cookie would break sign-in on Safari; trusting all proxies would let anyone spoof their IP |
+| 2026-12-10 | `VITE_SOLANA_RPC_URL` removed from env examples | Nothing used it; the client has no RPC calls |
+| 2026-12-10 | After a chart plays, its spoken summary also stays on screen in the chart panel | Sighted and low-vision users can re-read it; screen readers also find it without waiting for the live region |
+| 2026-12-10 | INV-7 and INV-8 now have explicit tests: every control on every screen has a name and no positive tabindex; no screen has a password/key/seed field; key material sent to any private route is never stored | §30 asks for a passing test per invariant |
 | 2026-12-10 | Phase 7 uses `/v1/me/brief` (as in §14), not `/v1/brief/:wallet` (old §27 text) | A wallet in the URL would break INV-10 |
 | 2026-12-10 | The brief is assembled in the browser from public live data (`/v1/wallet`, `/v1/prices`, `/v1/market/movers`), so visitors and Try it get it too. `/v1/me/brief` only holds the private part: `GET ?date=` → `{ streak, lastBrief }`, `POST { date }` records today once (the server reads the wallet total itself) | One builder for everyone; the server never trusts a client total |
 | 2026-12-10 | Streak day = the user's local calendar date (`YYYY-MM-DD`); the server accepts only dates within one day of its own clock. Streak = consecutive days ending today, or yesterday if today isn't played yet | A morning habit follows the user's own day; the skew limit stops date games |
@@ -664,17 +668,17 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 
 ## 30. Definition of finished
 
-- [ ] A stranger can open `/try` and hear a wallet and a chart.
+- [x] A stranger can open `/try` and hear a wallet and a chart.
 - [ ] A real swap works end-to-end on mainnet with signature announced.
 - [ ] A real limit order is created and cancelled.
 - [ ] Safety lab 7/7 blocked live.
-- [ ] Every invariant in §11 has a passing test.
-- [ ] Two users signed in at the same time each see only their own data.
-- [ ] Automated accessibility audit: 0 critical/serious on all screens.
-- [ ] Clean clone → install → verify passes; quickstart works as written.
+- [x] Every invariant in §11 has a passing test.
+- [x] Two users signed in at the same time each see only their own data.
+- [x] Automated accessibility audit: 0 critical/serious on all screens.
+- [x] Clean clone → install → verify passes; quickstart works as written.
 - [ ] Video ≤ 3 min; real swap uncut.
 - [ ] §17, REAL_VS_MOCKED.md, banners, README and submission agree.
-- [ ] PROJECT_STATE.md is current.
+- [x] PROJECT_STATE.md is current.
 
 ---
 

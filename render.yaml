@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: earshot-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start -w server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: TRUST_PROXY_HOPS
+        value: '2'
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_API_TIER
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false
+      - key: JUPITER_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: DEMO_WALLET_ADDRESS
+        sync: false

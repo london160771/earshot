@@ -4,7 +4,7 @@
 
 Earshot is an audio-first Solana wallet companion. Hear your wallet, hear any token's chart as a melody, hear market moves, and trade by voice — safely. Built blind-first, useful for everyone.
 
-> 🚧 Build in progress for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track.
+> Built for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track. All P0 features are built and tested; real-money swap and limit-order runs are still to be done by the team (see [REAL_VS_MOCKED.md](REAL_VS_MOCKED.md)).
 
 [Live demo](#) · [Try it](#) · [Demo video](#)
 
@@ -21,14 +21,23 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 - **Sound alerts & Market Radio** — each token you watch has its own sound; hear moves without looking.
 - **Voice commands** — rule-based, no AI guessing with your money. Keyboard always works too.
 - **Safe swaps & limit orders** — read back in plain words, then you confirm twice before your wallet opens.
-- **Morning Earful** — a 60-second spoken brief from live data.
+- **Morning Earful** — a spoken brief under 60 seconds from live data, with a daily streak.
+- **Car and gym mode** — one big push-to-talk button.
 
 ## Judge path, 60 seconds
 
 1. Open **Try it** (`/try`) — the demo wallet loads, or paste any Solana wallet address.
 2. Press **W** — hear the wallet.
 3. Press **C**, pick a token, pick **week** — hear the chart.
-4. Press **S**, type "swap 1 SOL to USDC" — if the wallet holds less, Earshot says so and sends nothing; a smaller amount (or a pasted wallet that can cover it) gives a real Jupiter quote read back in plain words. Press Enter twice to hear that signing needs a connected wallet.
+4. Press **B** — hear the Morning Earful: wallet, watchlist and today's top Solana movers in under a minute.
+5. Press **S**, type "swap 1 SOL to USDC" — if the wallet holds less, Earshot says so and sends nothing; a smaller amount (or a pasted wallet that can cover it) gives a real Jupiter quote read back in plain words. Press Enter once (it waits), then again (Try it explains that signing needs a connected wallet). Press Escape at any point to cancel.
+6. Press **M** — car and gym mode: one big button, voice only.
+
+| Hear your wallet | Hear a chart | Safe swap read-back | Car and gym mode |
+|---|---|---|---|
+| ![Wallet summary on Try it](docs/screenshots/hear-wallet.png) | ![JUP week chart summary](docs/screenshots/hear-chart.png) | ![Swap read-back from a real Jupiter quote](docs/screenshots/safe-swap-read-back.png) | ![Car mode talk button](docs/screenshots/car-mode.png) |
+
+Screenshots are from the running app with live mainnet and CoinGecko data (10 Dec 2026).
 
 ## What's real
 
@@ -39,17 +48,40 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Onchain token prices** (`/onchain/simple/networks/solana/token_price/…`) price every holding, with 24-hour change. Tokens CoinGecko can't price are announced as "price unavailable", never guessed.
 - **Token names and symbols** (`/onchain/networks/solana/tokens/multi/…`) so Earshot can say "Bonk" instead of a mint address.
 - **Onchain OHLCV** turns any token's day, week or month into a melody: the token's own OHLCV on the paid plan, or its top pool's OHLCV (`/onchain/networks/solana/pools/{pool}/ohlcv/…?token={mint}`) on the demo plan. Long-tail tokens work too.
-- **Trending pools** (`/onchain/networks/solana/trending_pools`) drive Market Radio's market mode.
+- **Trending pools** (`/onchain/networks/solana/trending_pools`) drive Market Radio's market mode and the Morning Earful's top movers.
+- **USD values in every trade read-back** ("1 SOL, worth about $59") and the $10 limit-order minimum check use CoinGecko prices. With no price, Earshot refuses rather than guess.
 - **Pool search** (`/onchain/search/pools`) turns a spoken name like "bonk" into a mint address. If several real tokens share a name, Earshot reads the options and asks.
 - Responses are cached on the server and shared by every user (prices 30 s, charts 5 min, names 1 h). The API key never leaves the server.
 
-More as features land — see PRD §15.
 
 ## How it uses Solana
 
 - **Reads real mainnet wallets**: SOL balance plus every SPL token from both the Token and Token-2022 programs (so xStocks are included).
 - **Sign in with Solana**: you sign one plain message in your own wallet (no transaction, no fee). Your settings are stored under your wallet, and nobody else can read or change them.
 - Wallets are found through the Wallet Standard (Phantom, Solflare, Backpack). Earshot never sees your keys.
+- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens.
+- **Limit orders** use the Jupiter Trigger API v2: a one-time Jupiter login (a signed message, no fee), then the same read-back and double confirmation before your wallet signs the deposit. Orders under $10 are refused before anything is signed.
+
+## Safety lab
+
+Real requests through the real code, each one blocked:
+
+| Try | What Earshot does |
+|---|---|
+| "Swap 10 SOL to USDC" holding 1 SOL | "You only have 1 SOL. Nothing was sent." |
+| Press Enter once after the read-back | Still waiting: "Press Enter again…" — no wallet request |
+| Wait 31 s, then confirm | The old quote is dropped; a new one is read back |
+| "Swap fifteen SOL" heard with low confidence | "I heard 15 SOL. I'm not sure. Please say the amount again." |
+| "Swap 1 SOL to PEPE" (several tokens share the name) | Reads the options; you say "choose 2" |
+| A $2 limit order | "That order is worth about $2.00. Jupiter's minimum is $10." |
+| Escape mid-flow | "Cancelled. Nothing was sent." |
+
+## Limits (honest)
+
+- Real-money swap and limit-order runs on mainnet are still to be done by the team.
+- Alerts, radio and fill announcements work while the Earshot tab is open; there is no background service.
+- Voice input works in Chrome, Edge and Safari (not Firefox); the keyboard and the command box always work.
+- On CoinGecko's demo plan, charts use each token's top pool; the paid plan adds the token's own OHLCV.
 
 ## Run it locally
 
@@ -63,6 +95,10 @@ npm run verify                # lint + tests + build
 npm run check:providers       # one call per provider, prints pass/fail, never prints keys
 ```
 
+## Deploy
+
+`vercel.json` (client, with `/api/*` proxied to the API so the sign-in cookie stays first-party) and `render.yaml` (API) are ready. Set `VITE_API_URL=/api` on the client, the API's env vars from `.env.example` on the server, and `TRUST_PROXY_HOPS=2` behind the proxy. Step-by-step guide: PROJECT_STATE.md §11.
+
 ## Honest note
 
 Earshot was designed from published research with blind users. It has not yet been tested with blind users — that is our next step.
@@ -72,5 +108,7 @@ Earshot was designed from published research with blind users. It has not yet be
 1. Test with blind and low-vision users.
 2. Native mobile app with background audio.
 3. More languages and voices.
+
+More in [ROADMAP.md](ROADMAP.md).
 
 Data by CoinGecko API.

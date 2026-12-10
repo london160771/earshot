@@ -35,7 +35,7 @@ export function createApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', config.trustProxyHops);
   app.use(corsFor(config.clientOrigin));
   app.use(rejectCrossSiteWrites(config.clientOrigin));
   app.use(express.json({ limit: '32kb' }));

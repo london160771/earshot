@@ -55,8 +55,9 @@ export function useChartListening({ announce, engine, holdings }) {
         const spoken = results.map((r) => `${r.name}, ${RANGE_WORD[range]}. ${r.summary}`);
         if (results.length === 2) spoken.push(buildComparison(results[0], results[1]));
         if (!context) spoken.unshift(NO_AUDIO);
-        announce(spoken.join(' '));
-        setState({ status: 'idle', choices: null, error: null });
+        const summary = spoken.join(' ');
+        announce(summary);
+        setState({ status: 'idle', choices: null, error: null, summary });
       } catch (err) {
         fail(err, 'The chart could not play. Try again.');
       }
