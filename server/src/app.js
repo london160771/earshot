@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { clientKey, rateLimit } from './middleware/rateLimit.js';
 import { rejectCrossSiteWrites } from './middleware/sameOrigin.js';
 import { attachSession } from './middleware/session.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
 import { authRouter } from './routes/auth.js';
 import { briefRouter } from './routes/brief.js';
 import { historyRouter } from './routes/history.js';
@@ -37,6 +38,7 @@ export function createApp({
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops);
+  app.use(securityHeaders);
   app.use(corsFor(config.clientOrigin));
   app.use(rejectCrossSiteWrites(config.clientOrigin));
   app.use(express.json({ limit: '32kb' }));
