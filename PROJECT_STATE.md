@@ -158,12 +158,12 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 
 ### Deploy guide (task 7)
 
-1. **API on Render.** Go to https://dashboard.render.com → New → Blueprint → pick the `london160771/earshot` repo. Render reads `render.yaml` and creates `earshot-api`.
+1. **API on Render.** Go to https://dashboard.render.com → New → Blueprint → pick the `london160771/earshot` repo. Render reads `render.yaml` and creates `earshot-wallet-api` (`earshot-api.onrender.com` is taken by someone else).
 2. When Render asks for env values, paste the same values you use in the cloud env: `COINGECKO_API_KEY`, `COINGECKO_API_TIER`, `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `DEMO_WALLET_ADDRESS`. Leave `SESSION_SECRET` (Render makes one) and `TRUST_PROXY_HOPS` (already 2). Skip `CLIENT_ORIGIN` for now.
 3. Wait for the deploy, then open `https://<your-render-name>.onrender.com/health`. It should say `"ok": true`.
-4. **Client on Vercel.** In the repo, open `vercel.json` and replace `EARSHOT-API-HOST` with your Render host (for example `earshot-api.onrender.com`). Commit that change.
+4. **Client on Vercel.** In the repo, open `vercel.json` and already points `/api` at `earshot-wallet-api.onrender.com`. If Render gives a different host, change it there.
 5. Go to https://vercel.com/new → import `london160771/earshot`. Keep the root folder as the repo root (Vercel reads `vercel.json`). Add one env var: `VITE_API_URL` = `/api`. Deploy.
-6. Copy the Vercel URL (for example `https://earshot.vercel.app`). In Render → `earshot-api` → Environment, set `CLIENT_ORIGIN` to that URL exactly (no trailing slash). Save; Render redeploys.
+6. Copy the Vercel URL (for example `https://earshot.vercel.app`). In Render → `earshot-wallet-api` → Environment, set `CLIENT_ORIGIN` to that URL exactly (no trailing slash). Save; Render redeploys.
 7. MongoDB Atlas → Network Access → Add IP Address → `0.0.0.0/0` (task 11).
 8. Open the Vercel URL: check `/try` plays the wallet, then sign in once on `/` with your wallet.
 9. Put the live URL in README line 9 and PRD §31, or tell me the URL and I will.

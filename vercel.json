@@ -4,7 +4,7 @@
   "buildCommand": "npm run build -w client",
   "outputDirectory": "client/dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://EARSHOT-API-HOST/:path*" },
+    { "source": "/api/:path*", "destination": "https://earshot-wallet-api.onrender.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

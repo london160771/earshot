@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: earshot-api
+    name: earshot-wallet-api
     runtime: node
     plan: free
     buildCommand: npm ci
