@@ -24,6 +24,11 @@ export function AccountControls() {
       <button type="button" className="primary" onClick={auth.startSignIn} aria-keyshortcuts="k">
         Sign in with your wallet <Key>K</Key>
       </button>
+      {auth.status && (
+        <p className={`account-status ${auth.status.kind === 'error' ? 'error-text' : 'hint'}`}>
+          {auth.status.text}
+        </p>
+      )}
       {auth.choosing && (
         <ul className="wallet-choices" aria-label="Choose a wallet">
           {auth.wallets.map((wallet) => (

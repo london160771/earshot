@@ -39,7 +39,7 @@ export async function signMessage(wallet, account, text) {
     account,
     message: new TextEncoder().encode(text),
   });
-  return result.signature;
+  return Uint8Array.from(result.signature);
 }
 
 export async function disconnectWallet(wallet) {
