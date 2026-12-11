@@ -146,13 +146,13 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 1 | Add env vars (API keys, RPC, MongoDB) to the cloud environment | Yes, from Phase 1 | Phase 1 | All set except CoinGecko — Adesope is adding a free Demo key now (`COINGECKO_API_TIER=demo`); hackathon key to replace it when it arrives |
 | 2 | Choose a public wallet address for Try-it mode (`DEMO_WALLET_ADDRESS`) | No | Phase 1 | Done (2026-12-10) |
 | 3 | Test the wallet signing pop-up with a screen reader (Gate 0 item 3) | No | Phase 5 | Open |
-| 4 | Real swap test with a small amount: sign in on `/trade` (K), say or type "swap 0.02 SOL to USDC", listen, press Enter twice, approve in the wallet; then tell me the signature it reads out | No | Phase 5 | Open — ready now |
-| 5 | Real limit order create + cancel (about $12): sign in on `/trade`, say or type "buy 12 dollars of SOL if it drops to 20" (needs 12 USDC). Sign the Jupiter login message once, listen, Enter twice, approve. Then "read my orders", "cancel order 1", Enter twice, approve. Tell me the order ID it reads | No | Phase 6 | Open — ready now |
+| 4 | Real swap test with a small amount: open https://earshot-sol.vercel.app/trade, sign in (K), say or type "swap 0.02 SOL to USDC", listen, press Enter twice, approve in the wallet; then tell me the signature it reads out | No | Phase 5 | Open — ready now |
+| 5 | Real limit order create + cancel (about $12): open https://earshot-sol.vercel.app/trade, sign in, say or type "buy 12 dollars of SOL if it drops to 20" (needs 12 USDC). Sign the Jupiter login message once, listen, Enter twice, approve. Then "read my orders", "cancel order 1", Enter twice, approve. Tell me the order ID it reads | No | Phase 6 | Open — ready now |
 | 6 | NVDA / VoiceOver walkthrough | No | Phase 8 | Open |
-| 7 | Deploy client + server (guide below) | No | Phase 8 | Open — config ready |
+| 7 | Deploy client + server (guide below) | No | Phase 8 | Done 2026-12-11: client https://earshot-sol.vercel.app (Vercel, auto-deploys `main`), API https://earshot-wallet-api.onrender.com (Render free plan: first request after idle can take ~1 min) |
 | 8 | Record the demo video (PRD §22) | No | Phase 8 | Open |
-| 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Open |
-| 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Open |
+| 9 | Add `SESSION_SECRET` (any long random string, e.g. from `openssl rand -hex 32`) and `CLIENT_ORIGIN` (the deployed client URL) to the cloud env and the deploy host | No (local dev/tests generate their own) | Deploy | Done on Render 2026-12-11 (CORS allows exactly https://earshot-sol.vercel.app). Cloud env still uses generated values, which is fine |
+| 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Done 2026-12-11: live sign-in with a throwaway key wrote a session to Atlas and read it back |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | Done | Phase 2 | Done 2026-12-10: tier `pro` in the build container, `npm run check:providers` all pass (token OHLCV HTTP 200). Set the same two vars on Render when deploying |
 
@@ -161,7 +161,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 1. **API on Render.** Go to https://dashboard.render.com → New → Blueprint → pick the `london160771/earshot` repo. Render reads `render.yaml` and creates `earshot-wallet-api` (`earshot-api.onrender.com` is taken by someone else).
 2. When Render asks for env values, paste the same values you use in the cloud env: `COINGECKO_API_KEY`, `COINGECKO_API_TIER`, `SOLANA_RPC_URL`, `JUPITER_API_KEY`, `MONGODB_URI`, `DEMO_WALLET_ADDRESS`. Leave `SESSION_SECRET` (Render makes one) and `TRUST_PROXY_HOPS` (already 2). Skip `CLIENT_ORIGIN` for now.
 3. Wait for the deploy, then open `https://<your-render-name>.onrender.com/health`. It should say `"ok": true`.
-4. **Client on Vercel.** In the repo, open `vercel.json` and already points `/api` at `earshot-wallet-api.onrender.com`. If Render gives a different host, change it there.
+4. **Client on Vercel.** `vercel.json` already points `/api` at `earshot-wallet-api.onrender.com`. If Render gives a different host, change it there.
 5. Done 2026-12-11: Vercel project `earshot` created and linked, `VITE_API_URL=/api` set; every push to `main` deploys. (Manual way: https://vercel.com/new → import `london160771/earshot`. Keep the root folder as the repo root (Vercel reads `vercel.json`). Add one env var: `VITE_API_URL` = `/api`. Deploy.)
 6. Copy the Vercel URL (for example `https://earshot.vercel.app`). In Render → `earshot-wallet-api` → Environment, set `CLIENT_ORIGIN` to that URL exactly (no trailing slash). Save; Render redeploys.
 7. MongoDB Atlas → Network Access → Add IP Address → `0.0.0.0/0` (task 11).

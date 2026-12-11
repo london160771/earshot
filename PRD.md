@@ -699,7 +699,7 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 
 | Field | Answer / source |
 |---|---|
-| Live app / demo link | [ ] |
+| Live app / demo link | https://earshot-sol.vercel.app (Try it: https://earshot-sol.vercel.app/try) |
 | Public GitHub repo | https://github.com/london160771/earshot |
 | Demo video (≤ 3 min, public link) | [ ] |
 | README: setup, `.env.example`, "How CoinGecko API is used", "How Solana is used", 2–4 screenshots/GIFs | README |

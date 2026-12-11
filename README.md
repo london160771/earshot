@@ -11,7 +11,7 @@ Earshot is an audio-first Solana wallet companion. Hear your wallet, hear any to
 
 > Built for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track. All P0 features are built and tested; real-money swap and limit-order runs are still to be done by the team (see [REAL_VS_MOCKED.md](REAL_VS_MOCKED.md)).
 
-[Live demo](#) · [Try it](#) · [Demo video](#)
+[Live demo](https://earshot-sol.vercel.app) · [Try it](https://earshot-sol.vercel.app/try) · [Demo video](#)
 
 ## The problem
 
