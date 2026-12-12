@@ -3,6 +3,7 @@ import { isSolanaAddress } from '../core/address.js';
 import { matchSymbol, resolveCandidates } from '../core/tokenMatch.js';
 import { EarshotError } from '../errors.js';
 import { CHART_RANGES } from '../providers/coingeckoMarket.js';
+import { rwaAssetByName } from '../rwaAssets.js';
 
 const MAX_QUERY_LENGTH = 44;
 const MAX_CANDIDATES = 5;
@@ -36,6 +37,17 @@ export function marketRouter({ market, coingecko }) {
         symbol: meta.symbol,
         name: meta.name,
         imageUrl: meta.imageUrl ?? null,
+      };
+      return res.json({ query, status: 'one', token, candidates: [token] });
+    }
+
+    const curated = rwaAssetByName(query);
+    if (curated) {
+      const token = {
+        mint: curated.mint,
+        symbol: curated.symbol,
+        name: curated.name,
+        imageUrl: null,
       };
       return res.json({ query, status: 'one', token, candidates: [token] });
     }

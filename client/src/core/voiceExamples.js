@@ -22,6 +22,16 @@ export const VOICE_EXAMPLE_GROUPS = Object.freeze([
     ],
   },
   {
+    title: 'Stocks and real-world assets',
+    examples: [
+      { say: 'stocks', intent: 'rwa.list' },
+      { say: 'check NVIDIA', intent: 'rwa.check' },
+      { say: 'tell me about gold', intent: 'rwa.check' },
+      { say: 'play Tesla week', intent: 'chart.play' },
+      { say: 'buy 5 dollars of NVIDIA', intent: 'swap.start' },
+    ],
+  },
+  {
     title: 'Trading',
     examples: [
       { say: 'swap 1 SOL to USDC', intent: 'swap.start' },

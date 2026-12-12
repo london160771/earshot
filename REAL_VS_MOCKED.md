@@ -16,6 +16,7 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 | Share the sound (F11) | Real: the WAV and cover card are made in the browser from the same live chart you just heard | Saved from a live JUP week chart in Chromium on 2026-12-10; `client/test/share*.test.*` |
 | Ask your wallet (F12) | Real: wallet and charts from live data; swap answers come from Earshot's own record of swaps it executed, and say so | `client/test/ask*.test.*`, `server/test/history.test.js`; answered live on `/try` on 2026-12-10 |
 | New pool radar (F13) | Real: CoinGecko new pools, shared 60 s cache | Live on `/try` on 2026-12-10 (20 pools, name, liquidity, age); `server/test/newPools.test.js` |
+| Stocks and real-world assets (F14) | Real: CoinGecko RWA, coin and onchain prices, liquidity and pools; Jupiter quotes; shared 60 s cache | Live list and a read-only NVIDIA quote with read-back on `/try` on 2026-12-12; `server/test/rwa*.test.js`, `client/test/rwa*.test.*`; real-money stock token swap not yet run |
 | Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | `/try`; `client/test/listening.test.jsx` |
 | Sign in with Solana | Real: one signed message, no transaction, no fee; sessions in MongoDB | `server/test/auth.test.js`, `server/test/mongoStore.test.js` |
 | Test fixtures | Used only in automated tests, never shown in the app | `server/test/**`, `client/test/**` |

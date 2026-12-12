@@ -29,6 +29,7 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 - **Morning Earful** — a spoken brief under 60 seconds from live data, with a daily streak.
 - **Share the sound** — save any chart's melody as a WAV plus a cover card image.
 - **Ask your wallet** — fixed questions: best or worst token today or this week, biggest holding, what you swapped today or yesterday.
+- **Stocks and real-world assets** — tokenized NVIDIA, Tesla, Apple, Alphabet, S&P 500 and Nasdaq 100 funds, gold and US treasuries (USDY) on Solana. Hear each one's price against its average tokenized price and its liquidity, then trade by voice ("buy 5 dollars of NVIDIA") with the same read-back and two confirmations, plus a third when the token is thin or off its reference.
 - **New pool radar** — hear new Solana pools (name, liquidity, age) as they appear. No buy button.
 - **Car and gym mode** — one big push-to-talk button.
 - **Guides** — a Docs page with one onboarding guide for blind and screen reader users and one for sighted users.
@@ -42,7 +43,8 @@ Earshot starts in **screen reader mode**, where it stays silent and your screen 
 3. Press **C**, pick a token, pick **week** — hear the chart.
 4. Press **B** — hear the Morning Earful: wallet, watchlist and today's top Solana movers in under a minute.
 5. Press **S**, type "swap 1 SOL to USDC" — if the wallet holds less, Earshot says so and sends nothing; a smaller amount (or a pasted wallet that can cover it) gives a real Jupiter quote read back in plain words. Press Enter once (it waits), then again (Try it explains that signing needs a connected wallet). Press Escape at any point to cancel.
-6. Press **M** — car and gym mode: one big button, voice only.
+6. Press **T** — hear tokenized stocks, gold and treasuries with price against the average tokenized price and liquidity. Type "check NVIDIA" for the biggest pool, or "swap 0.5 USDC to NVIDIA" for a read-back that includes the issuer, the price gap and your share of the pool.
+7. Press **M** — car and gym mode: one big button, voice only.
 
 | Hear your wallet | Hear a chart | Safe swap read-back | Car and gym mode |
 |---|---|---|---|
@@ -77,6 +79,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **USD values in every trade read-back** ("1 SOL, worth about $59") and the $10 limit-order minimum check use CoinGecko prices. With no price, Earshot refuses rather than guess.
 - **Pool search** (`/onchain/search/pools`) turns a spoken name like "bonk" into a mint address. If several real tokens share a name, Earshot reads the options and asks.
 - **Token logos** come from the `image_url` in CoinGecko's token data, loaded from CoinGecko's image CDN (allowlisted on the server). Tokens without one get a letter monogram.
+- **RWA endpoints** (`/rwas/markets?ids=…`) give the average tokenized price for each stock, fund and gold, used as the reference; treasuries use the coin price (`/simple/price`). The same onchain price call adds `include_total_reserve_in_usd` and `include_24hr_vol` for liquidity and volume, and `/onchain/networks/solana/tokens/{mint}/pools` gives the biggest pool. CoinGecko does not give the stock exchange price, so Earshot always says "average tokenized price", never "stock price".
 - Responses are cached on the server and shared by every user (prices 30 s, charts 5 min, names 1 h). The API key never leaves the server.
 
 
@@ -101,12 +104,14 @@ Real requests through the real code, each one blocked:
 | "Swap 1 SOL to PEPE" (several tokens share the name) | Reads the options; you say "choose 2" |
 | A $2 limit order | "That order is worth about $2.00. Jupiter's minimum is $10." |
 | Escape mid-flow | "Cancelled. Nothing was sent." |
+| Buy a curated stock token that trades over 5% off its average or has under $50k liquidity | Warning read first; a third confirmation is needed |
 
 ## Limits (honest)
 
 - Real-money swap and limit-order runs on mainnet are still to be done by the team.
 - Alerts, radio and fill announcements work while the Earshot tab is open; there is no background service.
 - Voice input works in Chrome, Edge and Safari (not Firefox or Brave); the keyboard and the command box always work.
+- Stocks and real-world assets are a curated list of 8 Solana tokens, one per asset (the most liquid). The reference is the average price of all tokenized versions across chains and issuers, not the Nasdaq or NYSE price. Issuer rules may limit who can hold these tokens.
 - On CoinGecko's demo plan, charts use each token's top pool; the paid plan adds the token's own OHLCV.
 
 ## Run it locally

@@ -7,6 +7,7 @@ export const SHORTCUTS = Object.freeze([
   { key: 'a', action: 'watch.add', label: 'Watch a token' },
   { key: 'r', action: 'radio.toggle', label: 'Market Radio on or off' },
   { key: 'b', action: 'brief.play', label: 'Play the Morning Earful' },
+  { key: 't', action: 'rwa.list', label: 'Hear stocks and real-world assets' },
   { key: 'm', action: 'car.toggle', label: 'Car and gym mode' },
   { key: 'k', action: 'wallet.connect', label: 'Connect or sign in with your wallet' },
   { key: '?', action: 'help.toggle', label: 'Hear the shortcut list' },

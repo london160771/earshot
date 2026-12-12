@@ -1,3 +1,4 @@
+import { needsExtraConfirm } from '../core/trade/assetCheck.js';
 import { useApp } from '../appContext.js';
 import { exactAmounts, shortSignature } from '../core/trade/readBack.js';
 import { TRADE_STATES } from '../core/trade/stateMachine.js';
@@ -38,8 +39,10 @@ export function TradePanel() {
   const { trade, choice, resultText, resultLink, readBackText } = flow;
   const state = trade?.state ?? null;
   const confirmLabel =
-    trade?.quote?.highPriceImpact && state === TRADE_STATES.CONFIRM_2
-      ? 'Confirm high price impact'
+    needsExtraConfirm(trade?.quote) && state === TRADE_STATES.CONFIRM_2
+      ? trade.quote.highPriceImpact
+        ? 'Confirm high price impact'
+        : 'Confirm despite the warning'
       : `Confirm (${Math.min((trade?.confirmations ?? 0) + 1, 2)} of 2)`;
 
   return (

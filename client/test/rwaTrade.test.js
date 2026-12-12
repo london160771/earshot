@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { assetCheckText, needsExtraConfirm } from '../src/core/trade/assetCheck.js';
+import { KNOWN_TOKENS, MIN_CONFIRM_GAP_MS } from '../src/core/trade/config.js';
+import { buildReadBack, confirmPrompt } from '../src/core/trade/readBack.js';
+import { freshQuoteMatches } from '../src/core/trade/refresh.js';
+import {
+  TRADE_STATES as S,
+  createTrade,
+  readyToSign,
+  transition,
+} from '../src/core/trade/stateMachine.js';
+
+const USDC = { mint: KNOWN_TOKENS.usdc.mint, symbol: 'USDC', decimals: 6 };
+const NVDA = { mint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh', symbol: 'NVDAx', decimals: 8 };
+const RWA = Object.freeze({
+  mint: NVDA.mint,
+  side: 'buy',
+  name: 'NVIDIA',
+  symbol: 'NVDAx',
+  kind: 'stock',
+  issuer: 'xStocks',
+  gapPct: 0.25,
+  gapWarning: false,
+  liquidityUsd: 4_023_068,
+  topPool: { name: 'NVDAx / USDC', reserveUsd: 2_360_751 },
+  tradeSharePct: 0.0002,
+  usMarketOpen: false,
+  risks: [],
+  needsExtraConfirm: false,
+});
+const QUOTE = Object.freeze({
+  requestId: 'r1',
+  readOnly: false,
+  transaction: 'AQ==',
+  tokenIn: USDC,
+  tokenOut: NVDA,
+  amountIn: '5000000',
+  amountOut: '3895000',
+  minAmountOut: '3880000',
+  inValueUsd: 5,
+  priceImpactPct: 0.11,
+  highPriceImpact: false,
+  feeBps: 2,
+  slippageBps: 50,
+  networkFeeLamports: '9581',
+  rwa: RWA,
+});
+const T0 = 1_000_000;
+const thin = {
+  ...RWA,
+  liquidityUsd: 1628,
+  risks: ['liquidity_low', 'gap_wide'],
+  gapPct: 6.2,
+  gapWarning: true,
+  needsExtraConfirm: true,
+};
+
+function confirmed(quote, presses) {
+  let t = createTrade({ slots: {} }, T0);
+  t = transition(t, { type: 'QUOTED', quote, now: T0 });
+  t = transition(t, { type: 'READ_BACK', now: T0 + 10 });
+  for (let i = 1; i <= presses; i += 1)
+    t = transition(t, { type: 'CONFIRM', now: T0 + i * (MIN_CONFIRM_GAP_MS + 1) });
+  return t;
+}
+
+describe('read-back for tokenized stocks (F14)', () => {
+  it('adds issuer, reference gap, liquidity, pool share and the closed market', () => {
+    const text = buildReadBack(QUOTE);
+    expect(text).toMatch(
+      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx, issued by xStocks\. It trades 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars\. Your trade is under 0\.1 percent of the biggest pool\. The US stock market is closed now, so the price can drift\. /,
+    );
+    expect(text).not.toContain('Warning');
+  });
+
+  it('leaves ordinary swaps unchanged', () => {
+    expect(assetCheckText(null)).toEqual([]);
+    expect(buildReadBack({ ...QUOTE, rwa: null })).not.toContain('issued by');
+  });
+
+  it('safety lab 8: a thin, off-reference token is warned about first and needs a third confirm', () => {
+    const quote = { ...QUOTE, rwa: thin };
+    expect(buildReadBack(quote)).toMatch(
+      /^Warning: the price is far from the average, and liquidity is very low\. This needs a third confirmation\./,
+    );
+    let t = confirmed(quote, 2);
+    expect(t).toMatchObject({ state: S.CONFIRM_2, outcome: 'impact' });
+    expect(confirmPrompt(t.outcome, t.quote)).toBe(
+      'This trade has a warning. Confirm a third time to go ahead, or cancel.',
+    );
+    expect(readyToSign(t, t.lastConfirmAttemptAt)).toBe(false);
+    t = confirmed(quote, 3);
+    expect(readyToSign(t, t.lastConfirmAttemptAt)).toBe(true);
+  });
+
+  it('a healthy asset still needs exactly two confirmations', () => {
+    const t = confirmed(QUOTE, 2);
+    expect(t.outcome).toBe('ready');
+    expect(readyToSign(t, t.lastConfirmAttemptAt)).toBe(true);
+  });
+
+  it('a fresh quote that turns risky is read back again', () => {
+    expect(needsExtraConfirm({ ...QUOTE, rwa: thin })).toBe(true);
+    expect(freshQuoteMatches(QUOTE, { ...QUOTE, rwa: thin })).toBe(false);
+    expect(freshQuoteMatches(QUOTE, QUOTE)).toBe(true);
+  });
+
+  it('says when the pool share could not be checked', () => {
+    expect(assetCheckText({ ...RWA, tradeSharePct: null, kind: 'treasury' })).toEqual([
+      'NVIDIA token NVDAx, issued by xStocks. It trades 0.3 percent above the average tokenized price.',
+      'Liquidity about 4 million dollars.',
+      'I could not check your trade against the biggest pool.',
+    ]);
+  });
+});

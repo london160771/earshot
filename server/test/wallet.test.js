@@ -100,6 +100,7 @@ describe('GET /v1/wallet/:address', () => {
     expect(res.body.totalUsd).toBeCloseTo(5010 + 150 + 0.03, 6);
     expect(res.body.pricedCount).toBe(3);
     expect(res.body.priceSource).toBe('CoinGecko');
+    expect(res.body.holdings.every((h) => h.assetKind === null)).toBe(true);
   });
 
   it('never guesses a price for an unpriced token (INV-4)', async () => {

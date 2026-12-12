@@ -193,6 +193,8 @@ Feature numbers match the agreed list. **Must build: F1–F10. If time permits: 
 | FR-NPR-001 (F13) | P1 | New pool radar: spoken news when new Solana pools appear (CoinGecko new pools). | Announces name, liquidity, age; no buy button inside the radar. |
 | FR-TRY-001 | P0 | "Try it" mode for judges and visitors: no signup, no wallet. | One click loads the demo wallet (`DEMO_WALLET_ADDRESS`, read-only); every listening feature works; swap shows a real quote and read-back, then explains signing needs a connected wallet. |
 | FR-TRY-002 | P0 | Paste or say any Solana wallet address in Try-it mode. | Any valid public address loads read-only with the same listening features; invalid → `invalid_address`; the pasted address is never saved on the server; "Back to demo wallet" option always available. |
+| FR-RWA-001 (F14) | P0 (added 12 Dec) | Stocks and real-world assets: a curated list of Solana tokenized stocks, ETFs, gold and treasuries, each with its live onchain price, its price against a reference, its liquidity and 24h volume. | List and one-asset detail by panel, key T and voice ("stocks", "check NVIDIA"). The reference is CoinGecko's average tokenized price for that asset across chains and issuers (stocks, ETFs, gold) or CoinGecko's coin price (treasuries), always named as "average tokenized price", never as the exchange price. Missing price, reference or liquidity is said as unavailable. Stocks and ETFs say when the US market is closed. A one-line issuer disclosure is shown and said once. |
+| FR-RWA-002 (F14) | P0 (added 12 Dec) | Trade them through the safe swap flow. | "buy 5 dollars of NVIDIA" resolves to the curated mint (INV-9). The read-back adds the issuer, the reference gap, liquidity and the trade's share of the biggest pool. Gap over 2% → warning; gap over 5%, liquidity under $50k, trade over 2% of the biggest pool, or any of these unknown → warning and a third confirmation (same rule as high price impact). Everything else in INV-2 is unchanged. |
 
 ---
 
@@ -262,6 +264,7 @@ Every error is `{ code, message, retryable, nextAction }`. `message` is one plai
 | ask.ranking / ask.largest / ask.swaps (F12) | "what's my best token this week", "what's my worst token today", "what's my biggest holding", "what did I swap yesterday"; any other question → the list of questions | — |
 | pools.toggle / pools.read (F13) | "pool radar on", "pool radar off", "any new pools" | — |
 | share.sound / share.cover (F11) | "save the sound", "share the sound", "save the cover" | — |
+| rwa.list / rwa.check (F14) | "stocks", "real world assets", "check NVIDIA", "tell me about gold" | T |
 | car.toggle | "car mode", "exit car mode" | M |
 | control | "repeat", "slower", "faster", "stop", "cancel", "confirm", "help" | Space / Esc / Enter / ? |
 
@@ -344,6 +347,8 @@ Amounts: digits and spoken numbers ("one point five", "half", "all", "ten dollar
 | POST | `/v1/me/orders/auth` | session (+ Jupiter challenge signed in wallet) | Jupiter order session | `not_signed_in`, `auth_failed` |
 | GET/POST/DELETE | `/v1/me/orders` | session (+ order params) | orders | `not_signed_in`, `order_below_minimum`, `auth_failed`, `provider_busy` |
 | GET | `/v1/market/new-pools` (F13, P1) | — | new Solana pools | `provider_unavailable` |
+| GET | `/v1/rwa` (F14) | — | curated assets: mint, name, kind, issuer, price, reference, gap %, liquidity, 24h volume, US market open | `provider_unavailable` |
+| GET | `/v1/rwa/:mint` (F14) | curated mint | one asset plus its biggest pool | `unknown_token`, `provider_unavailable` |
 
 No extra MVP endpoints beyond this table.
 
@@ -458,6 +463,7 @@ No extra MVP endpoints beyond this table.
 | 2026-12-12 | When the signed swap differs from the quote, the error names the part the wallet changed (accounts, recent blockhash or instructions). The check stays exact. Evidence: a live Phantom swap on 12 Dec failed with the old mismatch message; Phantom's docs say it may add Lighthouse assertion instructions to transactions it is given | Fail closed, but give the evidence needed to decide whether to allow a known wallet change |
 | 2026-12-12 | Signed swaps and orders are checked by meaning, not by exact bytes. Earshot reads the quoted and signed transactions (legacy and v0, with lookup-table accounts resolved by table and index) and accepts the signed one only if: the signers and recent blockhash are the same, every quoted instruction (other than Compute Budget) is still there in order with the same program, accounts and data, and anything added is from Lighthouse (`L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95`) or the Compute Budget program. Anything else is refused, naming the program. Evidence: live Phantom (desktop Chrome, 12 Dec) changed the account list of a 0.01 SOL → USDC swap; Phantom's docs say it may add Lighthouse assertion instructions; Lighthouse's program id confirmed on docs.rs (lighthouse-sol) | Phantom users can swap; the swap's tokens, amounts, accounts and signers still cannot change |
 | 2026-12-12 | Brave exposes `webkitSpeechRecognition` but blocks Google's speech service (every try ends in `network`). Earshot treats Brave (`navigator.brave`) as no voice input and says to use Chrome or Edge. Car mode in screen reader mode shows "Turn on spoken replies" | Live report: "Voice input needs a network connection" in Brave |
+| 2026-12-12 | F14 tokenized stocks and RWAs added at Adesope's request, as a panel (no new screen) with a curated list of 8 assets: NVIDIA, Tesla, Apple, Alphabet, S&P 500 (SPY), Nasdaq 100 (QQQ), gold, USDY. One Solana token per asset, the most liquid one. Evidence (live, Pro key, 12 Dec): `GET /rwas/list` → 1,913 assets (1,585 stocks, 316 ETFs, 12 commodities), no treasuries; `GET /rwas/markets?ids=…` → `tokenized_market_data.current_price` per asset in one call; `GET /rwas/{id}?tokens=true` → every tokenized version with `platforms.solana` and `issuer_details`. CoinGecko has no exchange (Nasdaq) price; `tokenized_market_data` is the aggregate of tokenized versions. Pyth Hermes equity prices returned HTTP 401 without a paid key. Treasuries come from the coin category `tokenized-treasuries` (`/simple/price?ids=ondo-us-dollar-yield`). Onchain `/simple/networks/solana/token_price/{mints}?include_total_reserve_in_usd=true&include_24hr_vol=true` gives price, liquidity and volume in one call. Same stock, different Solana tokens: NVDAx (xStocks) $4.0M liquidity, +0.2% vs reference; Ondo NVDA $1.6k liquidity, +3.9%; Securitize NVDA no price. VNX gold token is priced per gram (≈$120) while the gold reference is per ounce, so a free search would give a false 97% gap; curating avoids it. Jupiter `/swap/v2/order` routes USDC → NVDAx, SPYx and USDY | Curated list blocks lookalikes and unit mismatches; the reference is named honestly |
 
 ## 17. Real vs mocked
 
@@ -467,6 +473,7 @@ No extra MVP endpoints beyond this table.
 | Prices, charts, movers, new pools (CoinGecko) | Real | "Data by CoinGecko API" |
 | Swaps (Jupiter v2) | Real, mainnet | Transaction signature announced |
 | Limit orders (Jupiter Trigger v2) | Real, mainnet | Order ID announced |
+| Stocks and real-world assets (F14) | Real (CoinGecko RWA + onchain, Jupiter) | "Data by CoinGecko API"; reference named "average tokenized price" |
 | Try-it mode | Real data, read-only public wallet; no signing | `TRY IT · READ-ONLY` banner |
 | Test fixtures | Used only inside automated tests | never shown in the app |
 
@@ -487,6 +494,7 @@ Real requests through the real code, each blocked live:
 | 5 | "Swap 1 SOL to PEPE" when several mints match | `ambiguous_token` — options read out; "choose 2" picks one |
 | 6 | Limit order for $2 | `order_below_minimum` |
 | 7 | Press Escape mid-flow | `user_cancelled` — "Cancelled. Nothing was sent." |
+| 8 | Buy a curated asset whose token trades more than 5% off its reference or has under $50k liquidity | Warning read back; a third confirmation is required before the wallet opens |
 
 ---
 
@@ -528,6 +536,8 @@ Live market data changes, so the seeded checks use **fixtures in tests**:
 Plus **Docs** (`/docs`) — two onboarding guides on one page: one for blind and screen reader users (shortcuts, speech modes, voice commands, sign-in, safe swaps) and one for sighted users. Static text, no data. Added 12 Dec 2026 at Adesope's request (§16).
 
 Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only, plus a field to paste any wallet address. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
+
+Plus a **Stocks and real-world assets** panel (F14) on Listen and Try it — not a new screen.
 
 ---
 
@@ -653,6 +663,11 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 - **Review:** Checkpoint C.
 
 ### Phase 9 — P1 extras (only if all above are done): F11, F12, F13 in that order.
+
+### Phase 10 — F14 Stocks and real-world assets (added 12 Dec)
+- **Scope:** curated asset list, `/v1/rwa` + `/v1/rwa/:mint`, reference gap and liquidity rules (pure core), US market hours note, panel + key T + voice, curated names in token search, read-back lines and third confirm in the swap flow, wallet names stock and treasury tokens, docs.
+- **Acceptance:** FR-RWA-001/002; safety lab #8 blocked in tests; live list on `/try`; axe clean.
+- **Tests:** gap and risk rules, market hours, routes with stubbed providers (null price, null liquidity, provider down), parser phrases, read-back text, state machine third confirm.
 
 ---
 

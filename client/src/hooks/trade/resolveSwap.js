@@ -29,9 +29,16 @@ export async function outputMint(text, holdings) {
   return { status: 'many', query: text.trim(), candidates: result.candidates };
 }
 
+async function heldByName(holdings, text) {
+  const held = findHolding(holdings, text);
+  if (held || known(text) || isSolanaAddress(text.trim())) return held;
+  const found = await earshotApi.searchTokens(text.trim(), { purpose: 'trade' }).catch(() => null);
+  return found?.status === 'one' ? findHolding(holdings, found.token.mint) : null;
+}
+
 export async function resolveSwap(slots, holdings) {
   const holdingIn = slots.from
-    ? findHolding(holdings, slots.from)
+    ? await heldByName(holdings, slots.from)
     : buyingHolding(holdings, slots.amount);
   if (!holdingIn) {
     const name = slots.from ? (known(slots.from)?.symbol ?? slots.from.toUpperCase()) : null;

@@ -4,7 +4,7 @@
 > Update at the end of every phase, before committing. Only write what was verified.
 > If this file and the repo disagree, the repo wins. Fix this file.
 
-**Last updated:** 2026-12-12 · **By:** Claude (Docs page) · **Commit:** see build log
+**Last updated:** 2026-12-12 · **By:** Claude (F14 stocks and RWAs) · **Commit:** see build log
 
 ---
 
@@ -29,12 +29,13 @@
 | 7 — F7 Morning Earful | Done | 2026-12-10 | 9c1049a | — |
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
 | 9 — P1: F11, F12, F13 | Done | 2026-12-10 | see build log | — |
+| 10 — F14 Stocks and real-world assets | Done (real stock-token swap = manual task #14) | 2026-12-12 | see build log | — |
 
 ## 3. Last verification
 
 | Check | Command | Result | Date |
 |---|---|---|---|
-| Full gate | `npm run verify` | Pass (exit 0) | 2026-12-10 |
+| Full gate | `npm run verify` | Pass (exit 0); 581 tests (server 216, client 365) after F14 | 2026-12-12 |
 | Tests | `npm test` | 458 passed (server 177, client 281) | 2026-12-10 |
 | Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
@@ -46,6 +47,8 @@
 | Providers (Gate 0) | `npm run check:providers` | All pass on the Pro tier, including token OHLCV (PRD §16) | 2026-12-10 |
 
 ## 4. What works (verified)
+
+- **F14 (Stocks and real-world assets):** curated list of 8 Solana tokens (NVDAx, TSLAx, AAPLx, GOOGLx, SPYx, QQQx, XAUt0, USDY) at `/v1/rwa` and `/v1/rwa/:mint`: live price, average tokenized price (CoinGecko RWA, coin price for USDY), gap %, liquidity, 24h volume, biggest pool, US market open or closed. Panel on Listen and Try it, key T, voice "stocks", "check NVIDIA"; names like "NVIDIA" resolve to the curated mint for charts and trades. Swap read-back adds issuer, gap, liquidity, share of the biggest pool and a market-closed note; gap over 5%, liquidity under $50k, trade over 2% of the pool, or unknown data → warning first and a third confirmation (safety lab #8). Wallet summary names stock and treasury tokens. Verified live on `/try` (12 Dec, Saturday): 8 assets with real data, "check NVIDIA", and a read-only 0.5 USDC → NVDAx quote read back; axe 0 violations, no overflow at 390px.
 
 - Monorepo (`client/`, `server/`, npm workspaces); `npm run verify` gate.
 - Express 5 API with `GET /health` (`{ ok, providers }`, never returns secrets), CORS locked to `CLIENT_ORIGIN`, structured error envelope for all PRD §11.2 codes, fail-closed error handler.
@@ -117,6 +120,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-12 — Phase 10 F14 done (Stocks and real-world assets).** Server: `src/rwaAssets.js`, `core/{rwaRisk,marketHours}.js`, `providers/coingeckoRwa.js`, `routes/rwa.js`, `services/rwaTradeCheck.js`, curated names in token search, `assetKind` on wallet holdings, RWA check in `check:providers` (8/8 mints confirmed by CoinGecko). Client: `core/rwa/rwaText.js`, `core/trade/assetCheck.js` (third confirm via `needsExtraConfirm` in the state machine and fresh-quote check), `hooks/useRwa.js`, `components/RwaPanel.jsx`, parser `rwa` intents, key T, voice examples (also on /docs), wallet summary line. Tests: 581 passed (server 216, client 365); verify exit 0. PRD §10, §11.3, §14, §16, §17, §18 (#8), §21, §27 updated; README and REAL_VS_MOCKED too. Manual task added: #14. Limitation: CoinGecko has no exchange price, so the reference is the average tokenized price and is named that way.
 - **2026-12-12 — Phantom swaps.** Phantom changed the accounts of a live swap, so the exact-bytes check refused it. New `server/src/core/{messageParser,walletChanges,walletChangeText}.js`: swaps and orders accept wallet-added Lighthouse and Compute Budget steps only; signers, blockhash and every quoted step (program, accounts, data) must be unchanged. Tests: `server/test/walletChanges.test.js`. Open: whether Jupiter `/execute` accepts a Phantom-changed RFQ transaction needs one live try.
 - **2026-12-12 — Installable app and phone wallets.** Earshot is now an installable PWA: fuller `site.webmanifest` (id, scope, maskable icons made from the brand mark, Try it and Car mode shortcuts), `client/public/sw.js` (caches the app shell and hashed assets, never caches `/api` or `/v1`, so prices still fail closed offline), registered only in production builds (`client/src/pwa/registerServiceWorker.js`), plus `vercel.json` headers for `sw.js` and the manifest. Connect wallet on phones: Android Chrome registers Solana Mobile Wallet Adapter (`@solana-mobile/wallet-standard-mobile` 0.7.2, loaded lazily on Android only) as a wallet-standard wallet, so Sign in opens Phantom, Solflare or any installed MWA wallet; because Android needs a fresh tap to switch apps again, sign-in shows a "Sign the message" button after connecting. On iPhone (or any phone browser with no wallet) Sign in shows "Open in Phantom / Solflare / Backpack" universal links (formats from each wallet's browse-deeplink docs) that reopen the same page inside the wallet's browser, where the normal sign-in works. Files: `client/src/wallet/{mobilePlatform,registerMobileWallet}.js`, `hooks/useSession.js`, `components/AccountControls.jsx`, `styles.css`, `index.html`, test `client/test/mobileWallet.test.jsx`. Tests after merging main and adding phone steps to the /docs guides and README: 529 passed (server 190, client 339); `npm run verify` exit 0; Chromium preview: service worker active, zero installability errors, Pixel 7 emulation reaches the phone-wallet bridge, iPhone 13 emulation shows the three links (390px screenshot checked). Manual task added: #13. Limitation: not yet tried on a real phone.
 - **2026-12-12 — Docs page and README.** New `/docs` page in the main menu with two onboarding guides: blind and screen reader users (first minute, screen reader mode vs built-in voice mode, every shortcut, every voice command, sign-in, safe swaps) and sighted users. Files: `screens/DocsScreen.jsx`, `components/docs/*`, `core/voiceExamples.js`, `routing/routes.js`, `NavIcon.jsx`, styles. Every voice example on the page is run through the real parser in `test/docs.test.jsx`; the shell test covers `/docs` with axe. README updated to the live app (Guides link, Getting started, speech mode note in the judge path, live deploy). PRD §21 and §16 updated. Tests after merging main: 522 passed (server 190, client 332); verify exit 0. Checked in Chromium at 390px and 1280px.
@@ -165,6 +169,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Done 2026-12-11: live sign-in with a throwaway key wrote a session to Atlas and read it back |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 13 | Phone test: on Android Chrome open https://earshot-sol.vercel.app/settings, press Sign in, pick your wallet, come back, press "Sign the message", approve. On iPhone Safari press Sign in, then "Open in Phantom", and sign in inside Phantom. Also try Add to Home Screen / Install app on both. Tell me what happened | No | Now | Open — ready after this push deploys |
+| 14 | Optional real stock-token swap: on https://earshot-sol.vercel.app/trade, signed in with at least 2 USDC, say or type "buy 2 dollars of NVIDIA", listen, press Enter twice, approve. Tell me the signature it reads out | No | Phase 10 | Open — ready after this push deploys |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | Done | Phase 2 | Done 2026-12-10: tier `pro` in the build container, `npm run check:providers` all pass (token OHLCV HTTP 200). Set the same two vars on Render when deploying |
 
 ### Deploy guide (task 7)

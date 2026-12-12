@@ -5,6 +5,7 @@ import { BriefPanel } from '../components/BriefPanel.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { NewPoolPanel } from '../components/NewPoolPanel.jsx';
 import { RadioPanel } from '../components/RadioPanel.jsx';
+import { RwaPanel } from '../components/RwaPanel.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
 import { WatchlistPanel } from '../components/WatchlistPanel.jsx';
 import { WalletPanel } from '../components/WalletPanel.jsx';
@@ -27,6 +28,7 @@ export function ListenScreen() {
         <WalletPanel />
         <BriefPanel />
         <ChartPanel />
+        <RwaPanel />
         <WatchlistPanel />
         <RadioPanel />
         <NewPoolPanel />

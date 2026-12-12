@@ -3,6 +3,7 @@ import { walletChange } from '../core/walletChanges.js';
 import { walletChangeText } from '../core/walletChangeText.js';
 import { EarshotError } from '../errors.js';
 import { storeQuietly } from '../storage/quiet.js';
+import { rwaTradeCheck } from './rwaTradeCheck.js';
 import {
   HIGH_PRICE_IMPACT_PCT,
   assertCovered,
@@ -52,6 +53,7 @@ export function createSwapService({
   solana,
   coingecko,
   jupiter,
+  rwa = null,
   store = NO_STORE,
   now = Date.now,
 }) {
@@ -114,6 +116,13 @@ export function createSwapService({
         });
       }
       const impact = priceImpactPercent(order);
+      const inValueUsd = valueUsd(amount, tokenIn.decimals, prices[inputMint]);
+      const rwaCheck = await rwaTradeCheck({
+        rwa,
+        mintIn: inputMint,
+        mintOut: outputMint,
+        tradeUsd: inValueUsd,
+      });
       return {
         requestId: order.requestId,
         readOnly,
@@ -125,7 +134,7 @@ export function createSwapService({
         minAmountOut: /^\d+$/.test(order.otherAmountThreshold ?? '')
           ? order.otherAmountThreshold
           : order.outAmount,
-        inValueUsd: valueUsd(amount, tokenIn.decimals, prices[inputMint]),
+        inValueUsd,
         priceImpactPct: impact,
         highPriceImpact: impact === null || impact > HIGH_PRICE_IMPACT_PCT,
         feeBps: Number.isInteger(order.feeBps) ? order.feeBps : null,
@@ -135,6 +144,7 @@ export function createSwapService({
         quotedAt: new Date(createdAt).toISOString(),
         expiresAt: new Date(createdAt + QUOTE_TTL_MS).toISOString(),
         priceSource: 'CoinGecko',
+        rwa: rwaCheck,
       };
     },
 

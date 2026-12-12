@@ -38,6 +38,19 @@ const WALLET = {
 };
 
 describe('wallet summary (FR-WAL-002)', () => {
+  it('names tokenized stocks and real-world assets (F14)', () => {
+    const wallet = {
+      ...WALLET,
+      holdings: WALLET.holdings.map((h) =>
+        h.symbol === 'TSLAx' ? { ...h, assetKind: 'stock' } : h,
+      ),
+    };
+    expect(buildWalletSummary(wallet)).toContain(
+      'Tokenized stocks and real-world assets: TSLAx $5,010.',
+    );
+    expect(buildWalletSummary(WALLET)).not.toContain('Tokenized stocks');
+  });
+
   it('states count, total, largest, top mover and unpriced tokens', () => {
     expect(buildWalletSummary(WALLET)).toBe(
       'This wallet holds 4 tokens, worth about $5,160 in total. ' +

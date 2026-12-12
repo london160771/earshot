@@ -12,6 +12,7 @@ export function createTestApp({
   triggerAuth,
   market,
   coingecko,
+  rwa,
   clock,
   env = {},
 } = {}) {
@@ -26,6 +27,7 @@ export function createTestApp({
     triggerAuth,
     market,
     coingecko,
+    rwa,
     secret: TEST_SECRET,
     now: () => time.now,
   });

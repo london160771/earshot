@@ -101,6 +101,12 @@ export function useCommandRouter({
         case 'brief.play':
           goToListening();
           return app.brief.play();
+        case 'rwa.list':
+          goToListening();
+          return app.rwa.hearAll();
+        case 'rwa.check':
+          goToListening();
+          return app.rwa.hearOne(slots.token);
         case 'car.toggle':
           return navigate(slots.on ? CAR_PATH : LISTEN_PATH);
         case 'control.repeat':

@@ -1,5 +1,6 @@
 import { formatUnits } from '../core/units.js';
 import { SOL_DECIMALS, WSOL_MINT } from '../providers/solana.js';
+import { rwaAssetByMint } from '../rwaAssets.js';
 
 export const MAX_PRICED_TOKENS = 90;
 const MS_PER_SECOND = 1000;
@@ -50,6 +51,7 @@ export function createWalletService({ solana, coingecko, now = Date.now }) {
           priceAgeSeconds:
             priceUsd === null ? null : Math.round((now() - price.fetchedAt) / MS_PER_SECOND),
           valueUsd: valueUsd(h.amount, h.decimals, priceUsd),
+          assetKind: rwaAssetByMint(h.mint)?.kind ?? null,
         };
       });
 

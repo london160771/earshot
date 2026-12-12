@@ -8,6 +8,7 @@ import {
   limitOrder,
   orders,
   radio,
+  rwa,
   swap,
   wallet,
   watch,
@@ -34,6 +35,7 @@ const MATCHERS = [
   brief,
   compare,
   wallet,
+  rwa,
   chart,
   question,
 ];

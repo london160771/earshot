@@ -1,4 +1,5 @@
 import { JUPITER_BASE_URL, loadConfig } from '../src/config.js';
+import { RWA_ASSETS } from '../src/rwaAssets.js';
 
 const BONK_MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const WSOL_MINT = 'So11111111111111111111111111111111111111112';
@@ -98,6 +99,26 @@ async function checkSolanaRpc() {
   record('-', 'Solana RPC getSlot', 'FAIL', `HTTP ${res.status}`);
 }
 
+async function rwaListsMint(asset) {
+  if (asset.referenceSource !== 'rwa') {
+    const url = `${config.coingecko.baseUrl}/coins/${asset.referenceId}`;
+    const { status, body } = await getJson(url, coingeckoHeaders());
+    return status === 200 && body?.platforms?.solana === asset.mint;
+  }
+  const url = `${config.coingecko.baseUrl}/rwas/${asset.referenceId}?tokens=true`;
+  const { status, body } = await getJson(url, coingeckoHeaders());
+  return status === 200 && (body?.tokens ?? []).some((t) => t.platforms?.solana === asset.mint);
+}
+
+async function checkRwaAssets() {
+  const name = 'CoinGecko lists every curated stock and RWA mint under its reference';
+  const missing = [];
+  for (const asset of RWA_ASSETS) if (!(await rwaListsMint(asset))) missing.push(asset.symbol);
+  if (missing.length === 0)
+    return record('F14', name, 'PASS', `${RWA_ASSETS.length} assets confirmed`);
+  record('F14', name, 'FAIL', `not confirmed: ${missing.join(', ')}`);
+}
+
 async function run(name, item, required, check) {
   if (!required) return record(item, name, 'KEY MISSING', 'set the env var named in .env.example');
   try {
@@ -110,6 +131,7 @@ async function run(name, item, required, check) {
 await run('CoinGecko onchain token price (BONK)', 1, config.coingecko.apiKey, checkCoingeckoPrice);
 await run('CoinGecko token OHLCV (BONK)', 1, config.coingecko.apiKey, checkCoingeckoTokenOhlcv);
 await run('CoinGecko pool OHLCV (fallback)', 1, config.coingecko.apiKey, checkCoingeckoPoolOhlcv);
+await run('CoinGecko RWA curated list', 'F14', config.coingecko.apiKey, checkRwaAssets);
 await run('Jupiter Swap v2 order quote', 2, config.jupiter.apiKey, checkJupiterQuote);
 await run('Solana RPC getSlot', '-', config.solanaRpcUrl, checkSolanaRpc);
 

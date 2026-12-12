@@ -10,6 +10,7 @@ import { useAsk } from './useAsk.js';
 import { useBrief } from './useBrief.js';
 import { useChartListening } from './useChartListening.js';
 import { useRadio } from './useRadio.js';
+import { useRwa } from './useRwa.js';
 import { useSession } from './useSession.js';
 import { useTrade } from './trade/useTrade.js';
 import { useNewPoolRadar } from './useNewPoolRadar.js';
@@ -51,6 +52,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
   );
   const radio = useRadio({ engine, announce, walletTokens: radioTokens });
   const newPools = useNewPoolRadar({ announce });
+  const rwa = useRwa({ announce });
   const trade = useTrade({
     announce,
     target: tryMode ? tryTarget : (auth.session?.wallet ?? null),
@@ -125,6 +127,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       alerts,
       radio,
       newPools,
+      rwa,
       trade,
       orders,
       brief,
@@ -149,6 +152,7 @@ export function useAppState({ announce, mode, setMode, setRate, tryMode }) {
       alerts,
       radio,
       newPools,
+      rwa,
       trade,
       orders,
       brief,

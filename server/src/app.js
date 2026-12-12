@@ -13,6 +13,7 @@ import { healthRouter } from './routes/health.js';
 import { marketRouter } from './routes/market.js';
 import { meRouter } from './routes/me.js';
 import { pricesRouter } from './routes/prices.js';
+import { rwaRouter } from './routes/rwa.js';
 import { ordersRouter } from './routes/orders.js';
 import { swapRouter } from './routes/swap.js';
 import { watchlistRouter } from './routes/watchlist.js';
@@ -30,6 +31,7 @@ export function createApp({
   store,
   market,
   coingecko,
+  rwa,
   walletService,
   swapService,
   orderService,
@@ -74,6 +76,7 @@ export function createApp({
       app.use(pricesRouter({ market, coingecko }));
       app.use(watchlistRouter({ store, coingecko, now }));
     }
+    if (rwa) app.use(rwaRouter({ rwa }));
     if (swapService) {
       app.use(swapRouter({ swapService, demoWalletAddress: config.demoWalletAddress }));
     }

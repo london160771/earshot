@@ -128,6 +128,9 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         case 'brief.play':
           goToListening();
           return app.brief.play();
+        case 'rwa.list':
+          goToListening();
+          return app.rwa.hearAll();
         case 'wallet.connect':
           return app.auth.session && app.auth.connectedAddress
             ? announce('You are already signed in.')

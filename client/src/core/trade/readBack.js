@@ -1,6 +1,7 @@
 import { speakAmount, speakUsd, tokenName } from '../summary/speakable.js';
 import { BPS_PER_PERCENT, HIGH_PRICE_IMPACT_PCT, SIGNATURE_EDGE } from './config.js';
 import { formatUnits } from './units.js';
+import { assetCheckText, assetWarning } from './assetCheck.js';
 
 const SOL_DECIMALS = 9;
 const SMALL_PERCENT = 0.01;
@@ -56,6 +57,9 @@ export function buildReadBack(quote) {
     `Jupiter fee ${bps(quote.feeBps)}.`,
     network,
   ];
+  parts.splice(1, 0, ...assetCheckText(quote.rwa));
+  const warning = assetWarning(quote.rwa);
+  if (warning) parts.unshift(warning);
   if (quote.highPriceImpact) {
     parts.unshift(
       `Warning: price impact is over ${HIGH_PRICE_IMPACT_PCT} percent. This needs a third confirmation.`,
@@ -65,9 +69,11 @@ export function buildReadBack(quote) {
   return parts.join(' ');
 }
 
-export function confirmPrompt(outcome) {
+export function confirmPrompt(outcome, quote = null) {
   if (outcome === 'again' || outcome === 'ignored')
     return 'Press Enter again, or say confirm again, to go ahead.';
+  if (outcome === 'impact' && quote && !quote.highPriceImpact)
+    return 'This trade has a warning. Confirm a third time to go ahead, or cancel.';
   if (outcome === 'impact')
     return `Price impact is over ${HIGH_PRICE_IMPACT_PCT} percent. Confirm a third time to go ahead, or cancel.`;
   return null;

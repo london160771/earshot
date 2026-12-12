@@ -172,7 +172,7 @@ export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
       requestQuote(next.id, next.resolved);
       return true;
     }
-    const prompt = confirmPrompt(next.outcome);
+    const prompt = confirmPrompt(next.outcome, next.quote);
     if (prompt) announce(prompt);
     else if (next.outcome === 'ready' && KINDS[next.kind].refreshBeforeSign) refreshAndSubmit(next);
     else if (readyToSign(next, now())) submit(next);

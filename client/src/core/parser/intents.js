@@ -208,3 +208,15 @@ export function wallet(words) {
     return ok('wallet.read');
   return null;
 }
+
+const RWA_LIST =
+  /^((read|list|hear|show|check) )?(the )?((tokenized )?stocks?|(real world|real-world) assets|rwas?|stocks and (real world )?assets)( list)?$/;
+const RWA_CHECK = /^(check|tell me about|about|how is|hows) (\S+)$/;
+
+export function rwa(words) {
+  const text = sentence(words);
+  if (RWA_LIST.test(text)) return ok('rwa.list');
+  const check = text.match(RWA_CHECK);
+  if (check && isTokenWord(check[2])) return ok('rwa.check', { token: check[2] });
+  return null;
+}

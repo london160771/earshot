@@ -1,3 +1,4 @@
+import { needsExtraConfirm } from './assetCheck.js';
 import { MIN_CONFIRM_GAP_MS, QUOTE_TTL_MS } from './config.js';
 
 export const TRADE_STATES = Object.freeze({
@@ -44,7 +45,7 @@ export function readyToSign(trade, now) {
     trade.state === S.CONFIRM_2 &&
     trade.confirmations >= 2 &&
     trade.readBackAt !== null &&
-    (!trade.quote.highPriceImpact || trade.impactConfirmed) &&
+    (!needsExtraConfirm(trade.quote) || trade.impactConfirmed) &&
     quoteAge(trade, now) <= QUOTE_TTL_MS
   );
 }
@@ -94,7 +95,7 @@ function confirm(trade, now) {
   if (trade.state === S.READ_BACK) {
     return move(trade, S.CONFIRM_1, now, { ...base, confirmations: 1, outcome: 'again' });
   }
-  const needsImpact = trade.quote.highPriceImpact;
+  const needsImpact = needsExtraConfirm(trade.quote);
   if (trade.state === S.CONFIRM_1) {
     return move(trade, S.CONFIRM_2, now, {
       ...base,

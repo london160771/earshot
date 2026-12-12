@@ -62,6 +62,13 @@ export function buildWalletSummary(wallet, { includeAttribution = false } = {}) 
     if (oldest > STALE_PRICE_SECONDS) sentences.push(`Prices are ${minutesOld(oldest)} old.`);
   }
 
+  const assets = holdings.filter((h) => h.assetKind);
+  if (assets.length > 0) {
+    const named = assets.map((h) =>
+      h.valueUsd === null ? tokenName(h) : `${tokenName(h)} ${speakUsd(h.valueUsd)}`,
+    );
+    sentences.push(`Tokenized stocks and real-world assets: ${listNames(named)}.`);
+  }
   if (includeAttribution) sentences.push('Prices from CoinGecko.');
   return sentences.join(' ');
 }

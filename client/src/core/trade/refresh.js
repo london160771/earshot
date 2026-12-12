@@ -1,3 +1,4 @@
+import { needsExtraConfirm } from './assetCheck.js';
 import { BPS_SCALE, REFRESH_TOLERANCE_BPS } from './config.js';
 
 function sameDeal(heard, fresh) {
@@ -15,6 +16,6 @@ function minimumHolds(heard, fresh, toleranceBps) {
 
 export function freshQuoteMatches(heard, fresh, toleranceBps = REFRESH_TOLERANCE_BPS) {
   if (!sameDeal(heard, fresh)) return false;
-  if (fresh.highPriceImpact && !heard.highPriceImpact) return false;
+  if (needsExtraConfirm(fresh) && !needsExtraConfirm(heard)) return false;
   return minimumHolds(heard, fresh, toleranceBps);
 }

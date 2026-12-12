@@ -50,6 +50,8 @@ export const earshotApi = {
   getPrices: (mints) => request(`/v1/prices?mints=${mints.map(encodeURIComponent).join(',')}`),
   getMovers: () => request('/v1/market/movers'),
   getNewPools: () => request('/v1/market/new-pools'),
+  getRwa: () => request('/v1/rwa'),
+  getRwaAsset: (mint) => request(`/v1/rwa/${encodeURIComponent(mint)}`),
   getWatchlist: () => request('/v1/me/watchlist'),
   addWatch: (mint) => request('/v1/me/watchlist', { method: 'POST', body: { mint } }),
   removeWatch: (mint) =>
