@@ -19,6 +19,7 @@ export function BlindGuide() {
           <li>Press W to hear the wallet.</li>
           <li>Press C, type a token such as SOL, choose week, then press Play chart.</li>
           <li>Press B to hear the Morning Earful, a short spoken brief.</li>
+          <li>Press T to hear tokenized stocks, gold and treasuries.</li>
           <li>Press Question mark at any time to hear every shortcut. Press Escape to stop.</li>
         </ol>
       </GuideSection>
@@ -57,6 +58,43 @@ export function BlindGuide() {
           Edge and Safari, not Firefox or Brave.
         </p>
         <VoiceExampleList />
+      </GuideSection>
+
+      <GuideSection id="blind-stocks" title="Stocks and real-world assets">
+        <p>
+          Earshot lists 8 tokens on Solana that follow real-world assets: NVIDIA, Tesla, Apple,
+          Alphabet, an S&amp;P 500 fund, a Nasdaq 100 fund, gold and USDY, a US treasury token. Each
+          asset has one token, the one with the most trading money behind it.
+        </p>
+        <ol>
+          <li>
+            Press T, or say &ldquo;stocks&rdquo;, to hear each one&apos;s price and how far it is
+            from its average tokenized price.
+          </li>
+          <li>
+            Say &ldquo;check NVIDIA&rdquo; to hear one asset in full: price, change today, the gap
+            to its average, liquidity, 24-hour volume and its biggest pool.
+          </li>
+          <li>
+            Say &ldquo;play Tesla week&rdquo; to hear its chart, or &ldquo;buy 5 dollars of
+            NVIDIA&rdquo; to trade it.
+          </li>
+        </ol>
+        <ul>
+          <li>
+            The average tokenized price is the average of every token version of that asset, on
+            every chain and from every issuer, by CoinGecko. It is not the stock exchange price.
+          </li>
+          <li>
+            Stock tokens trade on Solana every day, but the US stock market is closed at night, on
+            weekends and on holidays. Earshot tells you when it is closed, because prices can drift
+            then.
+          </li>
+          <li>
+            These tokens are issued by third parties such as xStocks, Tether and Ondo. Issuer rules
+            may limit who can hold them.
+          </li>
+        </ul>
       </GuideSection>
 
       <GuideSection id="blind-sign-in" title="Sign in with your wallet">
@@ -104,6 +142,13 @@ export function BlindGuide() {
             worse than what you heard, Earshot reads the new deal and asks again.
           </li>
           <li>Above 5 percent price impact you must confirm three times.</li>
+          <li>
+            For a stock or real-world asset token, the read-back also names the issuer, the gap to
+            the average tokenized price, liquidity and how big your trade is next to the biggest
+            pool. If the gap is over 5 percent, liquidity is under 50,000 dollars, your trade is
+            over 2 percent of the pool, or any of these is unknown, you hear a warning first and
+            must confirm three times.
+          </li>
           <li>If you do not hold enough, Earshot tells you and sends nothing.</li>
           <li>
             For limit orders press L. Jupiter needs a one-time signed login and a minimum of 10

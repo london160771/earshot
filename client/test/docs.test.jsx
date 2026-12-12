@@ -46,6 +46,14 @@ describe('docs page', () => {
     for (const [say] of EXAMPLES) expect(within(guide).getByText(`“${say}”`)).toBeTruthy();
   });
 
+  it('explains stocks and real-world assets honestly in both guides (F14)', () => {
+    renderDocs();
+    expect(
+      screen.getByRole('heading', { name: 'Stocks and real-world assets', level: 3 }),
+    ).toBeTruthy();
+    expect(screen.getAllByText(/not the stock exchange price/).length).toBe(2);
+  });
+
   it('states plainly that it is not yet tested with blind users', () => {
     renderDocs();
     expect(screen.getByText(/Not yet tested with blind users\./)).toBeTruthy();

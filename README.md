@@ -56,8 +56,8 @@ Screenshots are from the running app with live mainnet and CoinGecko data (10 De
 
 The in-app [Docs page](https://earshot-sol.vercel.app/docs) has two guides.
 
-- **Blind and screen reader users:** the first minute on Try it, screen reader mode compared with built-in voice mode, every keyboard shortcut, every voice command, signing in, and how a safe swap works step by step.
-- **Sighted users:** turning on the voice, connecting a wallet, and a tour of Listen, Trade and Car and gym mode.
+- **Blind and screen reader users:** the first minute on Try it, screen reader mode compared with built-in voice mode, every keyboard shortcut, every voice command, signing in, how a safe swap works step by step, and how to hear and trade stocks and real-world assets.
+- **Sighted users:** turning on the voice, connecting a wallet, and a tour of Listen (including stocks and real-world assets), Trade and Car and gym mode.
 
 The voice commands on that page come from one list that a test runs through the real parser, so the guide always matches what Earshot understands.
 
