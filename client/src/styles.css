@@ -369,7 +369,8 @@ main {
   background: var(--surface-deep);
 }
 
-button {
+button,
+a.button-link {
   font: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -391,8 +392,13 @@ button {
     transform var(--fast) var(--ease);
 }
 
-button:hover {
+button:hover,
+a.button-link:hover {
   background: var(--raised-hover);
+}
+
+a.button-link {
+  text-decoration: none;
 }
 
 button:active {

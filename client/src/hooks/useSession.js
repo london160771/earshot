@@ -9,9 +9,20 @@ import {
   onWalletsChanged,
   signMessage,
 } from '../wallet/walletStandard.js';
+import {
+  detectPlatform,
+  isMobile,
+  isMobileWalletAdapter,
+  walletBrowseLinks,
+  walletLabel,
+} from '../wallet/mobilePlatform.js';
 
 const NO_WALLET =
   'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or use Try it to listen without one.';
+const NO_WALLET_ON_PHONE =
+  'No wallet in this browser. Open Earshot in your wallet app to sign in, or use Try it to listen without one.';
+const TAP_TO_SIGN =
+  'Connected. Press Sign the message to open your wallet again and sign. It is not a transaction.';
 const REJECTED = 'Sign-in was cancelled in your wallet. Nothing was signed.';
 const NO_ACCOUNT =
   'Your wallet did not share a Solana account. Unlock it, pick a Solana account and try again.';
@@ -34,6 +45,8 @@ export function useSession({ announce, onProfile }) {
   const [connected, setConnected] = useState(null);
   const [choosing, setChoosing] = useState(false);
   const [status, setStatus] = useState(null);
+  const [walletLinks, setWalletLinks] = useState(null);
+  const [pendingSign, setPendingSign] = useState(null);
 
   useEffect(() => onWalletsChanged(() => setWallets(listSolanaWallets())), []);
 
@@ -47,15 +60,19 @@ export function useSession({ announce, onProfile }) {
       .catch(() => setSession(null));
   }, [onProfile]);
 
-  const signInWith = useCallback(
-    async (wallet) => {
-      setChoosing(false);
-      setStatus({ kind: 'working', text: `Connecting to ${wallet.name}…` });
-      let account;
+  const fail = useCallback(
+    (err) => {
+      const text = walletErrorText(err);
+      setStatus({ kind: 'error', text });
+      announce(text, { assertive: true });
+    },
+    [announce],
+  );
+
+  const finishSignIn = useCallback(
+    async ({ wallet, account, challenge }) => {
+      setPendingSign(null);
       try {
-        account = await connectWallet(wallet);
-        setConnected({ wallet, account, address: account.address });
-        const challenge = await earshotApi.getChallenge(account.address);
         setStatus({ kind: 'working', text: WAITING_FOR_SIGNATURE });
         const signature = await signMessage(wallet, account, challenge.message);
         await earshotApi.verify({
@@ -67,24 +84,52 @@ export function useSession({ announce, onProfile }) {
         setSession({ wallet: profile.wallet });
         onProfile(profile);
         setStatus(null);
-        announce(`Signed in with ${wallet.name}.`);
+        announce(`Signed in with ${walletLabel(wallet)}.`);
       } catch (err) {
-        const text = walletErrorText(err);
-        setStatus({ kind: 'error', text });
-        announce(text, { assertive: true });
+        fail(err);
       }
     },
-    [announce, onProfile],
+    [announce, onProfile, fail],
   );
+
+  const signInWith = useCallback(
+    async (wallet) => {
+      setChoosing(false);
+      setWalletLinks(null);
+      setPendingSign(null);
+      setStatus({ kind: 'working', text: `Connecting to ${walletLabel(wallet)}…` });
+      try {
+        const account = await connectWallet(wallet);
+        setConnected({ wallet, account, address: account.address });
+        const challenge = await earshotApi.getChallenge(account.address);
+        if (!isMobileWalletAdapter(wallet)) return finishSignIn({ wallet, account, challenge });
+        setPendingSign({ wallet, account, challenge });
+        setStatus({ kind: 'working', text: TAP_TO_SIGN });
+        announce(TAP_TO_SIGN);
+      } catch (err) {
+        fail(err);
+      }
+    },
+    [announce, finishSignIn, fail],
+  );
+
+  const signPending = useCallback(() => {
+    if (pendingSign) finishSignIn(pendingSign);
+  }, [pendingSign, finishSignIn]);
 
   const startSignIn = useCallback(() => {
     if (wallets.length === 0) {
+      if (isMobile(detectPlatform(navigator))) {
+        setWalletLinks(walletBrowseLinks(window.location.href, window.location.origin));
+        setStatus({ kind: 'error', text: NO_WALLET_ON_PHONE });
+        return announce(NO_WALLET_ON_PHONE);
+      }
       setStatus({ kind: 'error', text: NO_WALLET });
       return announce(NO_WALLET);
     }
     if (wallets.length === 1) return signInWith(wallets[0]);
     setChoosing(true);
-    announce(`Choose a wallet: ${wallets.map((w) => w.name).join(', ')}.`);
+    announce(`Choose a wallet: ${wallets.map(walletLabel).join(', ')}.`);
   }, [wallets, announce, signInWith]);
 
   const signOut = useCallback(async () => {
@@ -107,6 +152,9 @@ export function useSession({ announce, onProfile }) {
     connected,
     choosing,
     status,
+    walletLinks,
+    pendingSign: Boolean(pendingSign),
+    signPending,
     cancelChoosing: () => setChoosing(false),
     startSignIn,
     signInWith,
