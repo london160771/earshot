@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../appContext.js';
 import { VOICE_UNSUPPORTED } from '../speech/recognizer.js';
+import { VoiceFeedback } from './VoiceFeedback.jsx';
 
 export function CommandBar({
   id = 'command-input',
@@ -47,6 +48,7 @@ export function CommandBar({
         </div>
         {!voice.supported && explainUnsupported && <p className="hint">{VOICE_UNSUPPORTED}</p>}
       </form>
+      <VoiceFeedback />
     </section>
   );
 }

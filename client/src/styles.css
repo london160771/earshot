@@ -1499,3 +1499,27 @@ input[type='range'] {
     min-height: 240px;
   }
 }
+
+.voice-feedback {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.voice-feedback p {
+  margin: 0;
+}
+
+.voice-status,
+.voice-reply {
+  color: var(--text-2);
+}
+
+.voice-label {
+  color: var(--accent-ink);
+  font-weight: 500;
+}

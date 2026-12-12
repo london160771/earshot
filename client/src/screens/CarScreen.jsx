@@ -2,6 +2,7 @@ import { useApp } from '../appContext.js';
 import { BrandMark } from '../components/BrandMark.jsx';
 import { CommandBar } from '../components/CommandBar.jsx';
 import { ScreenHeading } from '../components/ScreenHeading.jsx';
+import { VoiceFeedback } from '../components/VoiceFeedback.jsx';
 import { VOICE_UNSUPPORTED } from '../speech/recognizer.js';
 
 export function CarScreen() {
@@ -27,6 +28,7 @@ export function CarScreen() {
         Say a command, like &quot;read my wallet&quot; or &quot;play SOL day&quot;. Swaps still need
         two confirmations. Say &quot;exit car mode&quot; or press M to leave.
       </p>
+      {voice.supported && <VoiceFeedback />}
       {!voice.supported && <CommandBar id="car-command" explainUnsupported={false} />}
     </div>
   );

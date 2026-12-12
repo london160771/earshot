@@ -4,19 +4,22 @@ import { createRecognizer, recognitionErrorText } from '../speech/recognizer.js'
 export function useVoiceInput({ onHeard, announce }) {
   const [recognizer] = useState(() => createRecognizer());
   const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
 
   const listen = useCallback(async () => {
     if (!recognizer.supported || listening) return;
     setListening(true);
+    setHeard('');
     try {
-      const heard = await recognizer.listen();
+      const result = await recognizer.listen();
       setListening(false);
-      await onHeard(heard.text, { confidence: heard.confidence });
+      setHeard(result.text);
+      await onHeard(result.text, { confidence: result.confidence });
     } catch (err) {
       setListening(false);
       announce(recognitionErrorText(err.message), { assertive: true });
     }
   }, [recognizer, listening, onHeard, announce]);
 
-  return { supported: recognizer.supported, listening, listen };
+  return { supported: recognizer.supported, listening, heard, listen };
 }

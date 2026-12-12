@@ -1,3 +1,5 @@
+import { VOICE_LISTEN_TIMEOUT_MS } from '../config.js';
+
 const MESSAGES = Object.freeze({
   'not-allowed': 'Microphone permission was denied. Use the keys or type a command.',
   'service-not-allowed': 'Microphone permission was denied. Use the keys or type a command.',
@@ -18,30 +20,44 @@ export function recognitionErrorText(code) {
   return MESSAGES[code] ?? FALLBACK;
 }
 
-export function createRecognizer(Recognition = recognitionClass()) {
+export function createRecognizer(
+  Recognition = recognitionClass(),
+  { timeoutMs = VOICE_LISTEN_TIMEOUT_MS } = {},
+) {
   return {
     supported: Boolean(Recognition),
     listen() {
       return new Promise((resolve, reject) => {
-        const recognition = new Recognition();
         let settled = false;
+        let timer = null;
+        const recognition = new Recognition();
+        const settle = (finish) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          finish();
+        };
         recognition.lang = 'en-US';
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
         recognition.continuous = false;
         recognition.onresult = (event) => {
-          settled = true;
           const best = event.results[0][0];
-          resolve({ text: best.transcript, confidence: best.confidence ?? 0 });
+          settle(() => resolve({ text: best.transcript, confidence: best.confidence ?? 0 }));
         };
-        recognition.onerror = (event) => {
-          settled = true;
-          reject(new Error(event.error ?? 'error'));
-        };
-        recognition.onend = () => {
-          if (!settled) reject(new Error('no-speech'));
-        };
-        recognition.start();
+        recognition.onerror = (event) => settle(() => reject(new Error(event.error ?? 'error')));
+        recognition.onend = () => settle(() => reject(new Error('no-speech')));
+        timer = setTimeout(() => {
+          settle(() => reject(new Error('no-speech')));
+          recognition.abort?.();
+        }, timeoutMs);
+        try {
+          recognition.start();
+        } catch (err) {
+          settle(() =>
+            reject(new Error(err?.name === 'NotAllowedError' ? 'not-allowed' : 'error')),
+          );
+        }
       });
     },
   };

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App.jsx';
 import { createFakeAudioContextClass } from './fakeAudio.js';
 import { createFakeRecognition } from './fakeSpeech.js';
+import { createRecognizer } from '../src/speech/recognizer.js';
 import { installFakeApi } from './fakeApi.js';
 import fixture from './fixtures/ohlcv-week.json';
 
@@ -139,6 +140,26 @@ describe('voice input', () => {
     await settle();
     expect(window.location.pathname).toBe('/car');
     expect(screen.getByRole('button', { name: 'Tap and speak' })).toBeTruthy();
+  });
+
+  it('shows what it heard and the reply next to the button', async () => {
+    const { FakeRecognition } = createFakeRecognition({ transcript: 'help me', confidence: 0.9 });
+    vi.stubGlobal('SpeechRecognition', FakeRecognition);
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: 'Speak a command' }));
+    await settle();
+    const feedback = screen.getByTestId('voice-feedback');
+    expect(feedback.textContent).toContain('You said: help me');
+    expect(feedback.textContent).toContain(`Earshot: ${spoken()}`);
+    expect(feedback.textContent).toContain('Turn on built-in voice mode in Settings');
+  });
+
+  it('stops listening when the browser never answers', async () => {
+    const { FakeRecognition } = createFakeRecognition({ silent: true });
+    vi.stubGlobal('SpeechRecognition', FakeRecognition);
+    const recognizer = createRecognizer(FakeRecognition, { timeoutMs: 20 });
+    await expect(recognizer.listen()).rejects.toThrow('no-speech');
   });
 
   it('explains a denied microphone', async () => {
