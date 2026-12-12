@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../appContext.js';
+import { useAnnouncer } from '../speech/announcerContext.js';
 import { VOICE_UNSUPPORTED } from '../speech/recognizer.js';
 import { VoiceFeedback } from './VoiceFeedback.jsx';
 
@@ -9,12 +10,14 @@ export function CommandBar({
   explainUnsupported = true,
 }) {
   const { runCommand, voice, trade } = useApp();
+  const { stop } = useAnnouncer();
   const [text, setText] = useState('');
 
   const submit = (event) => {
     event.preventDefault();
     const command = text.trim();
     setText('');
+    stop();
     if (!command && trade.awaitingConfirm) return runCommand('confirm');
     runCommand(command);
   };

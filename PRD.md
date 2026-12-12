@@ -199,7 +199,7 @@ Feature numbers match the agreed list. **Must build: F1–F10. If time permits: 
 ## 11. Domain rules and invariants
 
 - **INV-1 Money math:** token amounts are integers in base units (BigInt) in all swap/order math. Display values are derived at the edge. No floats in money math.
-- **INV-2 Hear it before you sign it:** no transaction is passed to the wallet unless (a) the full read-back was announced, (b) two separate confirmations were received after it, (c) the quote is younger than 30 s. Any break resets the flow.
+- **INV-2 Hear it before you sign it:** no transaction is passed to the wallet unless (a) the full read-back was announced, (b) two separate confirmations were received after it, (c) the quote is younger than 30 s. For swaps, the last confirmation fetches a fresh quote; it is used only if it is the same deal, not newly high-impact, and its minimum output is no more than 0.5% below the minimum that was read back. Otherwise the new quote is read back in full and two new confirmations are needed. Any break resets the flow.
 - **INV-3 No guessing:** the voice parser is deterministic. If any amount, token or price is missing, ambiguous or below the speech-confidence threshold (default 0.75), Earshot asks again. It never fills a value in.
 - **INV-4 No guessed prices:** if CoinGecko has no price, say "price unavailable". Never estimate, never reuse a stale price older than 5 minutes without saying its age.
 - **INV-5 Keys server-side:** CoinGecko, Jupiter, RPC and database credentials live only on the server. The client calls the Earshot server, never the providers directly.
@@ -212,7 +212,7 @@ Feature numbers match the agreed list. **Must build: F1–F10. If time permits: 
 ### 11.1 Trade state machine
 
 `IDLE → PARSED → QUOTED → READ_BACK → CONFIRM_1 → CONFIRM_2 → SIGNING → SUBMITTED → {DONE | FAILED}`
-`Any state before SIGNING → CANCELLED` (Escape / "cancel"). Quote age > 30 s in READ_BACK/CONFIRM_* → back to QUOTED with a new quote. Illegal transitions throw. Every transition is logged (no secrets in logs).
+`Any state before SIGNING → CANCELLED` (Escape / "cancel"). Quote age > 30 s in READ_BACK/CONFIRM_* → back to QUOTED with a new quote (swaps: > 120 s, because the last confirm always fetches a fresh quote; `REFRESHED` keeps CONFIRM_2 with the fresh quote, `PRICE_MOVED` goes back to QUOTED). Illegal transitions throw. Every transition is logged (no secrets in logs).
 
 ### 11.2 Error codes
 
@@ -452,6 +452,10 @@ No extra MVP endpoints beyond this table.
 ---
 | 2026-12-12 | Rate limits key on the address the hosting proxies set, not on `X-Forwarded-For` hop counting. Evidence (live header check 2026-12-12): requests reach the API as browser → Vercel → Cloudflare → Render balancer → app. Hop count 2 picked a Cloudflare edge address that changes per request, so per-IP limits never fired (14/14 challenges passed). Cloudflare sets `cf-connecting-ip` (the caller: the browser, or Vercel's egress for site traffic); Vercel sets `x-vercel-forwarded-for` (the browser). The client key uses `x-vercel-forwarded-for`, else `cf-connecting-ip`, else `req.ip`. A second limit per `cf-connecting-ip` at 10× the normal limit stops a direct caller who fakes `x-vercel-forwarded-for` | A Vercel shared-secret header would need a secret in `vercel.json`; the two-key limit needs no secret |
 | 2026-12-12 | The sign-in challenge is a standard Sign In With Solana message: `<site host> wants you to sign in…`, address, statement, then `URI`, `Version: 1`, `Chain ID: mainnet`, `Nonce`, `Issued At`, `Expiration Time`. Evidence: Phantom on the live site refused the old message ("Earshot wants you…" with a custom `Expires:` line) with "The app's signature request cannot be shown due to invalid formatting"; wallets parse any message with that first line as SIWS (`@solana/wallet-standard-util` grammar) and reject unknown fields. The host and URI come from `CLIENT_ORIGIN` | Wallets show a clear sign-in screen and check the site matches |
+| 2026-12-12 | Swaps: the last confirmation fetches a fresh quote before the wallet opens. Same tokens and amount, no new high-impact warning, and a minimum output at most 0.5% below the minimum read back → sign the fresh quote with a short "Fresh price checked" line; otherwise read the new quote in full and ask for two new confirmations. Confirmations stay open 120 s after the read-back. Evidence (live 2026-12-12): Jupiter `/swap/v2/order` for 0.02 SOL → USDC returned an RFQ quote (`router: jupiterz`, `guaranteedPrice: true`, `slippageBps: 0`, `otherAmountThreshold` = `outAmount`) with `expireAt` about 30 s after the request; in voice mode the read-back alone takes most of that, so the old 30 s confirm window re-quoted and re-read the trade again and again | Keeps INV-2 (heard deal, two confirms, quote < 30 s at the wallet) without a read-back loop |
+| 2026-12-12 | A `guaranteedPrice` quote is read as "Fixed price from a market maker, so no slippage. You get at least …" instead of "Slippage up to 0 percent". `guaranteedPrice` added to the `/v1/swap/quote` response | 0 percent slippage sounded like a bug |
+| 2026-12-12 | When the signed swap differs from the quote, the error names the part the wallet changed (accounts, recent blockhash or instructions). The check stays exact. Evidence: a live Phantom swap on 12 Dec failed with the old mismatch message; Phantom's docs say it may add Lighthouse assertion instructions to transactions it is given | Fail closed, but give the evidence needed to decide whether to allow a known wallet change |
+| 2026-12-12 | Brave exposes `webkitSpeechRecognition` but blocks Google's speech service (every try ends in `network`). Earshot treats Brave (`navigator.brave`) as no voice input and says to use Chrome or Edge. Car mode in screen reader mode shows "Turn on spoken replies" | Live report: "Voice input needs a network connection" in Brave |
 
 ## 17. Real vs mocked
 
@@ -476,7 +480,7 @@ Real requests through the real code, each blocked live:
 |---|---|---|
 | 1 | "Swap 10 SOL to USDC" while holding 1 SOL | `insufficient_balance` — "You only have 1 SOL. Nothing was sent." |
 | 2 | Press Enter once after read-back | Still waiting — "Press Enter again to confirm." No wallet request |
-| 3 | Wait 31 s after read-back, then confirm | `quote_expired` — new quote read back |
+| 3 | Wait over 2 minutes after read-back, then confirm | `quote_expired` — new quote read back |
 | 4 | Say "swap fifteen SOL" with low speech confidence | `low_confidence` — asks to repeat |
 | 5 | "Swap 1 SOL to PEPE" when several mints match | `ambiguous_token` — options read out; "choose 2" picks one |
 | 6 | Limit order for $2 | `order_below_minimum` |

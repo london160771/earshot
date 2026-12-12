@@ -69,7 +69,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Reads real mainnet wallets**: SOL balance plus every SPL token from both the Token and Token-2022 programs (so xStocks are included).
 - **Sign in with Solana**: you sign one plain message in your own wallet (no transaction, no fee). Your settings are stored under your wallet, and nobody else can read or change them.
 - Wallets are found through the Wallet Standard (Phantom, Solflare, Backpack). Earshot never sees your keys.
-- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens.
+- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens. The last confirm checks a fresh price: if it is more than 0.5% worse than what you heard, Earshot reads the new deal back and asks again.
 - **Limit orders** use the Jupiter Trigger API v2: a one-time Jupiter login (a signed message, no fee), then the same read-back and double confirmation before your wallet signs the deposit. Orders under $10 are refused before anything is signed.
 
 ## Safety lab

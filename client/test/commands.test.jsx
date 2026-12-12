@@ -162,6 +162,23 @@ describe('voice input', () => {
     await expect(recognizer.listen()).rejects.toThrow('no-speech');
   });
 
+  it('stops Earshot speaking before it listens', async () => {
+    const cancel = vi.fn();
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel });
+    vi.stubGlobal('SpeechSynthesisUtterance', function Utterance(text) {
+      this.text = text;
+    });
+    window.localStorage.setItem('earshot.speechMode', 'voice');
+    const { FakeRecognition } = createFakeRecognition({ transcript: 'help', confidence: 0.9 });
+    vi.stubGlobal('SpeechRecognition', FakeRecognition);
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: 'Speak a command' }));
+    await settle();
+    expect(cancel).toHaveBeenCalled();
+    window.localStorage.removeItem('earshot.speechMode');
+  });
+
   it('explains a denied microphone', async () => {
     const { FakeRecognition } = createFakeRecognition({ error: 'not-allowed' });
     vi.stubGlobal('SpeechRecognition', FakeRecognition);
@@ -178,7 +195,7 @@ describe('voice input', () => {
     renderAt('/car');
     expect(
       screen.getByText(
-        'Voice input is not supported in this browser. Use the keys or type a command.',
+        'Voice input does not work in this browser. Use Chrome or Edge, or use the keys or type a command.',
       ),
     ).toBeTruthy();
     expect(screen.getByLabelText('Say or type a command')).toBeTruthy();

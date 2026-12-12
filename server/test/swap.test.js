@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { sameMessage, transactionMessage } from '../src/core/transactionMessage.js';
+import { changedPart, sameMessage, transactionMessage } from '../src/core/transactionMessage.js';
 import { QUOTE_TTL_MS, createSwapService, EXECUTE_WINDOW_MS } from '../src/services/swapService.js';
 import { SOL_FEE_RESERVE_LAMPORTS } from '../src/services/swapQuote.js';
 import {
@@ -49,6 +49,32 @@ describe('transaction message check', () => {
     );
     expect(transactionMessage('')).toBeNull();
     expect(transactionMessage(Buffer.from([0]).toString('base64'))).toBeNull();
+  });
+});
+
+function v0Transaction({ keyByte = 1, blockhashByte = 2, instructions = [0] } = {}) {
+  const message = [
+    128,
+    1,
+    0,
+    1,
+    2,
+    ...new Array(32).fill(keyByte),
+    ...new Array(32).fill(3),
+    ...new Array(32).fill(blockhashByte),
+    ...instructions,
+  ];
+  return Buffer.from([1, ...new Array(64).fill(0), ...message]).toString('base64');
+}
+
+describe('which part a wallet changed', () => {
+  it('names the accounts, blockhash or instructions', () => {
+    const quoted = v0Transaction();
+    expect(changedPart(quoted, v0Transaction())).toBeNull();
+    expect(changedPart(quoted, v0Transaction({ keyByte: 9 }))).toBe('accounts');
+    expect(changedPart(quoted, v0Transaction({ blockhashByte: 9 }))).toBe('blockhash');
+    expect(changedPart(quoted, v0Transaction({ instructions: [1, 5] }))).toBe('instructions');
+    expect(changedPart(quoted, '')).toBe('transaction');
   });
 });
 
@@ -207,6 +233,8 @@ describe('POST /v1/swap/execute', () => {
       signedTransaction: transactionBase64({ signature: 7, message: [128, 6, 6] }),
     });
     expect(res.body.code).toBe('swap_failed');
+    expect(res.body.message).toContain('Your wallet changed the transaction before signing');
+    expect(res.body.message).toContain('Nothing was sent.');
     expect(jupiter.calls.execute).toHaveLength(0);
   });
 

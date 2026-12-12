@@ -2,7 +2,13 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../../api/earshotApi.js';
 import { spokenError } from '../../core/errorEnvelope.js';
 import { describeChoices } from '../../core/tokens.js';
-import { EXPIRED_REQUOTE, confirmPrompt } from '../../core/trade/readBack.js';
+import {
+  EXPIRED_REQUOTE,
+  PRICE_MOVED,
+  confirmPrompt,
+  freshPriceText,
+} from '../../core/trade/readBack.js';
+import { freshQuoteMatches } from '../../core/trade/refresh.js';
 import {
   TRADE_STATES,
   createTrade,
@@ -31,6 +37,7 @@ function inWallet(t) {
 
 export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
   const tradeRef = useRef(null);
+  const refreshingRef = useRef(null);
   const [trade, setTrade] = useState(null);
   const [choice, setChoice] = useState(null);
   const ctx = useMemo(
@@ -82,6 +89,32 @@ export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
 
   const submit = useSubmitTrade({ announce, ctx, kinds: KINDS, commit, current, fail, now });
 
+  const refreshAndSubmit = useCallback(
+    async (ready) => {
+      const kind = KINDS[ready.kind];
+      if (!kind.refreshBeforeSign || ready.quote.readOnly) return submit(ready);
+      if (refreshingRef.current === ready.id) return;
+      refreshingRef.current = ready.id;
+      try {
+        const fresh = await kind.quote(ready.resolved, ctx);
+        const t = current(ready.id);
+        if (!t) return;
+        if (!freshQuoteMatches(t.quote, fresh)) {
+          const moved = transition(t, { type: 'PRICE_MOVED', quote: fresh, now: now() });
+          announce(`${PRICE_MOVED} ${kind.readBack(fresh)}`);
+          return commit(transition(moved, { type: 'READ_BACK', now: now() }));
+        }
+        announce(freshPriceText(fresh));
+        submit(commit(transition(t, { type: 'REFRESHED', quote: fresh, now: now() })));
+      } catch (err) {
+        fail(ready.id, err);
+      } finally {
+        refreshingRef.current = null;
+      }
+    },
+    [ctx, current, announce, commit, submit, fail, now],
+  );
+
   const start = useCallback(
     async (kindName, slots) => {
       const kind = KINDS[kindName];
@@ -89,7 +122,11 @@ export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
       if (kind.needsSession && readOnly) return announce(NEED_REAL_WALLET);
       if (!target) return announce(NEED_SIGN_IN);
       setChoice(null);
-      const started = commit({ ...createTrade(slots, now()), id: now(), kind: kindName });
+      const started = commit({
+        ...createTrade(slots, now(), { confirmWindowMs: kind.confirmWindowMs }),
+        id: now(),
+        kind: kindName,
+      });
       announce(kind.startText);
       try {
         const result = await kind.prepare(slots, ctx);
@@ -137,9 +174,10 @@ export function useTrade({ announce, target, readOnly, auth, now = Date.now }) {
     }
     const prompt = confirmPrompt(next.outcome);
     if (prompt) announce(prompt);
+    else if (next.outcome === 'ready' && KINDS[next.kind].refreshBeforeSign) refreshAndSubmit(next);
     else if (readyToSign(next, now())) submit(next);
     return true;
-  }, [announce, commit, requestQuote, submit, now]);
+  }, [announce, commit, requestQuote, submit, refreshAndSubmit, now]);
 
   const cancel = useCallback(() => {
     const t = tradeRef.current;

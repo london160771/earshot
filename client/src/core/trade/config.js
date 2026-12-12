@@ -1,4 +1,7 @@
 export const QUOTE_TTL_MS = 30 * 1000;
+export const SWAP_CONFIRM_WINDOW_MS = 120 * 1000;
+export const REFRESH_TOLERANCE_BPS = 50n;
+export const BPS_SCALE = 10000n;
 export const MIN_CONFIRM_GAP_MS = 600;
 export const HIGH_PRICE_IMPACT_PCT = 5;
 export const SOL_FEE_RESERVE_LAMPORTS = 10_000_000n;
