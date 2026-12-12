@@ -39,6 +39,24 @@ export function createApp({
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops);
   app.use(securityHeaders);
+  app.get('/diag-c11569d4f9f7ab6bcae205bf', (req, res) => {
+    const pick = [
+      'x-forwarded-for',
+      'x-real-ip',
+      'x-vercel-forwarded-for',
+      'true-client-ip',
+      'cf-connecting-ip',
+      'x-vercel-id',
+      'via',
+      'forwarded',
+    ];
+    res.json({
+      ip: req.ip,
+      ips: req.ips,
+      remote: req.socket.remoteAddress,
+      headers: Object.fromEntries(pick.map((h) => [h, req.headers[h] ?? null])),
+    });
+  });
   app.use(corsFor(config.clientOrigin));
   app.use(rejectCrossSiteWrites(config.clientOrigin));
   app.use(express.json({ limit: '32kb' }));
