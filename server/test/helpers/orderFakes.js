@@ -1,3 +1,4 @@
+import { CANCEL_MESSAGE } from './messageBuilder.js';
 import { transactionBase64 } from './swapFakes.js';
 
 export const WIF = 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm';
@@ -57,7 +58,7 @@ export function fakeTrigger({
       return (
         cancel ?? {
           id,
-          transaction: transactionBase64({ message: [128, 4, 4] }),
+          transaction: transactionBase64({ message: CANCEL_MESSAGE }),
           requestId: 'can-1',
         }
       );

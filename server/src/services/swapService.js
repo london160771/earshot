@@ -1,5 +1,6 @@
 import { isSolanaAddress } from '../core/address.js';
-import { changedPart, sameMessage } from '../core/transactionMessage.js';
+import { walletChange } from '../core/walletChanges.js';
+import { walletChangeText } from '../core/walletChangeText.js';
 import { EarshotError } from '../errors.js';
 import { storeQuietly } from '../storage/quiet.js';
 import {
@@ -19,12 +20,6 @@ export const QUOTE_TTL_MS = 30 * 1000;
 export const EXECUTE_WINDOW_MS = 120 * 1000;
 const MAX_PENDING = 5000;
 const EXPIRED_CODES = new Set([-1, -1005, -2003]);
-const CHANGED_PART_NAMES = Object.freeze({
-  accounts: 'it changed the accounts',
-  blockhash: 'it changed the recent blockhash',
-  instructions: 'it added or changed instructions',
-  transaction: 'it could not be read',
-});
 const UNCONFIRMED = Object.freeze({
   message: 'I could not confirm whether the swap landed.',
   nextAction: 'Check your wallet history before trying again.',
@@ -149,11 +144,11 @@ export function createSwapService({
       if (entry.wallet !== wallet) throw new EarshotError('not_authorized');
       pending.delete(requestId);
       if (now() - entry.createdAt > EXECUTE_WINDOW_MS) throw new EarshotError('quote_expired');
-      if (!sameMessage(entry.transaction, signedTransaction)) {
-        const part = changedPart(entry.transaction, signedTransaction);
+      const change = walletChange(entry.transaction, signedTransaction);
+      if (!change.ok) {
         throw new EarshotError('swap_failed', {
-          message: `Your wallet changed the transaction before signing (${CHANGED_PART_NAMES[part] ?? 'its contents'}), so it no longer matches the quote you heard. Nothing was sent.`,
-          nextAction: 'Start the swap again. If it happens again, tell us which wallet you use.',
+          message: walletChangeText(change),
+          nextAction: 'Start the swap again.',
         });
       }
       let result;

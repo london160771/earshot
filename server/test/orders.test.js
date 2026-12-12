@@ -1,3 +1,4 @@
+import { CANCEL_MESSAGE } from './helpers/messageBuilder.js';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { EarshotError } from '../src/errors.js';
@@ -236,13 +237,13 @@ describe('listing and cancelling orders', () => {
     expect(start.body).toMatchObject({ id: 'o1', cancelRequestId: 'can-1' });
     const wrongOrder = await agent.delete('/v1/me/orders?id=o2').send({
       cancelRequestId: 'can-1',
-      signedTransaction: transactionBase64({ signature: 3, message: [128, 4, 4] }),
+      signedTransaction: transactionBase64({ signature: 3, message: CANCEL_MESSAGE }),
     });
     expect(wrongOrder.body.code).toBe('not_authorized');
     await agent.delete('/v1/me/orders?id=o1');
     const done = await agent.delete('/v1/me/orders?id=o1').send({
       cancelRequestId: 'can-1',
-      signedTransaction: transactionBase64({ signature: 3, message: [128, 4, 4] }),
+      signedTransaction: transactionBase64({ signature: 3, message: CANCEL_MESSAGE }),
     });
     expect(done.body).toEqual({ id: 'o1', txSignature: 'withdrawSig' });
     expect(trigger.calls.find((c) => c.name === 'confirmCancel').args[2]).toMatchObject({

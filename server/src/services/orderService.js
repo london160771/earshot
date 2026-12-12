@@ -1,4 +1,5 @@
-import { sameMessage } from '../core/transactionMessage.js';
+import { walletChange } from '../core/walletChanges.js';
+import { walletChangeText } from '../core/walletChangeText.js';
 import { EarshotError } from '../errors.js';
 import { storeQuietly } from '../storage/quiet.js';
 import {
@@ -63,9 +64,10 @@ async function settle(unconfirmed, task) {
 }
 
 function assertSigned(entry, signedTransaction) {
-  if (!sameMessage(entry.transaction, signedTransaction)) {
+  const change = walletChange(entry.transaction, signedTransaction);
+  if (!change.ok) {
     throw new EarshotError('swap_failed', {
-      message: 'The signed transaction does not match what you heard. Nothing was sent.',
+      message: walletChangeText(change),
       nextAction: 'Start again.',
     });
   }

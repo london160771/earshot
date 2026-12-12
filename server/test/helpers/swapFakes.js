@@ -1,8 +1,13 @@
+import { v0Message } from './messageBuilder.js';
+
 export const WSOL = 'So11111111111111111111111111111111111111112';
 export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const ONE_SOL = 1_000_000_000n;
 const SIGNATURE_BYTES = 64;
-const MESSAGE = [128, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const MESSAGE = v0Message({
+  signers: [new Array(32).fill(11)],
+  instructions: [{ program: 1, accounts: [0, 2], data: [7] }],
+});
 
 export function transactionBase64({ signature = 0, message = MESSAGE } = {}) {
   const bytes = [1, ...new Array(SIGNATURE_BYTES).fill(signature), ...message];
