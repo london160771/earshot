@@ -138,13 +138,13 @@ describe('safe swap in Try it mode (PRD §18 safety lab)', () => {
     expect(api.calls.some((c) => c.path === '/v1/swap/execute')).toBe(false);
   });
 
-  it('lab 3: confirming after 31 seconds gets and reads a new quote', async () => {
+  it('lab 3: confirming over 2 minutes after the read-back gets and reads a new quote', async () => {
     freezeTime();
     const api = swapApi();
     const user = userEvent.setup();
     renderAt('/try');
     await typeCommand(user, 'swap 0.1 SOL to USDC');
-    clock.now += 31_000;
+    clock.now += 121_000;
     await pressEnter();
     expect(quoteCalls(api)).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Confirm (1 of 2)' })).toBeTruthy();

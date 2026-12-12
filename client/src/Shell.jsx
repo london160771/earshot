@@ -87,7 +87,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
     rate,
     setRate,
   });
-  const voice = useVoiceInput({ onHeard: runCommand, announce });
+  const voice = useVoiceInput({ onHeard: runCommand, announce, stop });
   const context = useMemo(() => ({ ...app, runCommand, voice }), [app, runCommand, voice]);
 
   const onShortcut = useCallback(
@@ -115,6 +115,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
         case 'car.toggle':
           return navigate(path === CAR_PATH ? LISTEN_PATH : CAR_PATH);
         case 'control.confirm':
+          stop();
           app.trade.confirm();
           return;
         case 'swap.start':

@@ -4,15 +4,17 @@ const MESSAGES = Object.freeze({
   'not-allowed': 'Microphone permission was denied. Use the keys or type a command.',
   'service-not-allowed': 'Microphone permission was denied. Use the keys or type a command.',
   'no-speech': "I didn't hear anything. Try again.",
-  network: 'Voice input needs a network connection. Use the keys or type a command.',
+  network:
+    'Voice input could not reach the speech service. Some browsers, like Brave, block it. Use Chrome or Edge, or type a command.',
   'audio-capture': 'No microphone was found. Use the keys or type a command.',
 });
 const FALLBACK = 'Voice input stopped. Try again, or type a command.';
 
 export const VOICE_UNSUPPORTED =
-  'Voice input is not supported in this browser. Use the keys or type a command.';
+  'Voice input does not work in this browser. Use Chrome or Edge, or use the keys or type a command.';
 
 export function recognitionClass(win = globalThis) {
+  if (win.navigator?.brave) return null;
   return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
 }
 

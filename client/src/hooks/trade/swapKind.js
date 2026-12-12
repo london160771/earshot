@@ -5,12 +5,15 @@ import {
   buildReadBack,
   buildResult,
 } from '../../core/trade/readBack.js';
+import { SWAP_CONFIRM_WINDOW_MS } from '../../core/trade/config.js';
 import { resolveSwap } from './resolveSwap.js';
 
 export const swapKind = Object.freeze({
   name: 'swap',
   label: 'swap',
   needsSession: false,
+  confirmWindowMs: SWAP_CONFIRM_WINDOW_MS,
+  refreshBeforeSign: true,
   startText: 'Getting a quote.',
   readOnlyEnd: READ_ONLY_END,
   signingText: SIGNING_NOW,

@@ -80,7 +80,7 @@ function signedInApi({ quote = QUOTE, execute } = {}) {
         : [401, { code: 'not_signed_in', message: 'x', retryable: false, nextAction: '' }],
     'GET /v1/me/watchlist': () => [200, { items: [] }],
     [`GET /v1/wallet/${ADDRESS}`]: () => [200, WALLET],
-    'POST /v1/swap/quote': () => [200, quote],
+    'POST /v1/swap/quote': () => [200, typeof quote === 'function' ? quote() : quote],
     'POST /v1/swap/execute': () =>
       execute ?? [200, { status: 'success', signature: 'SIGabcdefWXYZ', amountOut: '15020000' }],
   });
@@ -130,6 +130,32 @@ describe('signed-in swap (F6, INV-2)', () => {
       'Done. You swapped 0.1 SOL and received 15.02 USDC. Transaction SIGa … WXYZ.',
     );
     expect(screen.getByRole('link', { name: /View transaction SIGabcdefWXYZ/ })).toBeTruthy();
+  });
+
+  it('checks a fresh price on the last confirm and signs that quote', async () => {
+    const FRESH = Uint8Array.from([1, ...new Array(64).fill(0), 128, 9, 9, 9]);
+    const quotes = [QUOTE, { ...QUOTE, requestId: 'r2', transaction: bytesToBase64(FRESH) }];
+    const { fake, api } = await startSwap({}, { quote: () => quotes.shift() });
+    clock.now += 90_000;
+    await confirm();
+    await confirm();
+    expect(api.calls.filter((c) => c.path === '/v1/swap/quote')).toHaveLength(2);
+    expect(fake.signTransaction.mock.calls[0][0].transaction).toEqual(FRESH);
+    expect(executeCalls(api)[0].body.requestId).toBe('r2');
+  });
+
+  it('reads the deal again when the fresh price is worse than heard', async () => {
+    const worse = { ...QUOTE, requestId: 'r2', amountOut: '14800000', minAmountOut: '14700000' };
+    const quotes = [QUOTE, worse, worse];
+    const { fake } = await startSwap({}, { quote: () => quotes.shift() });
+    await confirm();
+    await confirm();
+    expect(fake.signTransaction).not.toHaveBeenCalled();
+    expect(heard()).toContain('The price moved since you heard it. Here is the new quote.');
+    expect(screen.getByText(/You get at least/).nextSibling.textContent).toContain('14.7');
+    await confirm();
+    await confirm();
+    expect(fake.signTransaction).toHaveBeenCalledTimes(1);
   });
 
   it('needs a third confirmation for high price impact', async () => {

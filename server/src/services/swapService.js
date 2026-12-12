@@ -1,5 +1,5 @@
 import { isSolanaAddress } from '../core/address.js';
-import { sameMessage } from '../core/transactionMessage.js';
+import { changedPart, sameMessage } from '../core/transactionMessage.js';
 import { EarshotError } from '../errors.js';
 import { storeQuietly } from '../storage/quiet.js';
 import {
@@ -19,6 +19,12 @@ export const QUOTE_TTL_MS = 30 * 1000;
 export const EXECUTE_WINDOW_MS = 120 * 1000;
 const MAX_PENDING = 5000;
 const EXPIRED_CODES = new Set([-1, -1005, -2003]);
+const CHANGED_PART_NAMES = Object.freeze({
+  accounts: 'it changed the accounts',
+  blockhash: 'it changed the recent blockhash',
+  instructions: 'it added or changed instructions',
+  transaction: 'it could not be read',
+});
 const UNCONFIRMED = Object.freeze({
   message: 'I could not confirm whether the swap landed.',
   nextAction: 'Check your wallet history before trying again.',
@@ -129,6 +135,7 @@ export function createSwapService({
         highPriceImpact: impact === null || impact > HIGH_PRICE_IMPACT_PCT,
         feeBps: Number.isInteger(order.feeBps) ? order.feeBps : null,
         slippageBps: Number.isInteger(order.slippageBps) ? order.slippageBps : null,
+        guaranteedPrice: order.guaranteedPrice === true,
         networkFeeLamports: readOnly ? null : networkFeeLamports(order),
         quotedAt: new Date(createdAt).toISOString(),
         expiresAt: new Date(createdAt + QUOTE_TTL_MS).toISOString(),
@@ -143,9 +150,10 @@ export function createSwapService({
       pending.delete(requestId);
       if (now() - entry.createdAt > EXECUTE_WINDOW_MS) throw new EarshotError('quote_expired');
       if (!sameMessage(entry.transaction, signedTransaction)) {
+        const part = changedPart(entry.transaction, signedTransaction);
         throw new EarshotError('swap_failed', {
-          message: 'The signed transaction does not match the quote you heard. Nothing was sent.',
-          nextAction: 'Start the swap again.',
+          message: `Your wallet changed the transaction before signing (${CHANGED_PART_NAMES[part] ?? 'its contents'}), so it no longer matches the quote you heard. Nothing was sent.`,
+          nextAction: 'Start the swap again. If it happens again, tell us which wallet you use.',
         });
       }
       let result;

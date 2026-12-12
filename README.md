@@ -9,9 +9,9 @@
 
 Earshot is an audio-first Solana wallet companion. Hear your wallet, hear any token's chart as a melody, hear market moves, and trade by voice — safely. Built blind-first, useful for everyone.
 
-> Built for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track. All P0 features are built and tested; real-money swap and limit-order runs are still to be done by the team (see [REAL_VS_MOCKED.md](REAL_VS_MOCKED.md)).
+> Built for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track. Every planned feature (P0 and P1) is built, tested and live at [earshot-sol.vercel.app](https://earshot-sol.vercel.app). Real-money swap and limit-order runs are still to be done by the team (see [REAL_VS_MOCKED.md](REAL_VS_MOCKED.md)).
 
-[Live demo](https://earshot-sol.vercel.app) · [Try it](https://earshot-sol.vercel.app/try) · [Demo video](#)
+[Live app](https://earshot-sol.vercel.app) · [Try it](https://earshot-sol.vercel.app/try) · [Guides](https://earshot-sol.vercel.app/docs) · [Demo video](#)
 
 ## The problem
 
@@ -31,8 +31,11 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 - **Ask your wallet** — fixed questions: best or worst token today or this week, biggest holding, what you swapped today or yesterday.
 - **New pool radar** — hear new Solana pools (name, liquidity, age) as they appear. No buy button.
 - **Car and gym mode** — one big push-to-talk button.
+- **Guides** — a Docs page with one onboarding guide for blind and screen reader users and one for sighted users.
 
 ## Judge path, 60 seconds
+
+Earshot starts in **screen reader mode**, where it stays silent and your screen reader speaks. If you don't use a screen reader, open **Settings and help** first and choose **Built-in voice mode** so Earshot talks. Chart melodies play in both modes, and every reply is also shown under the command box.
 
 1. Open **Try it** (`/try`) — the demo wallet loads, or paste any Solana wallet address.
 2. Press **W** — hear the wallet.
@@ -46,6 +49,19 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 | ![Wallet summary on Try it](docs/screenshots/hear-wallet.png) | ![JUP week chart summary](docs/screenshots/hear-chart.png) | ![Swap read-back from a real Jupiter quote](docs/screenshots/safe-swap-read-back.png) | ![Car mode talk button](docs/screenshots/car-mode.png) |
 
 Screenshots are from the running app with live mainnet and CoinGecko data (10 Dec 2026).
+
+## Getting started
+
+The in-app [Docs page](https://earshot-sol.vercel.app/docs) has two guides.
+
+- **Blind and screen reader users:** the first minute on Try it, screen reader mode compared with built-in voice mode, every keyboard shortcut, every voice command, signing in, and how a safe swap works step by step.
+- **Sighted users:** turning on the voice, connecting a wallet, and a tour of Listen, Trade and Car and gym mode.
+
+The voice commands on that page come from one list that a test runs through the real parser, so the guide always matches what Earshot understands.
+
+Connecting a wallet: press **K** (or **Sign in with your wallet**), pick Phantom, Solflare or Backpack, and sign one plain message. It is free and sends no transaction. Your watchlist, alert level and speech settings are then saved under your wallet.
+
+On a phone: Earshot is an installable app (Install app in Chrome, or Share → Add to Home Screen in Safari). On Android, Sign in opens your installed wallet app through Solana Mobile Wallet Adapter; come back and press **Sign the message**. On iPhone, Sign in offers **Open in Phantom / Solflare / Backpack**, which reopens Earshot inside that wallet's browser to sign in. Not yet tested on a real phone.
 
 ## What's real
 
@@ -69,7 +85,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Reads real mainnet wallets**: SOL balance plus every SPL token from both the Token and Token-2022 programs (so xStocks are included).
 - **Sign in with Solana**: you sign one plain message in your own wallet (no transaction, no fee). Your settings are stored under your wallet, and nobody else can read or change them.
 - Wallets are found through the Wallet Standard (Phantom, Solflare, Backpack). Earshot never sees your keys.
-- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens.
+- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens. The last confirm checks a fresh price: if it is more than 0.5% worse than what you heard, Earshot reads the new deal back and asks again.
 - **Limit orders** use the Jupiter Trigger API v2: a one-time Jupiter login (a signed message, no fee), then the same read-back and double confirmation before your wallet signs the deposit. Orders under $10 are refused before anything is signed.
 
 ## Safety lab
@@ -90,7 +106,7 @@ Real requests through the real code, each one blocked:
 
 - Real-money swap and limit-order runs on mainnet are still to be done by the team.
 - Alerts, radio and fill announcements work while the Earshot tab is open; there is no background service.
-- Voice input works in Chrome, Edge and Safari (not Firefox); the keyboard and the command box always work.
+- Voice input works in Chrome, Edge and Safari (not Firefox or Brave); the keyboard and the command box always work.
 - On CoinGecko's demo plan, charts use each token's top pool; the paid plan adds the token's own OHLCV.
 
 ## Run it locally
@@ -107,7 +123,7 @@ npm run check:providers       # one call per provider, prints pass/fail, never p
 
 ## Deploy
 
-`vercel.json` (client, with `/api/*` proxied to the API so the sign-in cookie stays first-party) and `render.yaml` (API) are ready. Set `VITE_API_URL=/api` on the client, the API's env vars from `.env.example` on the server, and `TRUST_PROXY_HOPS=2` behind the proxy. Step-by-step guide: PROJECT_STATE.md §11.
+Live now: the app on Vercel (`main` deploys automatically) at https://earshot-sol.vercel.app and the API on Render (free plan, so the first request after a quiet spell can take about a minute). To deploy your own copy: `vercel.json` (client, with `/api/*` proxied to the API so the sign-in cookie stays first-party) and `render.yaml` (API) are ready. Set `VITE_API_URL=/api` on the client, the API's env vars from `.env.example` on the server, and keep `TRUST_PROXY_HOPS` as set in `render.yaml`. Rate limits key on the caller address that Vercel and Cloudflare forward. Step-by-step guide: PROJECT_STATE.md §11.
 
 ## Honest note
 

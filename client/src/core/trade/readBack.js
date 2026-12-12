@@ -31,6 +31,9 @@ export function exactAmounts(quote) {
 }
 
 function slippageSentence(quote) {
+  if (quote.guaranteedPrice) {
+    return `Fixed price from a market maker, so no slippage. You get at least ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
+  }
   if (quote.readOnly && !quote.slippageBps) return 'Slippage is set when a wallet is connected.';
   return `Slippage up to ${bps(quote.slippageBps)}. Minimum you get: ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
 }
@@ -75,6 +78,11 @@ export const READ_ONLY_END =
 export const SIGNING_NOW =
   'Confirmed twice. Opening your wallet to sign. Nothing is sent until you approve it there.';
 export const EXPIRED_REQUOTE = 'The quote is older than 30 seconds. Getting a new quote.';
+export const PRICE_MOVED = 'The price moved since you heard it. Here is the new quote.';
+
+export function freshPriceText(quote) {
+  return `Fresh price checked: at least ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
+}
 
 export function shortSignature(signature) {
   return `${signature.slice(0, SIGNATURE_EDGE)} … ${signature.slice(-SIGNATURE_EDGE)}`;

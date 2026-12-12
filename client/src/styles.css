@@ -1529,3 +1529,81 @@ input[type='range'] {
   color: var(--accent-ink);
   font-weight: 500;
 }
+
+.docs-toc ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.guide {
+  margin-top: 32px;
+}
+
+.guide > h2 {
+  scroll-margin-top: 96px;
+}
+
+.guide-section {
+  margin-top: 16px;
+}
+
+.guide-section h3,
+.guide-section p,
+.guide-section ol,
+.guide-section ul,
+.guide-section dl {
+  margin: 0;
+}
+
+.guide-section > p:not([class]) {
+  color: var(--text);
+}
+
+.guide-section ol,
+.guide-section ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
+}
+
+.guide-terms dt {
+  font-weight: 600;
+}
+
+.guide-terms dd + dt {
+  margin-top: 12px;
+}
+
+.guide-terms dd {
+  margin: 4px 0 0;
+}
+
+.voice-examples {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.voice-group h4 {
+  margin: 0 0 6px;
+}
+
+.car-speaker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.car-speaker p {
+  margin: 0;
+  color: var(--text-2);
+}
