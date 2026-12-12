@@ -29,7 +29,7 @@
 | 7 — F7 Morning Earful | Done | 2026-12-10 | 9c1049a | — |
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
 | 9 — P1: F11, F12, F13 | Done | 2026-12-10 | see build log | — |
-| 10 — F14 Stocks and real-world assets | Done (real stock-token swap = manual task #14) | 2026-12-12 | see build log | — |
+| 10 — F14 Stocks and real-world assets | Done (real stock-token swap = manual task #14) | 2026-12-12 | 5f3d01d | — |
 
 ## 3. Last verification
 
