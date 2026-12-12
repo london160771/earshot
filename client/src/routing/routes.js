@@ -1,4 +1,5 @@
 import { CarScreen } from '../screens/CarScreen.jsx';
+import { DocsScreen } from '../screens/DocsScreen.jsx';
 import { ListenScreen } from '../screens/ListenScreen.jsx';
 import { NotFoundScreen } from '../screens/NotFoundScreen.jsx';
 import { SettingsScreen } from '../screens/SettingsScreen.jsx';
@@ -10,6 +11,7 @@ export const NAV_ROUTES = Object.freeze([
   { path: '/trade', title: 'Trade', Screen: TradeScreen },
   { path: '/car', title: 'Car and gym mode', Screen: CarScreen },
   { path: '/settings', title: 'Settings and help', Screen: SettingsScreen },
+  { path: '/docs', title: 'Docs', Screen: DocsScreen },
   { path: '/try', title: 'Try it', Screen: TryScreen },
 ]);
 

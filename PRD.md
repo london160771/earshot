@@ -452,6 +452,7 @@ No extra MVP endpoints beyond this table.
 ---
 | 2026-12-12 | Rate limits key on the address the hosting proxies set, not on `X-Forwarded-For` hop counting. Evidence (live header check 2026-12-12): requests reach the API as browser → Vercel → Cloudflare → Render balancer → app. Hop count 2 picked a Cloudflare edge address that changes per request, so per-IP limits never fired (14/14 challenges passed). Cloudflare sets `cf-connecting-ip` (the caller: the browser, or Vercel's egress for site traffic); Vercel sets `x-vercel-forwarded-for` (the browser). The client key uses `x-vercel-forwarded-for`, else `cf-connecting-ip`, else `req.ip`. A second limit per `cf-connecting-ip` at 10× the normal limit stops a direct caller who fakes `x-vercel-forwarded-for` | A Vercel shared-secret header would need a secret in `vercel.json`; the two-key limit needs no secret |
 | 2026-12-12 | The sign-in challenge is a standard Sign In With Solana message: `<site host> wants you to sign in…`, address, statement, then `URI`, `Version: 1`, `Chain ID: mainnet`, `Nonce`, `Issued At`, `Expiration Time`. Evidence: Phantom on the live site refused the old message ("Earshot wants you…" with a custom `Expires:` line) with "The app's signature request cannot be shown due to invalid formatting"; wallets parse any message with that first line as SIWS (`@solana/wallet-standard-util` grammar) and reject unknown fields. The host and URI come from `CLIENT_ORIGIN` | Wallets show a clear sign-in screen and check the site matches |
+| 2026-12-12 | A fifth page, Docs (`/docs`), holds two onboarding guides: blind and screen reader users first, then sighted users. Voice examples on it come from one list that a test runs through the real parser, so the guide cannot drift from the grammar | Adesope asked for blind and sighted onboarding guides on a docs page |
 
 ## 17. Real vs mocked
 
@@ -518,6 +519,8 @@ Live market data changes, so the seeded checks use **fixtures in tests**:
 2. **Trade** — swap and limit orders with the read-back panel and confirmation state.
 3. **Car/gym mode** — one giant push-to-talk button.
 4. **Settings + Help** — speech mode, voice speed, alert threshold, shortcut list.
+
+Plus **Docs** (`/docs`) — two onboarding guides on one page: one for blind and screen reader users (shortcuts, speech modes, voice commands, sign-in, safe swaps) and one for sighted users. Static text, no data. Added 12 Dec 2026 at Adesope's request (§16).
 
 Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only, plus a field to paste any wallet address. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
 

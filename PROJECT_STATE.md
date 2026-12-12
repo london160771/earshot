@@ -4,7 +4,7 @@
 > Update at the end of every phase, before committing. Only write what was verified.
 > If this file and the repo disagree, the repo wins. Fix this file.
 
-**Last updated:** 2026-12-10 · **By:** Claude (Phase 8) · **Commit:** see build log
+**Last updated:** 2026-12-12 · **By:** Claude (Docs page) · **Commit:** see build log
 
 ---
 
@@ -116,6 +116,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-12 — Docs page and README.** New `/docs` page in the main menu with two onboarding guides: blind and screen reader users (first minute, screen reader mode vs built-in voice mode, every shortcut, every voice command, sign-in, safe swaps) and sighted users. Files: `screens/DocsScreen.jsx`, `components/docs/*`, `core/voiceExamples.js`, `routing/routes.js`, `NavIcon.jsx`, styles. Every voice example on the page is run through the real parser in `test/docs.test.jsx`; the shell test covers `/docs` with axe. README updated to the live app (Guides link, Getting started, speech mode note in the judge path, live deploy). PRD §21 and §16 updated. Tests: 514 passed (server 189, client 325); verify exit 0. Checked in Chromium at 390px and 1280px.
 - **2026-12-12 — Wallet sign-in message fixed.** Phantom refused to show the sign-in request ("invalid formatting"): the message began like Sign In With Solana but used the name `Earshot` as the domain and a non-standard `Expires:` line. `server/src/auth/challenge.js` now builds a standard SIWS message with the site host from `CLIENT_ORIGIN`. Tests: 480 passed (server 189, client 291); verify exit 0. New: `server/test/signInMessage.test.js` (checked against the wallet-standard SIWS grammar).
 - **2026-12-12 — Voice command feedback.** Reported live: "Speak a command" seemed to do nothing. Reproduced on the live site with a scripted recogniser: the command ran, but in the default screen reader mode the reply goes only to ARIA live regions and the "Last said" line at the bottom of the page, so a sighted user without a screen reader saw and heard nothing. New `components/VoiceFeedback.jsx` under the command bar and in car mode shows "Listening. Speak now.", "You said: …", the reply, and a hint to turn on built-in voice mode. `speech/recognizer.js` now stops after 12 s if the browser never answers (button no longer sticks on Listening) and reports a failed `start()`. Tests: 478 passed (server 187, client 291); verify exit 0. Real microphone still untested in the cloud (manual task #6).
 - **2026-12-12 — Anonymous rate limits fixed.** A temporary header check on the live API showed the chain browser → Vercel → Cloudflare → Render → app; the hop-count IP was a changing Cloudflare edge address. New `server/src/middleware/clientAddress.js`; `rateLimit.js` keys anonymous callers on `x-vercel-forwarded-for` / `cf-connecting-ip`, plus a 10× per-edge cap that stops faked forwarded addresses. Check removed. PRD §16: 1 entry. Tests: 476 passed (server 187, client 289); verify exit 0. New: `server/test/rateLimit.test.js`.
