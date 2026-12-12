@@ -129,7 +129,9 @@ describe('signed-in swap (F6, INV-2)', () => {
     expect(heard()).toContain(
       'Done. You swapped 0.1 SOL and received 15.02 USDC. Transaction SIGa … WXYZ.',
     );
-    expect(screen.getByRole('link', { name: /View transaction SIGabcdefWXYZ/ })).toBeTruthy();
+    const link = screen.getByRole('link', { name: /View on Solscan: transaction SIGa … WXYZ/ });
+    expect(link.textContent).toBe('View on Solscan');
+    expect(link.getAttribute('href')).toBe('https://solscan.io/tx/SIGabcdefWXYZ');
   });
 
   it('checks a fresh price on the last confirm and signs that quote', async () => {

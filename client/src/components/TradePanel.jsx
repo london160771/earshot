@@ -1,5 +1,5 @@
 import { useApp } from '../appContext.js';
-import { exactAmounts } from '../core/trade/readBack.js';
+import { exactAmounts, shortSignature } from '../core/trade/readBack.js';
 import { TRADE_STATES } from '../core/trade/stateMachine.js';
 import { TokenIcon } from './TokenIcon.jsx';
 
@@ -87,8 +87,13 @@ export function TradePanel() {
           <p>{resultText}</p>
           {resultLink && (
             <p>
-              <a href={`${SOLSCAN_TX}${resultLink}`} target="_blank" rel="noreferrer">
-                View transaction {resultLink} on Solscan
+              <a
+                href={`${SOLSCAN_TX}${resultLink}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`View on Solscan: transaction ${shortSignature(resultLink)}, opens in a new tab`}
+              >
+                View on Solscan
               </a>
             </p>
           )}
