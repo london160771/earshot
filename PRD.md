@@ -450,6 +450,7 @@ No extra MVP endpoints beyond this table.
 | 2026-12-09 | Multi-user product: Sign in with Solana (signed message, no fee); private data per wallet; shared provider caches; Try-it is only a door, not the product | Adesope: "this is a multi user product" |
 
 ---
+| 2026-12-12 | Rate limits key on the address the hosting proxies set, not on `X-Forwarded-For` hop counting. Evidence (live header check 2026-12-12): requests reach the API as browser → Vercel → Cloudflare → Render balancer → app. Hop count 2 picked a Cloudflare edge address that changes per request, so per-IP limits never fired (14/14 challenges passed). Cloudflare sets `cf-connecting-ip` (the caller: the browser, or Vercel's egress for site traffic); Vercel sets `x-vercel-forwarded-for` (the browser). The client key uses `x-vercel-forwarded-for`, else `cf-connecting-ip`, else `req.ip`. A second limit per `cf-connecting-ip` at 10× the normal limit stops a direct caller who fakes `x-vercel-forwarded-for` | A Vercel shared-secret header would need a secret in `vercel.json`; the two-key limit needs no secret |
 
 ## 17. Real vs mocked
 
