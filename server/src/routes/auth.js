@@ -19,8 +19,15 @@ export function authRouter({ store, config, secret, now, challengeLimiter }) {
   router.post('/v1/auth/challenge', challengeLimiter, async (req, res) => {
     const wallet = assertSolanaAddress(req.body?.wallet);
     const nonce = createNonce();
-    const expiresAt = new Date(now() + CHALLENGE_TTL_MS);
-    const message = buildChallengeMessage({ wallet, nonce, expiresAt });
+    const issuedAt = new Date(now());
+    const expiresAt = new Date(issuedAt.getTime() + CHALLENGE_TTL_MS);
+    const message = buildChallengeMessage({
+      origin: config.clientOrigin,
+      wallet,
+      nonce,
+      issuedAt,
+      expiresAt,
+    });
     await fromStorage(store.challenges.create({ nonce, wallet, message, expiresAt }));
     res.json({ nonce, message, expiresAt: expiresAt.toISOString() });
   });

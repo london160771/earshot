@@ -451,6 +451,7 @@ No extra MVP endpoints beyond this table.
 
 ---
 | 2026-12-12 | Rate limits key on the address the hosting proxies set, not on `X-Forwarded-For` hop counting. Evidence (live header check 2026-12-12): requests reach the API as browser → Vercel → Cloudflare → Render balancer → app. Hop count 2 picked a Cloudflare edge address that changes per request, so per-IP limits never fired (14/14 challenges passed). Cloudflare sets `cf-connecting-ip` (the caller: the browser, or Vercel's egress for site traffic); Vercel sets `x-vercel-forwarded-for` (the browser). The client key uses `x-vercel-forwarded-for`, else `cf-connecting-ip`, else `req.ip`. A second limit per `cf-connecting-ip` at 10× the normal limit stops a direct caller who fakes `x-vercel-forwarded-for` | A Vercel shared-secret header would need a secret in `vercel.json`; the two-key limit needs no secret |
+| 2026-12-12 | The sign-in challenge is a standard Sign In With Solana message: `<site host> wants you to sign in…`, address, statement, then `URI`, `Version: 1`, `Chain ID: mainnet`, `Nonce`, `Issued At`, `Expiration Time`. Evidence: Phantom on the live site refused the old message ("Earshot wants you…" with a custom `Expires:` line) with "The app's signature request cannot be shown due to invalid formatting"; wallets parse any message with that first line as SIWS (`@solana/wallet-standard-util` grammar) and reject unknown fields. The host and URI come from `CLIENT_ORIGIN` | Wallets show a clear sign-in screen and check the site matches |
 
 ## 17. Real vs mocked
 
