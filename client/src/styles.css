@@ -1583,3 +1583,21 @@ input[type='range'] {
 .voice-group h4 {
   margin: 0 0 6px;
 }
+
+.car-speaker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.car-speaker p {
+  margin: 0;
+  color: var(--text-2);
+}

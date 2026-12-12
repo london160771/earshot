@@ -3,6 +3,10 @@ const SHORTVEC_CONTINUE = 0x80;
 const SHORTVEC_VALUE = 0x7f;
 const SHORTVEC_SHIFT = 7;
 const SHORTVEC_MAX_BYTES = 3;
+const VERSION_FLAG = 0x80;
+const HEADER_BYTES = 3;
+const KEY_BYTES = 32;
+const BLOCKHASH_BYTES = 32;
 
 function readShortVec(bytes) {
   let value = 0;
@@ -27,4 +31,33 @@ export function sameMessage(unsignedBase64, signedBase64) {
   const expected = transactionMessage(unsignedBase64);
   const actual = transactionMessage(signedBase64);
   return Boolean(expected && actual && expected.equals(actual));
+}
+
+function messageParts(message) {
+  const versioned = (message[0] & VERSION_FLAG) !== 0;
+  const headerStart = versioned ? 1 : 0;
+  const keysAt = headerStart + HEADER_BYTES;
+  const keyCount = readShortVec(message.subarray(keysAt));
+  if (!keyCount) return null;
+  const keysEnd = keysAt + keyCount.length + keyCount.value * KEY_BYTES;
+  const blockhashEnd = keysEnd + BLOCKHASH_BYTES;
+  if (blockhashEnd > message.length) return null;
+  return {
+    accounts: message.subarray(0, keysEnd),
+    blockhash: message.subarray(keysEnd, blockhashEnd),
+    instructions: message.subarray(blockhashEnd),
+  };
+}
+
+export function changedPart(unsignedBase64, signedBase64) {
+  const expected = transactionMessage(unsignedBase64);
+  const actual = transactionMessage(signedBase64);
+  if (!expected || !actual) return 'transaction';
+  const a = messageParts(expected);
+  const b = messageParts(actual);
+  if (!a || !b) return 'transaction';
+  if (!a.accounts.equals(b.accounts)) return 'accounts';
+  if (!a.blockhash.equals(b.blockhash)) return 'blockhash';
+  if (!a.instructions.equals(b.instructions)) return 'instructions';
+  return null;
 }

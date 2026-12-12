@@ -58,9 +58,10 @@ function move(trade, to, now, changes = {}) {
   };
 }
 
-export function createTrade(request, now) {
+export function createTrade(request, now, { confirmWindowMs = QUOTE_TTL_MS } = {}) {
   return {
     state: S.PARSED,
+    confirmWindowMs,
     request,
     quote: null,
     quoteReceivedAt: null,
@@ -76,7 +77,7 @@ export function createTrade(request, now) {
 }
 
 function confirm(trade, now) {
-  if (quoteAge(trade, now) > QUOTE_TTL_MS) {
+  if (quoteAge(trade, now) > (trade.confirmWindowMs ?? QUOTE_TTL_MS)) {
     return move(trade, S.QUOTED, now, {
       outcome: 'expired',
       confirmations: 0,
@@ -124,6 +125,20 @@ export function transition(trade, event) {
         impactConfirmed: false,
         lastConfirmAttemptAt: null,
         outcome: null,
+      });
+    case 'REFRESHED':
+      if (from !== S.CONFIRM_2 || !event.quote) break;
+      return { ...trade, quote: event.quote, quoteReceivedAt: now };
+    case 'PRICE_MOVED':
+      if (from !== S.CONFIRM_2 || !event.quote) break;
+      return move(trade, S.QUOTED, now, {
+        quote: event.quote,
+        quoteReceivedAt: now,
+        readBackAt: null,
+        confirmations: 0,
+        impactConfirmed: false,
+        lastConfirmAttemptAt: null,
+        outcome: 'moved',
       });
     case 'READ_BACK':
       if (from !== S.QUOTED || !trade.quote) break;

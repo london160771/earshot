@@ -12,6 +12,7 @@ import {
 import { formatUnits, parseUnits } from '../src/core/trade/units.js';
 import { base64ToBytes, bytesToBase64 } from '../src/core/trade/base64.js';
 import { buildOrdersSummary, openOrders } from '../src/core/trade/orderText.js';
+import { freshQuoteMatches } from '../src/core/trade/refresh.js';
 
 const SOL = { mint: KNOWN_TOKENS.sol.mint, symbol: 'SOL', decimals: 9 };
 const USDC = { mint: KNOWN_TOKENS.usdc.mint, symbol: 'USDC', decimals: 6 };
@@ -210,6 +211,12 @@ describe('read-back text', () => {
     );
   });
 
+  it('says a market maker fixed price has no slippage instead of 0 percent', () => {
+    const text = buildReadBack({ ...QUOTE, slippageBps: 0, guaranteedPrice: true });
+    expect(text).toContain('Fixed price from a market maker, so no slippage. You get at least');
+    expect(text).not.toContain('Slippage up to 0 percent');
+  });
+
   it('announces the result with the received amount and a short signature', () => {
     expect(buildResult(QUOTE, { signature: 'ABCDEFGHWXYZ', amountOut: '150100000' })).toBe(
       'Done. You swapped 1 SOL and received 150.1 USDC. Transaction ABCD … WXYZ. Say repeat to hear this again.',
@@ -238,5 +245,40 @@ describe('order text', () => {
       'You have 2 open limit orders. 1: swap 1,000,000 BONK for USDC when BONK falls to $0.00003. 2: swap 1,000,000 BONK for USDC when BONK falls to $0.00003.',
     );
     expect(buildOrdersSummary([order('x', 'cancelled', 0)])).toBe('You have no open limit orders.');
+  });
+});
+
+describe('fresh quote before signing', () => {
+  const HEARD = {
+    tokenIn: { mint: 'a' },
+    tokenOut: { mint: 'b' },
+    amountIn: '100',
+    minAmountOut: '10000',
+    highPriceImpact: false,
+  };
+
+  it('accepts a fresh quote within 0.5 percent of the minimum heard', () => {
+    expect(freshQuoteMatches(HEARD, { ...HEARD, minAmountOut: '9950' })).toBe(true);
+    expect(freshQuoteMatches(HEARD, { ...HEARD, minAmountOut: '10500' })).toBe(true);
+  });
+
+  it('rejects a worse price, a new high impact or a different deal', () => {
+    expect(freshQuoteMatches(HEARD, { ...HEARD, minAmountOut: '9949' })).toBe(false);
+    expect(freshQuoteMatches(HEARD, { ...HEARD, highPriceImpact: true })).toBe(false);
+    expect(freshQuoteMatches(HEARD, { ...HEARD, amountIn: '101' })).toBe(false);
+    expect(freshQuoteMatches(HEARD, { ...HEARD, tokenOut: { mint: 'c' } })).toBe(false);
+  });
+
+  it('a refreshed quote keeps both confirmations; a moved price resets them', () => {
+    let t = createTrade({}, 0, { confirmWindowMs: 120_000 });
+    t = transition(t, { type: 'QUOTED', quote: HEARD, now: 0 });
+    t = transition(t, { type: 'READ_BACK', now: 0 });
+    t = transition(t, { type: 'CONFIRM', now: 60_000 });
+    t = transition(t, { type: 'CONFIRM', now: 61_000 });
+    expect(readyToSign(t, 61_000)).toBe(false);
+    const refreshed = transition(t, { type: 'REFRESHED', quote: HEARD, now: 62_000 });
+    expect(readyToSign(refreshed, 62_000)).toBe(true);
+    const moved = transition(t, { type: 'PRICE_MOVED', quote: HEARD, now: 62_000 });
+    expect(moved).toMatchObject({ state: 'QUOTED', confirmations: 0, outcome: 'moved' });
   });
 });

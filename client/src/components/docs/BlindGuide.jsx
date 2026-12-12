@@ -54,7 +54,7 @@ export function BlindGuide() {
           Press Speak a command, or go to Car and gym mode and press the big button, then speak. You
           can also type any of these into the command box and press Enter. Earshot uses fixed rules,
           not AI. If it is not sure, it asks again instead of guessing. Voice input works in Chrome,
-          Edge and Safari, not Firefox.
+          Edge and Safari, not Firefox or Brave.
         </p>
         <VoiceExampleList />
       </GuideSection>
@@ -87,7 +87,10 @@ export function BlindGuide() {
         </ol>
         <ul>
           <li>Press Escape or say &ldquo;cancel&rdquo; at any step. Nothing is sent.</li>
-          <li>A quote older than 30 seconds is dropped and a fresh one is read back.</li>
+          <li>
+            At your last confirm Earshot checks a fresh price. If it is more than half a percent
+            worse than what you heard, Earshot reads the new deal and asks again.
+          </li>
           <li>Above 5 percent price impact you must confirm three times.</li>
           <li>If you do not hold enough, Earshot tells you and sends nothing.</li>
           <li>

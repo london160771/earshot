@@ -83,7 +83,7 @@ Mainnet wallet reads, real CoinGecko data, real Jupiter swaps and limit orders. 
 - **Reads real mainnet wallets**: SOL balance plus every SPL token from both the Token and Token-2022 programs (so xStocks are included).
 - **Sign in with Solana**: you sign one plain message in your own wallet (no transaction, no fee). Your settings are stored under your wallet, and nobody else can read or change them.
 - Wallets are found through the Wallet Standard (Phantom, Solflare, Backpack). Earshot never sees your keys.
-- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens.
+- **Swaps** use the Jupiter Swap API v2 (`/order` then `/execute`). Earshot reads back amount, dollar value, expected and minimum output, slippage, price impact and fees, then needs two separate confirmations (three above 5% price impact) and a quote younger than 30 seconds before your wallet opens. The last confirm checks a fresh price: if it is more than 0.5% worse than what you heard, Earshot reads the new deal back and asks again.
 - **Limit orders** use the Jupiter Trigger API v2: a one-time Jupiter login (a signed message, no fee), then the same read-back and double confirmation before your wallet signs the deposit. Orders under $10 are refused before anything is signed.
 
 ## Safety lab
@@ -104,7 +104,7 @@ Real requests through the real code, each one blocked:
 
 - Real-money swap and limit-order runs on mainnet are still to be done by the team.
 - Alerts, radio and fill announcements work while the Earshot tab is open; there is no background service.
-- Voice input works in Chrome, Edge and Safari (not Firefox); the keyboard and the command box always work.
+- Voice input works in Chrome, Edge and Safari (not Firefox or Brave); the keyboard and the command box always work.
 - On CoinGecko's demo plan, charts use each token's top pool; the paid plan adds the token's own OHLCV.
 
 ## Run it locally
