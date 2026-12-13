@@ -1607,3 +1607,46 @@ input[type='range'] {
   margin: 0;
   color: var(--text-2);
 }
+
+@media (max-width: 600px) {
+  .rwa-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .rwa-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+
+  .rwa-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .rwa-table tbody th,
+  .rwa-table td {
+    border-bottom: 0;
+    white-space: normal;
+    padding: 4px 16px;
+  }
+
+  .rwa-table tbody th,
+  .rwa-table td:nth-child(3),
+  .rwa-table td:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .rwa-table td:nth-child(3),
+  .rwa-table td:nth-child(4) {
+    font-family: inherit;
+  }
+
+  .rwa-table td button {
+    width: 100%;
+  }
+}

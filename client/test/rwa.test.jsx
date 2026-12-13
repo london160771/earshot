@@ -113,6 +113,30 @@ describe('stocks voice commands (F14)', () => {
   });
 });
 
+describe('Markets screen', () => {
+  it('lists assets with buy buttons, asks for an amount, and has no serious axe issues', async () => {
+    installFakeApi({ 'GET /v1/rwa': () => [200, list()] });
+    window.history.replaceState(null, '', '/markets');
+    render(<App />);
+    const user = userEvent.setup();
+    await settle();
+    expect(screen.getByRole('heading', { level: 1, name: 'Markets' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Swap or limit order' })).toBeTruthy();
+    await user.clear(screen.getByLabelText('Amount to buy, in dollars'));
+    await user.click(screen.getByRole('button', { name: 'Buy NVIDIA' }));
+    await settle();
+    expect(screen.getByTestId('live-polite').textContent).toContain(
+      'Type an amount in dollars first',
+    );
+    const result = await axe.run(document.body, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(
+      result.violations.filter((v) => ['critical', 'serious'].includes(v.impact)).map((v) => v.id),
+    ).toEqual([]);
+  });
+});
+
 describe('stocks panel in the app (F14)', () => {
   function renderTry(routes = {}) {
     const fake = installFakeApi({

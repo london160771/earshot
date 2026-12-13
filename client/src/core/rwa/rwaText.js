@@ -30,7 +30,11 @@ export function speakLargeUsd(value) {
   return speakUsd(value);
 }
 
+export const NOT_COMPARABLE =
+  "its price can't be compared with the average tokenized price. It may track a different amount, such as a gram instead of an ounce";
+
 export function gapText(asset) {
+  if (asset.risks?.includes('gap_not_comparable')) return NOT_COMPARABLE;
   if (asset.gapPct === null) return 'Average tokenized price unavailable';
   if (Math.abs(asset.gapPct) < IN_LINE_PCT) return 'in line with the average tokenized price';
   const side = asset.gapPct > 0 ? 'above' : 'below';
@@ -51,6 +55,8 @@ export function warnings(asset) {
   const out = [];
   if (asset.gapWarning) out.push(`Warning: this token trades ${gapText(asset)}.`);
   if (asset.risks.includes('liquidity_low')) out.push('Warning: very little liquidity.');
+  if (asset.risks.includes('not_listed'))
+    out.push(`Warning: this is not the ${asset.name} token Earshot lists.`);
   return out;
 }
 
@@ -67,7 +73,7 @@ export function assetText(asset, { topPool = null } = {}) {
       ? ` Biggest pool: ${topPool.name ?? 'unnamed'}${topPool.dex ? ` on ${topPool.dex.replace(/-/g, ' ')}` : ''}, about ${speakLargeUsd(topPool.reserveUsd)}.`
       : '';
   return [
-    `${asset.name}, ${asset.symbol} by ${asset.issuer}: ${priceText(asset)}${change}.`,
+    `${asset.name}, ${asset.symbol ?? 'token'} by ${asset.issuer}: ${priceText(asset)}${change}.`,
     `${gapText(asset)}.`,
     `${liquidityText(asset)}.${volume}${pool}`,
     ...warnings(asset),
@@ -93,8 +99,22 @@ export function listAnnouncement(data) {
     .join(' ');
 }
 
+export function saferText(listed) {
+  if (!listed) return '';
+  const liquidity =
+    listed.liquidityUsd === null
+      ? ''
+      : `, with about ${speakLargeUsd(listed.liquidityUsd)} of liquidity`;
+  return `Earshot lists ${listed.name} from ${listed.issuer}${liquidity}.`;
+}
+
 export function detailAnnouncement(data) {
-  return [assetText(data.asset, { topPool: data.topPool }), marketNote(data, [data.asset]), DATA_BY]
+  return [
+    assetText(data.asset, { topPool: data.topPool }),
+    saferText(data.listedVersion),
+    marketNote(data, [data.asset]),
+    DATA_BY,
+  ]
     .filter(Boolean)
     .join(' ');
 }

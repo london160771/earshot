@@ -18,9 +18,10 @@ export function TryScreen() {
         <div className="intro-copy">
           <ScreenHeading>Try it</ScreenHeading>
           <p className="lead">
-            Listen without signing up. Read-only: nothing can be signed or sent here. Swaps give a
-            real quote and read-back only. The demo wallet is ready. Press W to hear it, or paste
-            any Solana wallet address.
+            Hear and check tokenized stocks, gold and treasuries, and listen to any wallet, without
+            signing up. Read-only: nothing can be signed or sent here. Swaps give a real quote and
+            read-back only. The demo wallet is ready. Press W to hear it, or paste any Solana wallet
+            address.
           </p>
           <AddressForm />
         </div>
@@ -28,10 +29,10 @@ export function TryScreen() {
       </div>
       <CommandBar />
       <div className="deck">
+        <RwaPanel />
         <WalletPanel />
         <BriefPanel />
         <ChartPanel />
-        <RwaPanel />
         <WatchlistPanel />
         <RadioPanel />
         <NewPoolPanel />

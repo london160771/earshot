@@ -68,8 +68,9 @@ export function BlindGuide() {
         </p>
         <ol>
           <li>
-            Press T, or say &ldquo;stocks&rdquo;, to hear each one&apos;s price and how far it is
-            from its average tokenized price.
+            Press T, or say &ldquo;stocks&rdquo;, to open the Markets page and hear each one&apos;s
+            price and how far it is from its average tokenized price. Each row has a Buy button that
+            uses the dollar amount above the table.
           </li>
           <li>
             Say &ldquo;check NVIDIA&rdquo; to hear one asset in full: price, change today, the gap
@@ -93,6 +94,11 @@ export function BlindGuide() {
           <li>
             These tokens are issued by third parties such as xStocks, Tether and Ondo. Issuer rules
             may limit who can hold them.
+          </li>
+          <li>
+            Some assets have other token versions from other issuers, often with very little trading
+            money. If you check or trade one of those, Earshot warns you, asks for a third
+            confirmation and names the version it lists instead.
           </li>
         </ul>
       </GuideSection>

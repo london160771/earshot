@@ -135,6 +135,44 @@ describe('swap quotes for curated assets', () => {
   });
 });
 
+describe("swap quotes for another issuer's version", () => {
+  it('needs a third confirm and names the listed version', async () => {
+    const ONDO = 'gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo';
+    const rwa = {
+      isKnown: async (mint) => mint === ONDO,
+      detail: async () => ({
+        usMarketOpen: false,
+        asset: {
+          name: 'NVIDIA',
+          symbol: 'NVDAON',
+          kind: 'stock',
+          issuer: 'Ondo Finance',
+          gapPct: 3.9,
+          liquidityUsd: 1628,
+          risks: [RWA_RISKS.notListed, RWA_RISKS.liquidityLow],
+        },
+        topPool: { reserveUsd: 6922 },
+        listedVersion: {
+          mint: NVDA,
+          name: 'NVIDIA',
+          symbol: 'NVDAx',
+          issuer: 'xStocks',
+          liquidityUsd: 4e6,
+          gapPct: 0.1,
+        },
+      }),
+    };
+    const res = await quote(setup(rwa), { mintOut: ONDO });
+    expect(res.body.rwa).toMatchObject({
+      listed: false,
+      issuer: 'Ondo Finance',
+      needsExtraConfirm: true,
+      listedVersion: { issuer: 'xStocks', liquidityUsd: 4e6 },
+    });
+    expect(res.body.rwa.risks).toEqual([RWA_RISKS.notListed, RWA_RISKS.liquidityLow]);
+  });
+});
+
 describe('token search for curated assets', () => {
   it('resolves a spoken name to the curated mint without a provider call', async () => {
     let called = false;

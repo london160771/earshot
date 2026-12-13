@@ -3,11 +3,14 @@ export const RWA_LIMITS = Object.freeze({
   gapConfirmPct: 5,
   minLiquidityUsd: 50_000,
   maxPoolSharePct: 2,
+  notComparablePct: 50,
 });
 
 export const RWA_RISKS = Object.freeze({
   gapWide: 'gap_wide',
   gapUnknown: 'gap_unknown',
+  gapNotComparable: 'gap_not_comparable',
+  notListed: 'not_listed',
   liquidityLow: 'liquidity_low',
   liquidityUnknown: 'liquidity_unknown',
   tradeLarge: 'trade_large',
@@ -37,6 +40,7 @@ export function poolSharePct(tradeUsd, poolUsd) {
 export function assetRisks({ gapPct, liquidityUsd }, limits = RWA_LIMITS) {
   const risks = [];
   if (gapPct === null) risks.push(RWA_RISKS.gapUnknown);
+  else if (Math.abs(gapPct) > limits.notComparablePct) risks.push(RWA_RISKS.gapNotComparable);
   else if (Math.abs(gapPct) > limits.gapConfirmPct) risks.push(RWA_RISKS.gapWide);
   if (positive(liquidityUsd) === null) risks.push(RWA_RISKS.liquidityUnknown);
   else if (liquidityUsd < limits.minLiquidityUsd) risks.push(RWA_RISKS.liquidityLow);
@@ -49,5 +53,9 @@ export function tradeRisks({ sharePct }, limits = RWA_LIMITS) {
 }
 
 export function gapNeedsWarning(gapPct, limits = RWA_LIMITS) {
-  return gapPct !== null && Math.abs(gapPct) > limits.gapWarnPct;
+  return (
+    gapPct !== null &&
+    Math.abs(gapPct) > limits.gapWarnPct &&
+    Math.abs(gapPct) <= limits.notComparablePct
+  );
 }

@@ -21,7 +21,9 @@
 
 ## 1. One-line definition
 
-Earshot is an audio-first Solana wallet companion that lets blind and low-vision people — and anyone who doesn't want to stare at charts — **hear** their wallet, hear any token's chart, hear market moves, and trade by voice, instead of depending on screens, charts and pop-ups they can't see or don't want to watch.
+Earshot is an audio-first trading app on Solana. Hear and trade tokenized stocks, treasuries, gold and crypto by voice, with every deal read back before you sign.
+
+Built blind-first: blind and low-vision people — and anyone who doesn't want to stare at charts — can **hear** any asset's price, how far it is from its average tokenized price and how much liquidity it has, hear their wallet and any token's chart, and trade by voice, instead of depending on screens, charts and pop-ups they can't see or don't want to watch. (Repositioned 13 Dec 2026 from "audio-first Solana wallet companion"; see §16.)
 
 **Memorable flow (use it everywhere — code, UI, README, video):**
 
@@ -42,7 +44,8 @@ LISTEN → UNDERSTAND → DECIDE → HEAR IT BACK → CONFIRM TWICE
 - **Act 1 — The promise.** Crypto's pitch is "no gatekeepers, open to anyone."
 - **Act 2 — The quiet betrayal.** The biggest gatekeeper is the screen. Prices are charts. Wallets are unlabelled buttons. Every signature is a pop-up you must *see* to trust. There are about 43 million blind and 295 million severely visually impaired people worldwide (source 1). An accessibility tester found major blockers in just about every bitcoin wallet they tested in 2025 (source 2). University research found the same in MetaMask (source 3).
 - **Act 3 — The twist.** Sighted traders are trapped by the same screen in a different way: chained to charts, refreshing, missing moves when they look away. **The screen is the problem for everyone. For some it's a wall. For others it's a leash.**
-- **Act 4 — The answer.** Earshot turns the market into sound. Your wallet speaks. Charts become melodies. Each token you watch gets its own sound. Trades are read back in plain words before you sign. Built blind-first, useful for everyone. **For those locked out: a way in. For those chained in: a way out.**
+- **Act 3b — The new market.** Stocks, gold and US treasuries now trade on Solana around the clock as tokens. Each one is still a chart and a pop-up, and the same stock can have several tokens, some with almost no liquidity.
+- **Act 4 — The answer.** Earshot turns the market into sound — crypto and the real world. Say "check NVIDIA" and hear its price, how far it is from its average tokenized price and its liquidity; say "buy 5 dollars of NVIDIA" and hear the full deal before your wallet opens. Your wallet speaks. Charts become melodies. Each token you watch gets its own sound. Trades are read back in plain words before you sign. Built blind-first, useful for everyone. **For those locked out: a way in. For those chained in: a way out.**
 - **Close.** "Crypto said it was for everyone. We're making that true, one sound at a time."
 
 **Video opening (first 10 seconds):** black screen → Earshot speaks the wallet summary → BONK's week plays as a melody that rises then drops → text: "You just read a chart without seeing one." → title "Earshot. Hear the market."
@@ -87,7 +90,7 @@ LISTEN → UNDERSTAND → DECIDE → HEAR IT BACK → CONFIRM TWICE
 - Spoken price alerts exist (Crypto Voice iOS app). Personal audio portfolio recaps exist (Delta "Daily Recap").
 - Market sonification exists for sighted traders (Confrontational Meditation); TradFi has accessible audio charts (Yahoo Finance, Chart2Music).
 
-**What's missing:** a **blind-first** Solana wallet companion where the market is **heard** — chart melodies, per-token sounds, ambient market radio — built on long-tail CoinGecko data, with **no AI in the money path**.
+**What's missing:** a **blind-first**, audio-first place to find and trade tokenized stocks, treasuries, gold and crypto on Solana, where the market is **heard** — fair-price and liquidity checks spoken before every real-world-asset trade — chart melodies, per-token sounds, ambient market radio — built on long-tail CoinGecko data, with **no AI in the money path**.
 
 | Existing project | What it owns | How Earshot differs |
 |---|---|---|
@@ -106,13 +109,14 @@ Positioning, never insults.
 
 | User | Needs | Success looks like |
 |---|---|---|
+| Anyone wanting stocks, gold or treasuries on Solana | Find the right token for a real-world asset, know it is fairly priced and liquid, buy it safely | Hears "check NVIDIA", buys with a read-back that names issuer, price gap and liquidity |
 | Blind / low-vision crypto user | Know what they hold, follow prices, trade safely, using a screen reader or voice | Completes "hear wallet → hear chart → safe swap" with no sight |
 | Sighted crypto user (daily) | Follow wallet and market without staring at charts | Opens Earshot daily for the brief, leaves alerts/radio running |
 | Web2 newcomer | Understand crypto in plain words | Understands their wallet from the spoken summary alone |
 | Visitor (not signed in) | Try Earshot before connecting a wallet | Listens to any public address or the demo wallet; settings kept only in their browser |
 | **Judge** | No signup, fast path, honest limits, visible CoinGecko + Solana use | Reaches "hear a chart" in ≤ 60 seconds |
 
-**Primary user story:** As a blind crypto user, I want to hear my wallet and any token's chart, and trade only after hearing the deal back, so that I can use crypto on my own, safely.
+**Primary user story:** As a blind or low-vision person, I want to hear tokenized stocks, treasuries, gold and crypto — their price, fairness and liquidity — and trade them only after hearing the deal back, so that I can invest on my own, safely.
 
 ---
 
@@ -356,13 +360,14 @@ No extra MVP endpoints beyond this table.
 
 ## 15. Sponsor integration and necessity
 
-**Why CoinGecko:** Earshot is "hear any token" — that needs prices and history for the long tail of Solana tokens, not just the top 100. CoinGecko's onchain data covers millions of tokens across DEX pools; without it, most holdings would be silent.
+**Why CoinGecko:** Earshot's core is "hear and trade the real world on Solana": CoinGecko's RWA endpoints give the average tokenized price for each stock, fund and gold, its coin data gives treasuries, and onchain data gives each Solana token's own price, liquidity and pools. Without CoinGecko there is no fair-price or liquidity check. Earshot is also "hear any token" — that needs prices and history for the long tail of Solana tokens, not just the top 100. CoinGecko's onchain data covers millions of tokens across DEX pools; without it, most holdings would be silent.
 
 **Why Solana:** Earshot reads real wallets, executes real swaps and real limit orders on Solana mainnet through the user's own wallet.
 
 | Sponsor tool | Job it does in the core path | File(s) |
 |---|---|---|
-| CoinGecko onchain token prices (Solana) | Wallet summary, alerts, radio, brief | `server/src/providers/coingecko.js` |
+| CoinGecko RWA (`/rwas/markets`, `/rwas/{id}?tokens=true`) + coin price (`/simple/price`, treasuries) | Reference price for every stock, fund, gold and treasury token; every Solana version of an asset (F14) | `server/src/providers/coingeckoRwa.js` |
+| CoinGecko onchain token prices with liquidity and volume (Solana) | Wallet summary, alerts, radio, brief, RWA price and liquidity checks | `server/src/providers/coingecko.js` |
 | CoinGecko token OHLCV (`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`, paid plan) or top-pool OHLCV (`/tokens/{address}/pools` → `/pools/{pool}/ohlcv/{timeframe}`, demo-safe) — see §16 | Chart melodies + summaries | same |
 | CoinGecko trending pools (Solana) | Morning Earful movers, market radio | same |
 | CoinGecko new pools (Solana) | New pool radar (F13) | same |
@@ -463,6 +468,7 @@ No extra MVP endpoints beyond this table.
 | 2026-12-12 | When the signed swap differs from the quote, the error names the part the wallet changed (accounts, recent blockhash or instructions). The check stays exact. Evidence: a live Phantom swap on 12 Dec failed with the old mismatch message; Phantom's docs say it may add Lighthouse assertion instructions to transactions it is given | Fail closed, but give the evidence needed to decide whether to allow a known wallet change |
 | 2026-12-12 | Signed swaps and orders are checked by meaning, not by exact bytes. Earshot reads the quoted and signed transactions (legacy and v0, with lookup-table accounts resolved by table and index) and accepts the signed one only if: the signers and recent blockhash are the same, every quoted instruction (other than Compute Budget) is still there in order with the same program, accounts and data, and anything added is from Lighthouse (`L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95`) or the Compute Budget program. Anything else is refused, naming the program. Evidence: live Phantom (desktop Chrome, 12 Dec) changed the account list of a 0.01 SOL → USDC swap; Phantom's docs say it may add Lighthouse assertion instructions; Lighthouse's program id confirmed on docs.rs (lighthouse-sol) | Phantom users can swap; the swap's tokens, amounts, accounts and signers still cannot change |
 | 2026-12-12 | Brave exposes `webkitSpeechRecognition` but blocks Google's speech service (every try ends in `network`). Earshot treats Brave (`navigator.brave`) as no voice input and says to use Chrome or Edge. Car mode in screen reader mode shows "Turn on spoken replies" | Live report: "Voice input needs a network connection" in Brave |
+| 2026-12-13 | Earshot repositioned at Adesope's request: from "audio-first Solana wallet companion" to "an audio-first trading app on Solana: hear and trade tokenized stocks, treasuries, gold and crypto by voice, with every deal read back before you sign." Tagline stays "Hear the market." A Markets screen (`/markets`) becomes the front door (a fifth main screen), and every Solana version of the listed assets (all issuers from `/rwas/{id}?tokens=true`) gets the same price-gap and liquidity check, not only the listed token | Adesope chose plan option A; the issuer check closes a gap where another issuer's thin token would trade without warnings |
 | 2026-12-12 | F14 tokenized stocks and RWAs added at Adesope's request, as a panel (no new screen) with a curated list of 8 assets: NVIDIA, Tesla, Apple, Alphabet, S&P 500 (SPY), Nasdaq 100 (QQQ), gold, USDY. One Solana token per asset, the most liquid one. Evidence (live, Pro key, 12 Dec): `GET /rwas/list` → 1,913 assets (1,585 stocks, 316 ETFs, 12 commodities), no treasuries; `GET /rwas/markets?ids=…` → `tokenized_market_data.current_price` per asset in one call; `GET /rwas/{id}?tokens=true` → every tokenized version with `platforms.solana` and `issuer_details`. CoinGecko has no exchange (Nasdaq) price; `tokenized_market_data` is the aggregate of tokenized versions. Pyth Hermes equity prices returned HTTP 401 without a paid key. Treasuries come from the coin category `tokenized-treasuries` (`/simple/price?ids=ondo-us-dollar-yield`). Onchain `/simple/networks/solana/token_price/{mints}?include_total_reserve_in_usd=true&include_24hr_vol=true` gives price, liquidity and volume in one call. Same stock, different Solana tokens: NVDAx (xStocks) $4.0M liquidity, +0.2% vs reference; Ondo NVDA $1.6k liquidity, +3.9%; Securitize NVDA no price. VNX gold token is priced per gram (≈$120) while the gold reference is per ounce, so a free search would give a false 97% gap; curating avoids it. Jupiter `/swap/v2/order` routes USDC → NVDAx, SPYx and USDY | Curated list blocks lookalikes and unit mismatches; the reference is named honestly |
 
 ## 17. Real vs mocked
@@ -494,7 +500,7 @@ Real requests through the real code, each blocked live:
 | 5 | "Swap 1 SOL to PEPE" when several mints match | `ambiguous_token` — options read out; "choose 2" picks one |
 | 6 | Limit order for $2 | `order_below_minimum` |
 | 7 | Press Escape mid-flow | `user_cancelled` — "Cancelled. Nothing was sent." |
-| 8 | Buy a curated asset whose token trades more than 5% off its reference or has under $50k liquidity | Warning read back; a third confirmation is required before the wallet opens |
+| 8 | Buy another issuer's version of a listed asset (e.g. Ondo's NVIDIA, about $2k liquidity, about 4% above average) | Warning read first, the safer listed version named; a third confirmation is required before the wallet opens |
 
 ---
 
@@ -537,7 +543,7 @@ Plus **Docs** (`/docs`) — two onboarding guides on one page: one for blind and
 
 Plus **Try it** (`/try`) — Home with the demo wallet preloaded, read-only, plus a field to paste any wallet address. Persistent banner: `REAL · SOLANA MAINNET` or `TRY IT · READ-ONLY`.
 
-Plus a **Stocks and real-world assets** panel (F14) on Listen and Try it — not a new screen.
+Plus **Markets** (`/markets`, F14, added 13 Dec) — the one place to find and trade tokenized stocks, funds, gold and treasuries: the asset list with price against the average tokenized price and liquidity, a Buy button per asset, the command box and the trade panel. Second in the menu. The same list also shows first on Try it.
 
 ---
 
@@ -545,12 +551,13 @@ Plus a **Stocks and real-world assets** panel (F14) on Listen and Try it — not
 
 | Time | Act | On screen | Line |
 |---|---|---|---|
-| 0:00–0:12 | Hook | Black screen, wallet summary spoken, BONK melody | "You just read a chart without seeing one." |
-| 0:12–0:40 | The promise & betrayal | Facts with sources | "Crypto said it was for everyone. For 43 million blind people, it never was." |
-| 0:40–1:30 | Hear the market | Screen curtain on: wallet, chart, compare | "Earshot turns the market into sound." |
-| 1:30–2:05 | Safe swap (real) | Read-back, Enter ×2, wallet, signature | "Nothing leaves your wallet until you've heard it and said yes twice." |
-| 2:05–2:30 | Safety lab | 2–3 blocks live | "It never guesses with your money." |
-| 2:30–2:50 | The daily habit | Alert chime, radio, brief snippet | "For those chained to charts: a way out." |
+| 0:00–0:12 | Hook | Black screen, BONK melody, then NVIDIA spoken | "You just read a chart without seeing one." |
+| 0:12–0:35 | The promise & betrayal | Facts with sources; stocks now on Solana | "Crypto said it was for everyone. For 43 million blind people, it never was. Now Wall Street is on Solana too — still behind a screen." |
+| 0:35–1:20 | Trade the real world | Markets screen: T, "check NVIDIA", a real "buy 2 dollars of NVIDIA", uncut, Enter ×2, wallet, signature | "Hear it, check it's fair, buy it — by voice." |
+| 1:20–1:45 | The wrong NVIDIA | Ondo's NVIDIA token: warning, third confirm, safer version named | "Same stock, different token. Earshot tells you before you pay." |
+| 1:45–2:15 | Hear the market | Wallet, chart, compare | "Charts become melodies." |
+| 2:15–2:35 | Safety lab | 2 blocks live | "It never guesses with your money." |
+| 2:35–2:50 | The daily habit | Alert chime, brief snippet | "For those chained to charts: a way out." |
 | 2:50–3:00 | Close | Title + CoinGecko + Solana | "Crypto said it was for everyone. We're making that true." |
 
 Recording rule: record each act the moment it works. The real swap is shown uncut. Not every feature must appear.
@@ -564,8 +571,8 @@ Recording rule: record each act the moment it works. The real swap is shown uncu
 - **First 5 min:** watch video, try the safety lab in try-it mode (quote + read-back), read `REAL_VS_MOCKED.md`, open the code.
 
 **60-second judge path (goes in README):**
-1. Open `/try` (the demo wallet loads), or paste any Solana wallet address.
-2. Press **W** — hear the wallet.
+1. Open `/markets` (or `/try`) — press **T** to hear tokenized stocks, gold and treasuries; type "check NVIDIA"; type "swap 0.5 USDC to NVIDIA" on Try it for a real read-only read-back with issuer, price gap and liquidity.
+2. On `/try`, press **W** — hear the wallet.
 3. Press **C**, pick a token, pick **week** — hear the chart.
 4. Press **S**, say or type "swap 1 SOL to USDC" — hear the real quote read back (no signing in try-it mode).
 
@@ -575,7 +582,7 @@ Recording rule: record each act the moment it works. The real swap is shown uncu
 
 | Criterion | Evidence |
 |---|---|
-| Usefulness for a specific user ("use it next week?") | Blind users: full access; sighted users: brief, alerts, radio (§6) |
+| Usefulness for a specific user ("use it next week?") | Anyone buying tokenized stocks, gold or treasuries: fair-price and liquidity check before each trade; blind users: full access; sighted users: brief, alerts, radio (§6) |
 | CoinGecko data drives the product | §15 table; every spoken number and every melody comes from CoinGecko |
 | Execution — works end to end, runnable from README | Real swap signature, tests, quickstart |
 | Meaningful Solana integration | Wallet reads, Jupiter swaps and limit orders on mainnet |
@@ -586,17 +593,18 @@ Recording rule: record each act the moment it works. The real swap is shown uncu
 ## 25. Positioning and judge Q&A
 
 **Positioning statement:**
-> Solana already has voice assistants that trade for you. What it lacked was a way to **hear** the market — and a wallet companion built for people who can't see the screen. Earshot is that.
+> Stocks, gold and treasuries now trade on Solana, but only for people who can read charts and trust pop-ups. Earshot is the audio-first way to find and trade them — and crypto — with a spoken fair-price and liquidity check and a read-back before every trade. Built for people who can't see the screen, useful for everyone.
 
 **Prepared answers:**
 - *How is this different from Sola AI / Wally / Dexter?* They are AI assistants for commands. Earshot is blind-first, turns charts and price moves into sound, and uses no AI in the money path.
 - *What's real?* Everything in §17 — mainnet wallet reads, swaps, limit orders, live CoinGecko data.
 - *What stops a wrong trade?* Read-back + two confirmations + 30 s quote expiry + no guessing (§18).
 - *Did you test with blind users?* Not yet — designed from published research; that is the next step.
-- *Why CoinGecko?* Long-tail coverage — any Solana token can be heard, not just the top 100.
+- *Why CoinGecko?* Its RWA data is the reference for every stock, fund and gold token, and its onchain data gives each Solana token's price, liquidity and pools. Plus long-tail coverage — any Solana token can be heard.
+- *Why not the Nasdaq price?* CoinGecko gives the average price of all tokenized versions, not the exchange price, so Earshot says "average tokenized price" and never "stock price". A paid exchange feed is on the roadmap.
 - *What didn't you finish?* Honest list + ROADMAP.
 
-**Innovation note:** we combine known techniques (sonification, screen-reader-first design, deterministic voice parsing, Jupiter trading). The originality is joining them into one blind-first, audio-first wallet companion on Solana.
+**Innovation note:** we combine known techniques (sonification, screen-reader-first design, deterministic voice parsing, Jupiter trading). The originality is joining them into one blind-first, audio-first trading app for tokenized real-world assets and crypto on Solana.
 
 ---
 
@@ -663,6 +671,10 @@ The agent builds continuously: when a phase passes its acceptance criteria and `
 - **Review:** Checkpoint C.
 
 ### Phase 9 — P1 extras (only if all above are done): F11, F12, F13 in that order.
+
+### Phase 11 — Trading tokenized assets as the core (added 13 Dec)
+- **Scope:** new positioning everywhere; Markets screen with Buy buttons; every Solana version of the listed assets checked against the reference, with the safer listed version named; stocks line in the brief; demo script §22.
+- **Acceptance:** copy matches §1 in PRD, README, app meta and docs; `/markets` axe clean; buying Ondo's NVIDIA (live) warns and needs a third confirm; tests for the issuer check.
 
 ### Phase 10 — F14 Stocks and real-world assets (added 12 Dec)
 - **Scope:** curated asset list, `/v1/rwa` + `/v1/rwa/:mint`, reference gap and liquidity rules (pure core), US market hours note, panel + key T + voice, curated names in token search, read-back lines and third confirm in the swap flow, wallet names stock and treasury tokens, docs.

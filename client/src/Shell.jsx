@@ -21,6 +21,7 @@ const LISTEN_PATH = '/';
 const COMMAND_FIELD = 'command-input';
 const CAR_PATH = '/car';
 const TRADE_PATH = '/trade';
+const MARKETS_PATH = '/markets';
 const TRADE_PROMPTS = Object.freeze({
   'swap.start': 'Swap. Say or type a swap, for example: swap 1 SOL to USDC.',
   'order.create': 'Limit order. Say or type one, for example: sell my WIF if it hits 3 dollars.',
@@ -72,7 +73,12 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
   }, [tryMode, path, navigate]);
 
   const goToTrading = useCallback(() => {
-    if (!tryMode && path !== CAR_PATH && path !== TRADE_PATH) navigate(TRADE_PATH);
+    if (!tryMode && path !== CAR_PATH && path !== TRADE_PATH && path !== MARKETS_PATH)
+      navigate(TRADE_PATH);
+  }, [tryMode, path, navigate]);
+
+  const goToMarkets = useCallback(() => {
+    if (!tryMode && path !== CAR_PATH && path !== MARKETS_PATH) navigate(MARKETS_PATH);
   }, [tryMode, path, navigate]);
 
   const runCommand = useCommandRouter({
@@ -84,6 +90,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
     navigate,
     goToListening,
     goToTrading,
+    goToMarkets,
     rate,
     setRate,
   });
@@ -129,7 +136,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
           goToListening();
           return app.brief.play();
         case 'rwa.list':
-          goToListening();
+          goToMarkets();
           return app.rwa.hearAll();
         case 'wallet.connect':
           return app.auth.session && app.auth.connectedAddress
@@ -146,6 +153,7 @@ export function Shell({ path, navigate, mode, setMode, rate, setRate }) {
       closeHelp,
       goToListening,
       goToTrading,
+      goToMarkets,
       navigate,
       path,
     ],

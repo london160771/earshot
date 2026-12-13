@@ -42,16 +42,21 @@ export function useBrief({ announce, target, signedIn, watchItems }) {
     announce(PREPARING);
     const day = localDay(new Date());
     try {
-      const [wallet, moversResult, watchMoves, saved] = await Promise.all([
+      const [wallet, moversResult, watchMoves, saved, rwaResult] = await Promise.all([
         target ? earshotApi.getWallet(target) : Promise.resolve(null),
         optional(earshotApi.getMovers()),
         watchMovesFor(watchItems),
         streakFor(signedIn, day),
+        optional(earshotApi.getRwa()),
       ]);
+      const assets = (rwaResult?.assets ?? []).map((a) => ({
+        name: a.name,
+        change: a.change24hPct,
+      }));
       const movers = moversResult
         ? moversResult.movers.map((m) => ({ name: tokenName(m), change: m.change.h24 }))
         : null;
-      const text = buildBrief({ day, wallet, movers, watchMoves, signedIn, ...saved });
+      const text = buildBrief({ day, wallet, movers, watchMoves, assets, signedIn, ...saved });
       setLast({ text, streak: saved.streak });
       announce(text);
     } catch (err) {

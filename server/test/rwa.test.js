@@ -63,8 +63,40 @@ const poolsBody = {
   ],
 };
 
+const ONDO_NVDA = 'gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo';
+const VNX_GOLD = '9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R';
+const versionsBody = (id) => ({
+  tokens: [
+    { symbol: 'nvdax', platforms: { solana: NVDA }, issuer_details: { name: 'xStocks' } },
+    ...(id === 'nvidia'
+      ? [
+          {
+            symbol: 'nvdaon',
+            platforms: { solana: ONDO_NVDA },
+            issuer_details: { name: 'Ondo Finance' },
+          },
+        ]
+      : []),
+    ...(id === 'gold'
+      ? [{ symbol: 'vnxau', platforms: { solana: VNX_GOLD }, issuer_details: { name: 'VNX' } }]
+      : []),
+    { symbol: 'x', platforms: { ethereum: '0xabc' }, issuer_details: { name: 'Other' } },
+  ],
+});
+const otherOnchain = (mint, price, reserve) => ({
+  data: {
+    attributes: { token_prices: { [mint]: price }, total_reserve_in_usd: { [mint]: reserve } },
+  },
+});
+
 function handlerWith({ onchain = onchainBody(), rwa = rwaMarketsBody(), coin = coinBody } = {}) {
   return (url) => {
+    if (url.includes(`token_price/${ONDO_NVDA}`))
+      return jsonResponse(otherOnchain(ONDO_NVDA, '103.9', '1628'));
+    if (url.includes(`token_price/${VNX_GOLD}`))
+      return jsonResponse(otherOnchain(VNX_GOLD, '3.2', '265000'));
+    const rwaId = url.match(/\/rwas\/([a-z0-9-]+)\?tokens=true/);
+    if (rwaId) return jsonResponse(versionsBody(rwaId[1]));
     if (url.includes('/onchain/simple/'))
       return onchain ? jsonResponse(onchain) : jsonResponse({}, 500);
     if (url.includes('/rwas/markets')) return rwa ? jsonResponse(rwa) : jsonResponse({}, 500);
@@ -231,5 +263,47 @@ describe('GET /v1/rwa/:mint', () => {
     expect(res.status).toBe(404);
     expect(res.body.code).toBe('unknown_token');
     expect((await request(app).get('/v1/rwa/nope')).body.code).toBe('unknown_token');
+  });
+});
+
+describe('other issuers of a listed asset', () => {
+  it("checks another issuer's token against the same reference and names the listed one", async () => {
+    const { app } = setup();
+    const res = await request(app).get(`/v1/rwa/${ONDO_NVDA}`);
+    expect(res.status).toBe(200);
+    expect(res.body.asset).toMatchObject({
+      mint: ONDO_NVDA,
+      name: 'NVIDIA',
+      symbol: 'NVDAON',
+      issuer: 'Ondo Finance',
+      listed: false,
+      priceUsd: 103.9,
+      referenceUsd: 99,
+      liquidityUsd: 1628,
+      gapWarning: true,
+      risks: [RWA_RISKS.notListed, RWA_RISKS.liquidityLow],
+    });
+    expect(res.body.listedVersion).toMatchObject({ mint: NVDA, issuer: 'xStocks' });
+  });
+
+  it('does not compare a token that tracks a different amount of the asset', async () => {
+    const { app } = setup();
+    const res = await request(app).get(`/v1/rwa/${VNX_GOLD}`);
+    expect(res.body.asset.risks).toEqual([RWA_RISKS.notListed, RWA_RISKS.gapNotComparable]);
+    expect(res.body.asset.gapWarning).toBe(false);
+  });
+
+  it('knows listed mints and other issuers, and nothing else', async () => {
+    const { rwa } = setup();
+    expect(await rwa.isKnown(NVDA)).toBe(true);
+    expect(await rwa.isKnown(ONDO_NVDA)).toBe(true);
+    expect(await rwa.isKnown('So11111111111111111111111111111111111111112')).toBe(false);
+  });
+
+  it('caches the issuer list for an hour, shared by all users', async () => {
+    const { rwa, calls } = setup();
+    await rwa.isKnown(ONDO_NVDA);
+    await rwa.isKnown(VNX_GOLD);
+    expect(calls.filter((c) => c.url.includes('/rwas/nvidia?tokens=true'))).toHaveLength(1);
   });
 });

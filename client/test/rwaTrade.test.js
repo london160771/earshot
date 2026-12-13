@@ -112,4 +112,42 @@ describe('read-back for tokenized stocks (F14)', () => {
       'I could not check your trade against the biggest pool.',
     ]);
   });
+
+  it("warns about another issuer's thin token and names the listed one", () => {
+    const ondo = {
+      ...RWA,
+      symbol: 'NVDAON',
+      issuer: 'Ondo Finance',
+      listed: false,
+      gapPct: 3.9,
+      gapWarning: true,
+      liquidityUsd: 1628,
+      tradeSharePct: 0.03,
+      risks: ['not_listed', 'liquidity_low'],
+      needsExtraConfirm: true,
+      listedVersion: { name: 'NVIDIA', issuer: 'xStocks', liquidityUsd: 4_100_000 },
+    };
+    const text = buildReadBack({ ...QUOTE, rwa: ondo });
+    expect(text).toMatch(
+      /^Warning: this is not the NVIDIA token Earshot lists, and liquidity is very low\. This needs a third confirmation\./,
+    );
+    expect(text).toContain(
+      'Earshot lists NVIDIA from xStocks, with about 4.1 million dollars of liquidity.',
+    );
+  });
+
+  it('does not compare a token that tracks a different amount', () => {
+    const vnx = {
+      ...RWA,
+      name: 'Gold',
+      symbol: 'VNXAU',
+      issuer: 'VNX',
+      kind: 'commodity',
+      risks: ['not_listed', 'gap_not_comparable'],
+      needsExtraConfirm: true,
+    };
+    expect(assetCheckText(vnx)[0]).toBe(
+      "Gold token VNXAU, issued by VNX. Its price can't be compared with the average tokenized price. It may track a different amount, such as a gram instead of an ounce.",
+    );
+  });
 });

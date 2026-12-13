@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../appContext.js';
 import { RWA_TEXT, gapText, liquidityText, marketNote, priceText } from '../core/rwa/rwaText.js';
 import { TokenIcon } from './TokenIcon.jsx';
 
-function AssetRows({ data, onHear }) {
+const DEFAULT_BUY_USD = '5';
+const BUY_AMOUNT = /^\d+(\.\d+)?$/;
+
+function AssetRows({ data, onHear, onBuy }) {
   return (
     <div
       className="table-scroll"
@@ -11,7 +14,7 @@ function AssetRows({ data, onHear }) {
       aria-label="Stocks and real-world assets table"
       tabIndex={0}
     >
-      <table className="holdings">
+      <table className="holdings rwa-table">
         <caption>Solana tokens, as of {new Date(data.asOf).toLocaleTimeString()}</caption>
         <thead>
           <tr>
@@ -20,11 +23,12 @@ function AssetRows({ data, onHear }) {
             <th scope="col">Against average</th>
             <th scope="col">Liquidity</th>
             <th scope="col">Details</th>
+            <th scope="col">Trade</th>
           </tr>
         </thead>
         <tbody>
           {data.assets.map((a) => (
-            <tr key={a.mint}>
+            <tr key={a.mint} role="row">
               <th scope="row">
                 <span className="token-cell">
                   <TokenIcon token={a} />
@@ -43,6 +47,11 @@ function AssetRows({ data, onHear }) {
                   Hear {a.name}
                 </button>
               </td>
+              <td>
+                <button type="button" onClick={() => onBuy(a)}>
+                  Buy {a.name}
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -52,8 +61,15 @@ function AssetRows({ data, onHear }) {
 }
 
 export function RwaPanel() {
-  const { rwa } = useApp();
+  const { rwa, runCommand, announce } = useApp();
   const { refresh } = rwa;
+  const [amount, setAmount] = useState(DEFAULT_BUY_USD);
+  const buy = (asset) => {
+    const dollars = amount.trim();
+    if (!BUY_AMOUNT.test(dollars) || Number(dollars) <= 0)
+      return announce('Type an amount in dollars first, for example 5.');
+    runCommand(`buy ${dollars} dollars of ${asset.symbol}`);
+  };
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -72,9 +88,23 @@ export function RwaPanel() {
           Hear the list
         </button>
       </div>
+      <div className="chart-form">
+        <label htmlFor="rwa-buy-amount">Amount to buy, in dollars</label>
+        <input
+          id="rwa-buy-amount"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+        <p className="hint">
+          Buy reads the full deal back first. Nothing is sent until you confirm twice.
+        </p>
+      </div>
       {note && <p className="status-note">{note}</p>}
       {rwa.data ? (
-        <AssetRows data={rwa.data} onHear={rwa.hearMint} />
+        <AssetRows data={rwa.data} onHear={rwa.hearMint} onBuy={buy} />
       ) : (
         <p>
           {rwa.status === 'error' ? 'Could not load the list. Try Hear the list.' : RWA_TEXT.empty}

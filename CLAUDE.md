@@ -5,7 +5,7 @@
 
 ## 1. What this is
 
-**Earshot** — an audio-first, blind-first Solana wallet companion: hear your wallet, hear any token's chart, hear market moves, and trade by voice safely.
+**Earshot** — an audio-first, blind-first trading app on Solana: hear and trade tokenized stocks, treasuries, gold and crypto by voice, with every deal read back before you sign. Also: hear your wallet, any token's chart and market moves.
 Tagline: **Hear the market.**
 Hackathon: Long Tail (CoinGecko API × Superteam, Solana) — Consumer Apps track. Official deadline: **16 Dec 2026, 00:59 WAT** (15 Dec 23:59 UTC). **Internal cutoff: 15 Dec 2026, 18:00 WAT.**
 
@@ -45,7 +45,7 @@ npm run check:providers     # Gate 0: calls each provider once, prints pass/fail
 ## 5. Scope
 
 - Feature list and priorities: **PRD §10** and **§26** (F1–F10 + Try-it = P0; F11–F13 = P1).
-- Screens: **PRD §21** (4 screens + `/try`). Endpoints: **PRD §14**. Nothing extra.
+- Screens: **PRD §21** (Listen, Markets, Trade, Car, Settings + `/try` and `/docs`). Endpoints: **PRD §14**. Nothing extra.
 - New ideas go to `ROADMAP.md`, never into the build.
 - One feature that fully works beats two half-features. Build each feature small first, then improve.
 

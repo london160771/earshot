@@ -2,6 +2,7 @@ import { listNames, speakMove, speakUsd, tokenName } from '../summary/speakable.
 
 export const MAX_BRIEF_WORDS = 150;
 const TOP_COUNT = 3;
+const ASSET_COUNT = 2;
 const SAME_USD = 0.01;
 const DAY_FORMAT = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
@@ -18,11 +19,11 @@ export function localDay(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function biggest(items, changeOf) {
+function biggest(items, changeOf, count = TOP_COUNT) {
   return items
     .filter((item) => Number.isFinite(changeOf(item)))
     .sort((a, b) => Math.abs(changeOf(b)) - Math.abs(changeOf(a)))
-    .slice(0, TOP_COUNT);
+    .slice(0, count);
 }
 
 function sinceLast(totalUsd, lastBrief) {
@@ -54,11 +55,22 @@ function streakLine(streak, signedIn) {
   return streak.days === 1 ? 'Day 1 of your streak.' : `Streak: ${streak.days} days in a row.`;
 }
 
-export function buildBrief({ day, wallet, lastBrief, watchMoves, movers, streak, signedIn }) {
+export function buildBrief({
+  day,
+  wallet,
+  lastBrief,
+  watchMoves,
+  movers,
+  assets = [],
+  streak,
+  signedIn,
+}) {
   const lines = [`Your Morning Earful for ${DAY_FORMAT.format(asDate(day))}.`];
   lines.push(...walletLines({ wallet, lastBrief, signedIn }));
   const watched = biggest(watchMoves, (m) => m.change);
   if (watched.length) lines.push(movesLine('Watchlist', watched));
+  const stocks = biggest(assets, (a) => a.change, ASSET_COUNT);
+  if (stocks.length) lines.push(movesLine('Stocks and real-world assets', stocks));
   if (movers === null) lines.push('Market movers are unavailable right now.');
   else {
     const top = biggest(movers, (m) => m.change);

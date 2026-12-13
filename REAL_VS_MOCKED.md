@@ -17,6 +17,7 @@ Stated plainly. The UI banner always shows the mode: **`REAL · SOLANA MAINNET`*
 | Ask your wallet (F12) | Real: wallet and charts from live data; swap answers come from Earshot's own record of swaps it executed, and say so | `client/test/ask*.test.*`, `server/test/history.test.js`; answered live on `/try` on 2026-12-10 |
 | New pool radar (F13) | Real: CoinGecko new pools, shared 60 s cache | Live on `/try` on 2026-12-10 (20 pools, name, liquidity, age); `server/test/newPools.test.js` |
 | Stocks and real-world assets (F14) | Real: CoinGecko RWA, coin and onchain prices, liquidity and pools; Jupiter quotes; shared 60 s cache | Live list and a read-only NVIDIA quote with read-back on `/try` on 2026-12-12; `server/test/rwa*.test.js`, `client/test/rwa*.test.*`; real-money stock token swap not yet run |
+| Markets screen and other-issuer check (Phase 11) | Real: every Solana version CoinGecko lists for the 7 RWA assets is priced live and warned as "not listed" | Live check of Ondo NVIDIA, VNX gold and Securitize NVIDIA on 2026-12-13; `server/test/rwa.test.js` "other issuers" |
 | Try-it mode | Real data, read-only: demo wallet or any pasted address, no signing, pasted address not stored | `/try`; `client/test/listening.test.jsx` |
 | Sign in with Solana | Real: one signed message, no transaction, no fee; sessions in MongoDB | `server/test/auth.test.js`, `server/test/mongoStore.test.js` |
 | Test fixtures | Used only in automated tests, never shown in the app | `server/test/**`, `client/test/**` |

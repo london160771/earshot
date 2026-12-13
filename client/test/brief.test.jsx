@@ -41,6 +41,25 @@ describe('Morning Earful text (F7)', () => {
     expect(wordCount(text)).toBeLessThanOrEqual(MAX_BRIEF_WORDS);
   });
 
+  it('adds the two biggest stock and real-world asset moves', () => {
+    const text = buildBrief({
+      day: '2026-12-10',
+      wallet: null,
+      watchMoves: [],
+      movers: [],
+      assets: [
+        { name: 'NVIDIA', change: 0.8 },
+        { name: 'Gold', change: -1.5 },
+        { name: 'Tesla', change: 0.1 },
+        { name: 'USDY', change: null },
+      ],
+      signedIn: false,
+    });
+    expect(text).toContain(
+      'Stocks and real-world assets: Gold down 1.5 percent and NVIDIA up 0.8 percent.',
+    );
+  });
+
   it('stays honest when data is missing and for visitors', () => {
     const text = buildBrief({
       day: '2026-12-10',

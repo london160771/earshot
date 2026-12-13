@@ -22,6 +22,7 @@ export function useCommandRouter({
   navigate,
   goToListening,
   goToTrading,
+  goToMarkets,
   rate,
   setRate,
 }) {
@@ -102,10 +103,10 @@ export function useCommandRouter({
           goToListening();
           return app.brief.play();
         case 'rwa.list':
-          goToListening();
+          goToMarkets();
           return app.rwa.hearAll();
         case 'rwa.check':
-          goToListening();
+          goToMarkets();
           return app.rwa.hearOne(slots.token);
         case 'car.toggle':
           return navigate(slots.on ? CAR_PATH : LISTEN_PATH);
@@ -142,6 +143,7 @@ export function useCommandRouter({
       navigate,
       goToListening,
       goToTrading,
+      goToMarkets,
       watchCommand,
       changeRate,
     ],

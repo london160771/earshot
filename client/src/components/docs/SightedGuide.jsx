@@ -58,7 +58,8 @@ export function SightedGuide() {
           <li>
             Stocks and real-world assets: tokenized NVIDIA, Tesla, Apple, Alphabet, S&amp;P 500 and
             Nasdaq 100 funds, gold and treasuries, with price against the average tokenized price
-            and liquidity. Press T or say &ldquo;check NVIDIA&rdquo;.
+            and liquidity, on the Markets page with a Buy button per row. Press T or say
+            &ldquo;check NVIDIA&rdquo;.
           </li>
           <li>New pool radar: hear new Solana pools as they appear.</li>
           <li>Share: save a chart&apos;s melody as a sound file and a cover image.</li>
@@ -75,8 +76,10 @@ export function SightedGuide() {
           Stock and real-world asset tokens trade the same way, for example &ldquo;buy 5 dollars of
           NVIDIA&rdquo;. The read-back adds the issuer, the gap to the average tokenized price,
           liquidity and your share of the biggest pool. Thin or off-price tokens need a third
-          confirmation. The average tokenized price is not the stock exchange price, and the US
-          market is closed at night and on weekends, so prices can drift then.
+          confirmation. Another issuer&apos;s version of a listed asset always needs a third
+          confirmation, and Earshot names the version it lists instead. The average tokenized price
+          is not the stock exchange price, and the US market is closed at night and on weekends, so
+          prices can drift then.
         </p>
       </GuideSection>
 

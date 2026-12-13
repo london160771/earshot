@@ -4,7 +4,7 @@
 > Update at the end of every phase, before committing. Only write what was verified.
 > If this file and the repo disagree, the repo wins. Fix this file.
 
-**Last updated:** 2026-12-12 · **By:** Claude (F14 stocks and RWAs) · **Commit:** see build log
+**Last updated:** 2026-12-13 · **By:** Claude (Phase 11 trading repositioning) · **Commit:** see build log
 
 ---
 
@@ -30,12 +30,13 @@
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
 | 9 — P1: F11, F12, F13 | Done | 2026-12-10 | see build log | — |
 | 10 — F14 Stocks and real-world assets | Done (real stock-token swap = manual task #14) | 2026-12-12 | 5f3d01d | — |
+| 11 — Trading repositioning (Markets screen, other-issuer check) | Done (real NVIDIA buy for the video = manual task #14) | 2026-12-13 | see build log | — |
 
 ## 3. Last verification
 
 | Check | Command | Result | Date |
 |---|---|---|---|
-| Full gate | `npm run verify` | Pass (exit 0); 581 tests (server 216, client 365) after F14 | 2026-12-12 |
+| Full gate | `npm run verify` | Pass (exit 0); 594 tests (server 221, client 373) after Phase 11 | 2026-12-13 |
 | Tests | `npm test` | 458 passed (server 177, client 281) | 2026-12-10 |
 | Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
@@ -49,6 +50,7 @@
 ## 4. What works (verified)
 
 - **F14 (Stocks and real-world assets):** curated list of 8 Solana tokens (NVDAx, TSLAx, AAPLx, GOOGLx, SPYx, QQQx, XAUt0, USDY) at `/v1/rwa` and `/v1/rwa/:mint`: live price, average tokenized price (CoinGecko RWA, coin price for USDY), gap %, liquidity, 24h volume, biggest pool, US market open or closed. Panel on Listen and Try it, key T, voice "stocks", "check NVIDIA"; names like "NVIDIA" resolve to the curated mint for charts and trades. Swap read-back adds issuer, gap, liquidity, share of the biggest pool and a market-closed note; gap over 5%, liquidity under $50k, trade over 2% of the pool, or unknown data → warning first and a third confirmation (safety lab #8). Wallet summary names stock and treasury tokens. Verified live on `/try` (12 Dec, Saturday): 8 assets with real data, "check NVIDIA", and a read-only 0.5 USDC → NVDAx quote read back; axe 0 violations, no overflow at 390px.
+- **Phase 11 (Trading repositioning):** one-liner is now "Earshot is an audio-first trading app on Solana. Hear and trade tokenized stocks, treasuries, gold and crypto by voice, with every deal read back before you sign." (PRD §1, README, CLAUDE.md, meta tags, manifest). New Markets screen `/markets` (stock list with Hear and Buy per row, amount box, trade panel; key T and "stocks" go there; card rows under 600px). Try it shows stocks first. Every other Solana version CoinGecko lists for the 7 RWA assets (Ondo, VNX, Securitize, …) is priced live and flagged `not_listed` (third confirm, names the listed version); a unit mismatch over 50% is `gap_not_comparable`, not a gap. Morning Earful adds the two biggest stock moves. Verified live 13 Dec: /markets and /try axe 0 violations, no overflow at 390px; Buy while signed out asks to sign in; Ondo NVIDIA check and 0.5 USDC read-back on /try give the not-listed warning and the xStocks alternative.
 
 - Monorepo (`client/`, `server/`, npm workspaces); `npm run verify` gate.
 - Express 5 API with `GET /health` (`{ ok, providers }`, never returns secrets), CORS locked to `CLIENT_ORIGIN`, structured error envelope for all PRD §11.2 codes, fail-closed error handler.
@@ -120,6 +122,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-13 — Phase 11 done (Trading repositioning).** PRD §1, §2, §5, §6, §15, §16, §18 #8, §21, §22, §23, §24, §25, §27 updated; README, CLAUDE.md, REAL_VS_MOCKED, docs guides, meta and manifest. Client: `screens/MarketsScreen.jsx`, route + nav icon, Buy buttons in `RwaPanel.jsx`, `goToMarkets` in Shell and command router, brief stocks line. Server: `providers/coingeckoRwa.js` loads other issuers' versions via `/rwas/{id}?tokens=true` (1 h cache), `providers/rwaParse.js`, `services/rwaTradeCheck.js` (listed flag, listedVersion). Tests: 594 passed (server 221, client 373); verify exit 0. Manual task #14 is now the video's real NVIDIA buy.
 - **2026-12-12 — Docs for F14.** `/docs` guides (blind and sighted) gained a Stocks and real-world assets section (key T, voice commands, average tokenized price is not the exchange price, US market hours, issuers, the trade warnings and third confirm); README Getting started mentions it; ROADMAP parks an exchange reference price feed and multi-issuer choice. Tests: 582 passed (server 216, client 366); verify exit 0.
 - **2026-12-12 — Phase 10 F14 done (Stocks and real-world assets).** Server: `src/rwaAssets.js`, `core/{rwaRisk,marketHours}.js`, `providers/coingeckoRwa.js`, `routes/rwa.js`, `services/rwaTradeCheck.js`, curated names in token search, `assetKind` on wallet holdings, RWA check in `check:providers` (8/8 mints confirmed by CoinGecko). Client: `core/rwa/rwaText.js`, `core/trade/assetCheck.js` (third confirm via `needsExtraConfirm` in the state machine and fresh-quote check), `hooks/useRwa.js`, `components/RwaPanel.jsx`, parser `rwa` intents, key T, voice examples (also on /docs), wallet summary line. Tests: 581 passed (server 216, client 365); verify exit 0. PRD §10, §11.3, §14, §16, §17, §18 (#8), §21, §27 updated; README and REAL_VS_MOCKED too. Manual task added: #14. Limitation: CoinGecko has no exchange price, so the reference is the average tokenized price and is named that way.
 - **2026-12-12 — Phantom swaps.** Phantom changed the accounts of a live swap, so the exact-bytes check refused it. New `server/src/core/{messageParser,walletChanges,walletChangeText}.js`: swaps and orders accept wallet-added Lighthouse and Compute Budget steps only; signers, blockhash and every quoted step (program, accounts, data) must be unchanged. Tests: `server/test/walletChanges.test.js`. Open: whether Jupiter `/execute` accepts a Phantom-changed RFQ transaction needs one live try.
@@ -170,7 +173,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Done 2026-12-11: live sign-in with a throwaway key wrote a session to Atlas and read it back |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 13 | Phone test: on Android Chrome open https://earshot-sol.vercel.app/settings, press Sign in, pick your wallet, come back, press "Sign the message", approve. On iPhone Safari press Sign in, then "Open in Phantom", and sign in inside Phantom. Also try Add to Home Screen / Install app on both. Tell me what happened | No | Now | Open — ready after this push deploys |
-| 14 | Optional real stock-token swap: on https://earshot-sol.vercel.app/trade, signed in with at least 2 USDC, say or type "buy 2 dollars of NVIDIA", listen, press Enter twice, approve. Tell me the signature it reads out | No | Phase 10 | Open — ready after this push deploys |
+| 14 | Real NVIDIA buy for the demo video (PRD §22 act 3): on https://earshot-sol.vercel.app/trade, signed in with at least 2 USDC, say or type "buy 2 dollars of NVIDIA", listen, press Enter twice, approve. Tell me the signature it reads out | No | Phase 10 | Open — ready after this push deploys |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | Done | Phase 2 | Done 2026-12-10: tier `pro` in the build container, `npm run check:providers` all pass (token OHLCV HTTP 200). Set the same two vars on Render when deploying |
 
 ### Deploy guide (task 7)

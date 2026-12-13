@@ -7,20 +7,25 @@
 
 **Hear the market.**
 
-Earshot is an audio-first Solana wallet companion. Hear your wallet, hear any token's chart as a melody, hear market moves, and trade by voice — safely. Built blind-first, useful for everyone.
+Earshot is an audio-first trading app on Solana. Hear and trade tokenized stocks, treasuries, gold and crypto by voice, with every deal read back before you sign.
+
+Ask "check NVIDIA" and hear its price, how far it is from its average tokenized price, and how much liquidity it has. Say "buy 5 dollars of NVIDIA" and hear the full deal before your wallet opens. You confirm twice, or three times if the token looks thin or off-price. Prices are live from CoinGecko and trades go through Jupiter. Built blind-first, useful for everyone.
 
 > Built for the **Long Tail** hackathon (CoinGecko API × Superteam, Solana) — Consumer Apps track. Every planned feature (P0 and P1) is built, tested and live at [earshot-sol.vercel.app](https://earshot-sol.vercel.app). Real-money swap and limit-order runs are still to be done by the team (see [REAL_VS_MOCKED.md](REAL_VS_MOCKED.md)).
 
-[Live app](https://earshot-sol.vercel.app) · [Try it](https://earshot-sol.vercel.app/try) · [Guides](https://earshot-sol.vercel.app/docs) · [Demo video](#)
+[Live app](https://earshot-sol.vercel.app) · [Markets](https://earshot-sol.vercel.app/markets) · [Try it](https://earshot-sol.vercel.app/try) · [Guides](https://earshot-sol.vercel.app/docs) · [Demo video](#)
 
 ## The problem
 
 Crypto promised money for everyone, then built it for people who can see. Prices are charts, wallets are unlabelled buttons, and every signature is a pop-up you must see to trust. Sighted traders are stuck too — chained to charts all day.
 
+Now stocks, gold and US treasuries trade on Solana around the clock as tokens. They are still charts and pop-ups, and the same stock can have several tokens: on 12 Dec, NVIDIA's xStocks token had about $4 million of liquidity, while Ondo's had about $1,600 and traded nearly 4% above the average.
+
 ## What it does
 
 `LISTEN → UNDERSTAND → DECIDE → HEAR IT BACK → CONFIRM TWICE`
 
+- **Trade the real world (Markets)** — tokenized NVIDIA, Tesla, Apple, Alphabet, S&P 500 and Nasdaq 100 funds, gold and US treasuries (USDY) on Solana, in one place. Hear each one's price against its average tokenized price and its liquidity, then buy by voice or with one button, with the full read-back and two confirmations — three when the token is thin or off-price. Other issuers' versions of the same stock get the same check, and Earshot names the safer one.
 - **Hear your wallet** — a spoken summary of what you hold and how it moved.
 - **Hear a chart** — any Solana token's day, week or month as a short melody, plus a spoken summary.
 - **Sound alerts & Market Radio** — each token you watch has its own sound; hear moves without looking.
@@ -29,7 +34,6 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 - **Morning Earful** — a spoken brief under 60 seconds from live data, with a daily streak.
 - **Share the sound** — save any chart's melody as a WAV plus a cover card image.
 - **Ask your wallet** — fixed questions: best or worst token today or this week, biggest holding, what you swapped today or yesterday.
-- **Stocks and real-world assets** — tokenized NVIDIA, Tesla, Apple, Alphabet, S&P 500 and Nasdaq 100 funds, gold and US treasuries (USDY) on Solana. Hear each one's price against its average tokenized price and its liquidity, then trade by voice ("buy 5 dollars of NVIDIA") with the same read-back and two confirmations, plus a third when the token is thin or off its reference.
 - **New pool radar** — hear new Solana pools (name, liquidity, age) as they appear. No buy button.
 - **Car and gym mode** — one big push-to-talk button.
 - **Guides** — a Docs page with one onboarding guide for blind and screen reader users and one for sighted users.
@@ -38,12 +42,12 @@ Crypto promised money for everyone, then built it for people who can see. Prices
 
 Earshot starts in **screen reader mode**, where it stays silent and your screen reader speaks. If you don't use a screen reader, open **Settings and help** first and choose **Built-in voice mode** so Earshot talks. Chart melodies play in both modes, and every reply is also shown under the command box.
 
-1. Open **Try it** (`/try`) — the demo wallet loads, or paste any Solana wallet address.
-2. Press **W** — hear the wallet.
-3. Press **C**, pick a token, pick **week** — hear the chart.
-4. Press **B** — hear the Morning Earful: wallet, watchlist and today's top Solana movers in under a minute.
-5. Press **S**, type "swap 1 SOL to USDC" — if the wallet holds less, Earshot says so and sends nothing; a smaller amount (or a pasted wallet that can cover it) gives a real Jupiter quote read back in plain words. Press Enter once (it waits), then again (Try it explains that signing needs a connected wallet). Press Escape at any point to cancel.
-6. Press **T** — hear tokenized stocks, gold and treasuries with price against the average tokenized price and liquidity. Type "check NVIDIA" for the biggest pool, or "swap 0.5 USDC to NVIDIA" for a read-back that includes the issuer, the price gap and your share of the pool.
+1. Open **Try it** (`/try`) — the demo wallet loads, and the stocks and real-world assets list is at the top.
+2. Press **T** — hear tokenized stocks, gold and treasuries, each with its price against the average tokenized price and its liquidity. Type "check NVIDIA" to hear its biggest pool.
+3. Type "swap 0.5 USDC to NVIDIA" — a real Jupiter quote read back with the issuer, the price gap, liquidity and your share of the pool. Press Enter once (it waits), then again (Try it explains that signing needs a connected wallet). Escape cancels at any point.
+4. Press **W** — hear the wallet. Press **C**, pick a token, pick **week** — hear the chart.
+5. Press **B** — hear the Morning Earful: wallet, watchlist and today's top Solana movers in under a minute.
+6. Open **Markets** (`/markets`) — the same list with a Buy button per asset, next to the trade panel. Signed in, this is where you buy for real.
 7. Press **M** — car and gym mode: one big button, voice only.
 
 | Hear your wallet | Hear a chart | Safe swap read-back | Car and gym mode |
