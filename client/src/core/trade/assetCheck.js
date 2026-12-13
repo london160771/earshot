@@ -8,6 +8,12 @@ function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+function gapSentence(rwa) {
+  if (rwa.risks.includes('gap_not_comparable')) return `${capitalize(gapText(rwa))}.`;
+  if (rwa.gapPct === null) return `${gapText(rwa)}.`;
+  return `It trades ${gapText(rwa)}.`;
+}
+
 export function needsExtraConfirm(quote) {
   return Boolean(quote?.highPriceImpact || quote?.rwa?.needsExtraConfirm);
 }
@@ -41,9 +47,7 @@ export function assetCheckText(rwa) {
       ? 'Liquidity unknown.'
       : `Liquidity about ${speakLargeUsd(rwa.liquidityUsd)}.`;
   const parts = [
-    rwa.risks.includes('gap_not_comparable')
-      ? `${rwa.name} token ${rwa.symbol ?? ''}, issued by ${rwa.issuer}. ${capitalize(gapText(rwa))}.`
-      : `${rwa.name} token ${rwa.symbol ?? ''}, issued by ${rwa.issuer}. It trades ${gapText(rwa)}.`,
+    `${rwa.name} token${rwa.symbol ? ` ${rwa.symbol}` : ''}, issued by ${rwa.issuer}. ${gapSentence(rwa)}`,
     liquidity,
     shareText(rwa.tradeSharePct),
   ];

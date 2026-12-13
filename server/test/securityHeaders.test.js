@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { sessionCookieOptions } from '../src/auth/session.js';
 import { createTestApp } from './helpers/testApp.js';
 
 describe('security headers', () => {
@@ -17,6 +18,28 @@ describe('security headers', () => {
     expect(profile.headers['cache-control']).toBe('no-store');
     const challenge = await request(app).post('/v1/auth/challenge').send({ wallet: 'bad' });
     expect(challenge.headers['cache-control']).toBe('no-store');
+  });
+
+  it('keeps the session cookie same-site and secure on https', () => {
+    expect(sessionCookieOptions('https://earshot.example')).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+    });
+    expect(sessionCookieOptions('http://localhost:5173')).toMatchObject({
+      secure: false,
+      sameSite: 'lax',
+    });
+  });
+
+  it('answers a broken request body as a client error, not a provider outage', async () => {
+    const { app } = createTestApp();
+    const res = await request(app)
+      .post('/v1/auth/challenge')
+      .set('Content-Type', 'application/json')
+      .send('{"wallet":');
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ code: 'command_not_understood', retryable: false });
   });
 
   it('leaves public market responses cacheable by default', async () => {

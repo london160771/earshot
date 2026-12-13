@@ -125,7 +125,7 @@ export function createCoingeckoRwa({ config, coingecko, fetchImpl = fetch, now =
           map.set(version.mint, { ...version, asset: rwaAssets[i] });
       }
     });
-    if (bodies.some((b) => b.ok)) versionCache.set(VERSIONS_KEY, map);
+    if (bodies.every((b) => b.ok)) versionCache.set(VERSIONS_KEY, map);
     return map;
   }
 

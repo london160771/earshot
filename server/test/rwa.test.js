@@ -300,6 +300,24 @@ describe('other issuers of a listed asset', () => {
     expect(await rwa.isKnown('So11111111111111111111111111111111111111112')).toBe(false);
   });
 
+  it('does not cache an issuer list with a failed asset, so warnings come back', async () => {
+    let failGold = true;
+    const handler = handlerWith();
+    const fake = createFakeFetch((url) =>
+      failGold && url.includes('/rwas/gold?tokens=true') ? jsonResponse({}, 500) : handler(url),
+    );
+    const config = loadConfig({ COINGECKO_API_KEY: 'k', COINGECKO_API_TIER: 'pro' }).coingecko;
+    const rwa = createCoingeckoRwa({
+      config,
+      coingecko: { getMetadata: async () => ({}) },
+      fetchImpl: fake.fetchImpl,
+      now: () => SATURDAY_NOON_NY,
+    });
+    expect(await rwa.isKnown(VNX_GOLD)).toBe(false);
+    failGold = false;
+    expect(await rwa.isKnown(VNX_GOLD)).toBe(true);
+  });
+
   it('caches the issuer list for an hour, shared by all users', async () => {
     const { rwa, calls } = setup();
     await rwa.isKnown(ONDO_NVDA);

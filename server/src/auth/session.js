@@ -24,11 +24,10 @@ export function readCookie(header, name) {
 }
 
 export function sessionCookieOptions(clientOrigin) {
-  const crossSite = clientOrigin.startsWith('https://');
   return {
     httpOnly: true,
-    secure: crossSite,
-    sameSite: crossSite ? 'none' : 'lax',
+    secure: clientOrigin.startsWith('https://'),
+    sameSite: 'lax',
     path: '/',
     maxAge: SESSION_TTL_MS,
   };

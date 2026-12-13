@@ -113,6 +113,13 @@ describe('read-back for tokenized stocks (F14)', () => {
     ]);
   });
 
+  it('reads an unknown average price as a full sentence', () => {
+    expect(assetCheckText({ ...RWA, gapPct: null, risks: ['gap_unknown'] })[0]).toBe(
+      'NVIDIA token NVDAx, issued by xStocks. Average tokenized price unavailable.',
+    );
+    expect(assetCheckText({ ...RWA, symbol: null })[0]).toMatch(/^NVIDIA token, issued by/);
+  });
+
   it("warns about another issuer's thin token and names the listed one", () => {
     const ondo = {
       ...RWA,
