@@ -30,7 +30,7 @@
 | 8 — Polish, audit, docs | Done | 2026-12-10 | see build log | C done |
 | 9 — P1: F11, F12, F13 | Done | 2026-12-10 | see build log | — |
 | 10 — F14 Stocks and real-world assets | Done (real stock-token swap = manual task #14) | 2026-12-12 | 5f3d01d | — |
-| 11 — Trading repositioning (Markets screen, other-issuer check) | Done (real NVIDIA buy for the video = manual task #14) | 2026-12-13 | see build log | — |
+| 11 — Trading repositioning (Markets screen, other-issuer check) | Done (real NVIDIA buy for the video = manual task #14) | 2026-12-13 | 5372d87 | — |
 
 ## 3. Last verification
 
