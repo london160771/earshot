@@ -83,7 +83,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 | Live URL | — (Adesope deploys) |
 | Try-it mode | — |
 | Network | Solana mainnet (planned) |
-| Real swap signature | none yet |
+| Real stock token buy |  (2026-12-14, SOL → NVDAx, confirmed) |
 | Real limit order ID | none yet |
 
 ## 7. Demo recordings (PRD §22)
@@ -174,7 +174,7 @@ Non-blocking tasks the agent collects while it keeps building. Blocking tasks st
 | 11 | Check MongoDB Atlas allows connections from the deploy host (Atlas → Network Access → add the host's IP, or 0.0.0.0/0 for the hackathon), then open `/health` and sign in once | No | Deploy | Done 2026-12-11: live sign-in with a throwaway key wrote a session to Atlas and read it back |
 | 12 | Optional: pick a demo wallet with more tokens (5–10 well-known Solana tokens) for a richer Try-it demo, and update `DEMO_WALLET_ADDRESS` | No | Phase 8 | Open |
 | 13 | Phone test: on Android Chrome open https://earshot-sol.vercel.app/settings, press Sign in, pick your wallet, come back, press "Sign the message", approve. On iPhone Safari press Sign in, then "Open in Phantom", and sign in inside Phantom. Also try Add to Home Screen / Install app on both. Tell me what happened | No | Now | Open — ready after this push deploys |
-| 14 | Real NVIDIA buy for the demo video (PRD §22 act 3): on https://earshot-sol.vercel.app/trade, signed in with at least 2 USDC, say or type "buy 2 dollars of NVIDIA", listen, press Enter twice, approve. Tell me the signature it reads out | No | Phase 10 | Open — ready after this push deploys |
+| 14 | Real NVIDIA buy for the demo video (PRD §22 act 3): on https://earshot-sol.vercel.app/trade, signed in with at least 2 USDC, say or type "buy 2 dollars of NVIDIA", listen, press Enter twice, approve. Tell me the signature it reads out | No | Phase 10 | Done 2026-12-14 (rehearsal): , 0.00775 NVDAx bought with SOL; the video take is still to record |
 | 10 | Swap the CoinGecko demo key for the hackathon Pro key (`COINGECKO_API_TIER=pro`) — unlocks token OHLCV | Done | Phase 2 | Done 2026-12-10: tier `pro` in the build container, `npm run check:providers` all pass (token OHLCV HTTP 200). Set the same two vars on Render when deploying |
 
 ### Deploy guide (task 7)
