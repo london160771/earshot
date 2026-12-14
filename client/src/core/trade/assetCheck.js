@@ -9,9 +9,9 @@ function capitalize(text) {
 }
 
 function gapSentence(rwa) {
-  if (rwa.risks.includes('gap_not_comparable')) return `${capitalize(gapText(rwa))}.`;
-  if (rwa.gapPct === null) return `${gapText(rwa)}.`;
-  return `It trades ${gapText(rwa)}.`;
+  if (rwa.risks.includes('gap_not_comparable')) return `. ${capitalize(gapText(rwa))}.`;
+  if (rwa.gapPct === null) return `. ${gapText(rwa)}.`;
+  return `, ${gapText(rwa)}.`;
 }
 
 export function needsExtraConfirm(quote) {
@@ -19,9 +19,9 @@ export function needsExtraConfirm(quote) {
 }
 
 function shareText(sharePct) {
-  if (sharePct === null) return 'I could not check your trade against the biggest pool.';
-  if (sharePct < SMALL_SHARE_PCT) return 'Your trade is under 0.1 percent of the biggest pool.';
-  return `Your trade is ${Math.round(sharePct * SHARE_DECIMALS) / SHARE_DECIMALS} percent of the biggest pool.`;
+  if (sharePct === null) return 'your share of the biggest pool unknown';
+  if (sharePct < SMALL_SHARE_PCT) return 'your trade under 0.1 percent of the biggest pool';
+  return `your trade ${Math.round(sharePct * SHARE_DECIMALS) / SHARE_DECIMALS} percent of the biggest pool`;
 }
 
 export function assetWarning(rwa) {
@@ -44,16 +44,15 @@ export function assetCheckText(rwa) {
   if (!rwa) return [];
   const liquidity =
     rwa.liquidityUsd === null
-      ? 'Liquidity unknown.'
-      : `Liquidity about ${speakLargeUsd(rwa.liquidityUsd)}.`;
+      ? 'Liquidity unknown'
+      : `Liquidity about ${speakLargeUsd(rwa.liquidityUsd)}`;
   const parts = [
-    `${rwa.name} token${rwa.symbol ? ` ${rwa.symbol}` : ''} by ${rwa.issuer}. ${gapSentence(rwa)}`,
-    liquidity,
-    shareText(rwa.tradeSharePct),
+    `${rwa.name} token${rwa.symbol ? ` ${rwa.symbol}` : ''} by ${rwa.issuer}${gapSentence(rwa)}`,
+    `${liquidity}, ${shareText(rwa.tradeSharePct)}.`,
   ];
   const safer = saferText(rwa.listedVersion);
   if (safer) parts.push(safer);
   if (rwa.usMarketOpen === false && MARKET_KINDS.has(rwa.kind))
-    parts.push('US market closed, so the price can drift.');
+    parts.push('US market closed, price can drift.');
   return parts;
 }

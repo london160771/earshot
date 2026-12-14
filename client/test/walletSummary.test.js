@@ -115,6 +115,8 @@ describe('speakable helpers', () => {
     [0.001, 'less than 1 cent'],
     [0.01, '1 cent'],
     [0.39, '39 cents'],
+    [0.994, '99 cents'],
+    [0.996, '$1.00'],
     [12.345, '$12.35'],
     [1234.5, '$1,235'],
   ])('speakUsd(%s) → %s', (value, text) => expect(speakUsd(value)).toBe(text));

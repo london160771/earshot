@@ -20,6 +20,7 @@ import {
 export const QUOTE_TTL_MS = 30 * 1000;
 export const EXECUTE_WINDOW_MS = 120 * 1000;
 const MAX_PENDING = 5000;
+const MS_PER_SECOND = 1000;
 const EXPIRED_CODES = new Set([-1, -1005, -2003]);
 const UNCONFIRMED = Object.freeze({
   message: 'I could not confirm whether the swap landed.',
@@ -187,8 +188,9 @@ export function createSwapService({
         return { ...landed, historySaved: await storeQuietly(store.swaps.add(record)) };
       }
       if (EXPIRED_CODES.has(result.code)) {
+        const seconds = Math.round((now() - entry.createdAt) / MS_PER_SECOND);
         throw new EarshotError('quote_expired', {
-          message: 'The quote expired before the swap landed. Nothing was swapped.',
+          message: `The quote expired before the swap landed. Nothing was swapped. Jupiter code ${result.code}, ${seconds} seconds after the quote.`,
           nextAction: 'Start the swap again.',
         });
       }

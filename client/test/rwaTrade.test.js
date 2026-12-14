@@ -68,7 +68,7 @@ describe('read-back for tokenized stocks (F14)', () => {
   it('adds issuer, reference gap, liquidity, pool share and the closed market', () => {
     const text = buildReadBack(QUOTE);
     expect(text).toMatch(
-      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx by xStocks\. It trades 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars\. Your trade is under 0\.1 percent of the biggest pool\. US market closed, so the price can drift\. /,
+      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx by xStocks, 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars, your trade under 0\.1 percent of the biggest pool\. US market closed, price can drift\. /,
     );
     expect(text).not.toContain('Warning');
   });
@@ -107,9 +107,8 @@ describe('read-back for tokenized stocks (F14)', () => {
 
   it('says when the pool share could not be checked', () => {
     expect(assetCheckText({ ...RWA, tradeSharePct: null, kind: 'treasury' })).toEqual([
-      'NVIDIA token NVDAx by xStocks. It trades 0.3 percent above the average tokenized price.',
-      'Liquidity about 4 million dollars.',
-      'I could not check your trade against the biggest pool.',
+      'NVIDIA token NVDAx by xStocks, 0.3 percent above the average tokenized price.',
+      'Liquidity about 4 million dollars, your share of the biggest pool unknown.',
     ]);
   });
 

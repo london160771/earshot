@@ -28,10 +28,8 @@ const usdWhole = new Intl.NumberFormat('en-US', {
 
 export function speakUsd(value) {
   if (value < MIN_SPOKEN_USD) return 'less than 1 cent';
-  if (value < ONE_DOLLAR) {
-    const cents = Math.round(value * CENTS_PER_DOLLAR);
-    return cents === 1 ? '1 cent' : `${cents} cents`;
-  }
+  const cents = Math.round(value * CENTS_PER_DOLLAR);
+  if (cents < CENTS_PER_DOLLAR) return cents === 1 ? '1 cent' : `${cents} cents`;
   return value >= LARGE_AMOUNT ? usdWhole.format(value) : usdWithCents.format(value);
 }
 

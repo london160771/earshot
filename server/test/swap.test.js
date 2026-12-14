@@ -252,5 +252,6 @@ describe('POST /v1/swap/execute', () => {
     const { agent } = await quoted({ jupiter });
     const res = await agent.post('/v1/swap/execute').send(signed());
     expect(res.body.code).toBe('quote_expired');
+    expect(res.body.message).toMatch(/Jupiter code -1005, \d+ seconds after the quote\.$/);
   });
 });
