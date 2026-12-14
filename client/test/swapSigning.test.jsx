@@ -153,7 +153,7 @@ describe('signed-in swap (F6, INV-2)', () => {
     await confirm();
     await confirm();
     expect(fake.signTransaction).not.toHaveBeenCalled();
-    expect(heard()).toContain('The price moved since you heard it. Here is the new quote.');
+    expect(heard()).toContain('Price moved. New quote:');
     expect(screen.getByText(/You get at least/).nextSibling.textContent).toContain('14.7');
     await confirm();
     await confirm();

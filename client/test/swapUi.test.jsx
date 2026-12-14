@@ -130,7 +130,7 @@ describe('safe swap in Try it mode (PRD §18 safety lab)', () => {
     await typeCommand(user, 'swap 0.1 SOL to USDC');
     clock.now += 2000;
     await pressEnter();
-    expect(heard()).toContain('Press Enter again, or say confirm again, to go ahead.');
+    expect(heard()).toContain('Confirm once more to go ahead.');
     expect(screen.getByRole('button', { name: 'Confirm (2 of 2)' })).toBeTruthy();
     clock.now += 2000;
     await pressEnter();

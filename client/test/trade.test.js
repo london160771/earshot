@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { amountInBaseUnits, spendable } from '../src/core/trade/amountIn.js';
 import { KNOWN_TOKENS, MIN_CONFIRM_GAP_MS, QUOTE_TTL_MS } from '../src/core/trade/config.js';
-import { buildReadBack, buildResult, confirmPrompt } from '../src/core/trade/readBack.js';
+import {
+  buildReadBack,
+  buildResult,
+  confirmPrompt,
+  exactAmounts,
+} from '../src/core/trade/readBack.js';
 import {
   IllegalTransitionError,
   TRADE_STATES as S,
@@ -118,7 +123,7 @@ describe('trade state machine (PRD §11.1, INV-2)', () => {
   it('safety lab 2: one confirmation never reaches signing', () => {
     const t = confirmAt(readBackTrade(), T0 + 1000);
     expect(t.state).toBe(S.CONFIRM_1);
-    expect(confirmPrompt(t.outcome)).toBe('Press Enter again, or say confirm again, to go ahead.');
+    expect(confirmPrompt(t.outcome)).toBe('Confirm once more to go ahead.');
     expect(() => transition(t, { type: 'SIGN', now: T0 + 1001 })).toThrow(IllegalTransitionError);
   });
 
@@ -186,9 +191,27 @@ describe('trade state machine (PRD §11.1, INV-2)', () => {
 });
 
 describe('read-back text', () => {
-  it('states amount in, USD value, amount out, minimum, slippage, impact and fees', () => {
+  it('states amount in, USD value, amount out, minimum, slippage, impact and fee', () => {
     expect(buildReadBack(QUOTE)).toBe(
-      'Swap 1 SOL, worth about $150.31, for about 150.25 USDC. Slippage up to 0.43 percent. Minimum you get: 149.6 USDC. Price impact 0.07 percent. Jupiter fee 0.02 percent. Network fee about 0.00000958 SOL. Press Enter or say confirm, twice, to go ahead. Press Escape or say cancel to stop.',
+      'Swap 1 SOL, worth about $150.31, for about 150.25 USDC. At least 149.6 USDC, slippage 0.43 percent. Price impact 0.07 percent, Jupiter fee 0.02 percent. Say confirm or press Enter, twice. Escape cancels.',
+    );
+  });
+
+  it('keeps the spoken read-back short enough to finish well inside the quote life', () => {
+    const words = buildReadBack({
+      ...QUOTE,
+      slippageBps: 0,
+      guaranteedPrice: true,
+      minAmountOut: QUOTE.amountOut,
+    });
+    expect(words.split(' ').length).toBeLessThanOrEqual(30);
+  });
+
+  it('shows the network fee on screen instead of speaking it', () => {
+    expect(buildReadBack(QUOTE)).not.toContain('Network fee');
+    expect(exactAmounts(QUOTE).networkFee).toBe('0.000009581 SOL');
+    expect(exactAmounts({ ...QUOTE, networkFeeLamports: null }).networkFee).toBe(
+      'set when a wallet is connected',
     );
   });
 
@@ -204,8 +227,7 @@ describe('read-back text', () => {
       /^Warning: price impact is over 5 percent\. This needs a third confirmation\./,
     );
     expect(text).toContain('value unavailable');
-    expect(text).toContain('Price impact unknown.');
-    expect(text).toContain('Network fee is set when a wallet is connected.');
+    expect(text).toContain('Price impact unknown, Jupiter fee');
     expect(buildReadBack({ ...QUOTE, readOnly: true, slippageBps: 0 })).toContain(
       'Slippage is set when a wallet is connected.',
     );
@@ -213,8 +235,17 @@ describe('read-back text', () => {
 
   it('says a market maker fixed price has no slippage instead of 0 percent', () => {
     const text = buildReadBack({ ...QUOTE, slippageBps: 0, guaranteedPrice: true });
-    expect(text).toContain('Fixed price from a market maker, so no slippage. You get at least');
-    expect(text).not.toContain('Slippage up to 0 percent');
+    expect(text).toContain('At least 149.6 USDC, fixed price.');
+    expect(text).not.toContain('slippage 0 percent');
+    const exact = buildReadBack({
+      ...QUOTE,
+      slippageBps: 0,
+      guaranteedPrice: true,
+      minAmountOut: QUOTE.amountOut,
+    });
+    expect(exact).toMatch(
+      /^Swap 1 SOL, worth about \$150\.31, for at least 150\.25 USDC, fixed price\. Price impact/,
+    );
   });
 
   it('announces the result with the received amount and a short signature', () => {

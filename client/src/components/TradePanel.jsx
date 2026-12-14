@@ -29,6 +29,8 @@ function QuoteDetails({ quote }) {
         <dd>{exact.amountOut}</dd>
         <dt>You get at least</dt>
         <dd>{exact.minAmountOut}</dd>
+        <dt>Network fee</dt>
+        <dd>{exact.networkFee}</dd>
       </dl>
     </>
   );

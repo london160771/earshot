@@ -68,14 +68,14 @@ describe('read-back for tokenized stocks (F14)', () => {
   it('adds issuer, reference gap, liquidity, pool share and the closed market', () => {
     const text = buildReadBack(QUOTE);
     expect(text).toMatch(
-      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx, issued by xStocks\. It trades 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars\. Your trade is under 0\.1 percent of the biggest pool\. The US stock market is closed now, so the price can drift\. /,
+      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx by xStocks\. It trades 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars\. Your trade is under 0\.1 percent of the biggest pool\. US market closed, so the price can drift\. /,
     );
     expect(text).not.toContain('Warning');
   });
 
   it('leaves ordinary swaps unchanged', () => {
     expect(assetCheckText(null)).toEqual([]);
-    expect(buildReadBack({ ...QUOTE, rwa: null })).not.toContain('issued by');
+    expect(buildReadBack({ ...QUOTE, rwa: null })).not.toContain('by xStocks');
   });
 
   it('safety lab 8: a thin, off-reference token is warned about first and needs a third confirm', () => {
@@ -107,7 +107,7 @@ describe('read-back for tokenized stocks (F14)', () => {
 
   it('says when the pool share could not be checked', () => {
     expect(assetCheckText({ ...RWA, tradeSharePct: null, kind: 'treasury' })).toEqual([
-      'NVIDIA token NVDAx, issued by xStocks. It trades 0.3 percent above the average tokenized price.',
+      'NVIDIA token NVDAx by xStocks. It trades 0.3 percent above the average tokenized price.',
       'Liquidity about 4 million dollars.',
       'I could not check your trade against the biggest pool.',
     ]);
@@ -115,9 +115,9 @@ describe('read-back for tokenized stocks (F14)', () => {
 
   it('reads an unknown average price as a full sentence', () => {
     expect(assetCheckText({ ...RWA, gapPct: null, risks: ['gap_unknown'] })[0]).toBe(
-      'NVIDIA token NVDAx, issued by xStocks. Average tokenized price unavailable.',
+      'NVIDIA token NVDAx by xStocks. Average tokenized price unavailable.',
     );
-    expect(assetCheckText({ ...RWA, symbol: null })[0]).toMatch(/^NVIDIA token, issued by/);
+    expect(assetCheckText({ ...RWA, symbol: null })[0]).toMatch(/^NVIDIA token by/);
   });
 
   it("warns about another issuer's thin token and names the listed one", () => {
@@ -154,7 +154,7 @@ describe('read-back for tokenized stocks (F14)', () => {
       needsExtraConfirm: true,
     };
     expect(assetCheckText(vnx)[0]).toBe(
-      "Gold token VNXAU, issued by VNX. Its price can't be compared with the average tokenized price. It may track a different amount, such as a gram instead of an ounce.",
+      "Gold token VNXAU by VNX. Its price can't be compared with the average tokenized price. It may track a different amount, such as a gram instead of an ounce.",
     );
   });
 });

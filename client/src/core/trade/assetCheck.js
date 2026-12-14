@@ -47,13 +47,13 @@ export function assetCheckText(rwa) {
       ? 'Liquidity unknown.'
       : `Liquidity about ${speakLargeUsd(rwa.liquidityUsd)}.`;
   const parts = [
-    `${rwa.name} token${rwa.symbol ? ` ${rwa.symbol}` : ''}, issued by ${rwa.issuer}. ${gapSentence(rwa)}`,
+    `${rwa.name} token${rwa.symbol ? ` ${rwa.symbol}` : ''} by ${rwa.issuer}. ${gapSentence(rwa)}`,
     liquidity,
     shareText(rwa.tradeSharePct),
   ];
   const safer = saferText(rwa.listedVersion);
   if (safer) parts.push(safer);
   if (rwa.usMarketOpen === false && MARKET_KINDS.has(rwa.kind))
-    parts.push('The US stock market is closed now, so the price can drift.');
+    parts.push('US market closed, so the price can drift.');
   return parts;
 }

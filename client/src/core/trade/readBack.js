@@ -28,36 +28,46 @@ export function exactAmounts(quote) {
     amountIn: `${formatUnits(quote.amountIn, quote.tokenIn.decimals)} ${tokenName(quote.tokenIn)}`,
     amountOut: `${formatUnits(quote.amountOut, quote.tokenOut.decimals)} ${tokenName(quote.tokenOut)}`,
     minAmountOut: `${formatUnits(quote.minAmountOut, quote.tokenOut.decimals)} ${tokenName(quote.tokenOut)}`,
+    networkFee:
+      quote.networkFeeLamports === null
+        ? 'set when a wallet is connected'
+        : `${formatUnits(quote.networkFeeLamports, SOL_DECIMALS)} SOL`,
   };
 }
 
-function slippageSentence(quote) {
+export const CONFIRM_TAIL = 'Say confirm or press Enter, twice. Escape cancels.';
+
+function dealSentence(quote) {
+  const worth =
+    quote.inValueUsd === null ? 'value unavailable' : `worth about ${speakUsd(quote.inValueUsd)}`;
+  const swapIn = `Swap ${spokenTokens(quote.amountIn, quote.tokenIn)}, ${worth}`;
+  const minimum = spokenTokens(quote.minAmountOut, quote.tokenOut);
+  if (quote.guaranteedPrice && quote.minAmountOut === quote.amountOut) {
+    return `${swapIn}, for at least ${minimum}, fixed price.`;
+  }
+  return `${swapIn}, for ${spokenTokens(quote.amountOut, quote.tokenOut, { estimate: true })}.`;
+}
+
+function minimumSentence(quote) {
+  const minimum = spokenTokens(quote.minAmountOut, quote.tokenOut);
   if (quote.guaranteedPrice) {
-    return `Fixed price from a market maker, so no slippage. You get at least ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
+    return quote.minAmountOut === quote.amountOut ? null : `At least ${minimum}, fixed price.`;
   }
   if (quote.readOnly && !quote.slippageBps) return 'Slippage is set when a wallet is connected.';
-  return `Slippage up to ${bps(quote.slippageBps)}. Minimum you get: ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
+  return `At least ${minimum}, slippage ${bps(quote.slippageBps)}.`;
 }
 
 export function buildReadBack(quote) {
-  const worth =
-    quote.inValueUsd === null ? 'value unavailable' : `worth about ${speakUsd(quote.inValueUsd)}`;
   const impact =
     quote.priceImpactPct === null
-      ? 'Price impact unknown.'
-      : `Price impact ${percent(quote.priceImpactPct)}.`;
-  const network =
-    quote.networkFeeLamports === null
-      ? 'Network fee is set when a wallet is connected.'
-      : `Network fee about ${speakAmount(formatUnits(quote.networkFeeLamports, SOL_DECIMALS))} SOL.`;
+      ? 'Price impact unknown'
+      : `Price impact ${percent(quote.priceImpactPct)}`;
   const parts = [
-    `Swap ${spokenTokens(quote.amountIn, quote.tokenIn)}, ${worth}, for ${spokenTokens(quote.amountOut, quote.tokenOut, { estimate: true })}.`,
-    slippageSentence(quote),
-    impact,
-    `Jupiter fee ${bps(quote.feeBps)}.`,
-    network,
-  ];
-  parts.splice(1, 0, ...assetCheckText(quote.rwa));
+    dealSentence(quote),
+    ...assetCheckText(quote.rwa),
+    minimumSentence(quote),
+    `${impact}, Jupiter fee ${bps(quote.feeBps)}.`,
+  ].filter(Boolean);
   const warning = assetWarning(quote.rwa);
   if (warning) parts.unshift(warning);
   if (quote.highPriceImpact) {
@@ -65,13 +75,12 @@ export function buildReadBack(quote) {
       `Warning: price impact is over ${HIGH_PRICE_IMPACT_PCT} percent. This needs a third confirmation.`,
     );
   }
-  parts.push('Press Enter or say confirm, twice, to go ahead. Press Escape or say cancel to stop.');
+  parts.push(CONFIRM_TAIL);
   return parts.join(' ');
 }
 
 export function confirmPrompt(outcome, quote = null) {
-  if (outcome === 'again' || outcome === 'ignored')
-    return 'Press Enter again, or say confirm again, to go ahead.';
+  if (outcome === 'again' || outcome === 'ignored') return 'Confirm once more to go ahead.';
   if (outcome === 'impact' && quote && !quote.highPriceImpact)
     return 'This trade has a warning. Confirm a third time to go ahead, or cancel.';
   if (outcome === 'impact')
@@ -81,13 +90,12 @@ export function confirmPrompt(outcome, quote = null) {
 
 export const READ_ONLY_END =
   'That was a real quote, but this is Try it mode, so nothing can be signed. Nothing was sent. Sign in with your wallet on the Trade screen to swap.';
-export const SIGNING_NOW =
-  'Confirmed twice. Opening your wallet to sign. Nothing is sent until you approve it there.';
+export const SIGNING_NOW = 'Opening your wallet. Nothing is sent until you approve.';
 export const EXPIRED_REQUOTE = 'The quote is older than 30 seconds. Getting a new quote.';
-export const PRICE_MOVED = 'The price moved since you heard it. Here is the new quote.';
+export const PRICE_MOVED = 'Price moved. New quote:';
 
 export function freshPriceText(quote) {
-  return `Fresh price checked: at least ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
+  return `Fresh price: at least ${spokenTokens(quote.minAmountOut, quote.tokenOut)}.`;
 }
 
 export function shortSignature(signature) {
