@@ -18,6 +18,12 @@ export function needsExtraConfirm(quote) {
   return Boolean(quote?.highPriceImpact || quote?.rwa?.needsExtraConfirm);
 }
 
+function shareValue(sharePct) {
+  if (sharePct === null) return 'Unknown';
+  if (sharePct < SMALL_SHARE_PCT) return 'Under 0.1 percent';
+  return `${Math.round(sharePct * SHARE_DECIMALS) / SHARE_DECIMALS} percent`;
+}
+
 function shareText(sharePct) {
   if (sharePct === null) return 'your share of the biggest pool unknown';
   if (sharePct < SMALL_SHARE_PCT) return 'your trade under 0.1 percent of the biggest pool';
@@ -40,8 +46,25 @@ export function assetWarning(rwa) {
   return `Warning: ${reasons.join(', and ')}. This needs a third confirmation.`;
 }
 
+function healthyText(rwa) {
+  const price = rwa.gapWarning ? gapText(rwa) : 'fair price';
+  const parts = [`${rwa.name} by ${rwa.issuer}, ${price}, enough liquidity.`];
+  if (rwa.usMarketOpen === false && MARKET_KINDS.has(rwa.kind)) parts.push('US market closed.');
+  return parts;
+}
+
+export function assetDetails(rwa) {
+  if (!rwa) return [];
+  return [
+    ['Price vs average', capitalize(gapText(rwa))],
+    ['Liquidity', rwa.liquidityUsd === null ? 'Unknown' : speakLargeUsd(rwa.liquidityUsd)],
+    ['Share of biggest pool', shareValue(rwa.tradeSharePct)],
+  ];
+}
+
 export function assetCheckText(rwa) {
   if (!rwa) return [];
+  if (!rwa.needsExtraConfirm) return healthyText(rwa);
   const liquidity =
     rwa.liquidityUsd === null
       ? 'Liquidity unknown'

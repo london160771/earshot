@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assetCheckText, needsExtraConfirm } from '../src/core/trade/assetCheck.js';
+import { assetCheckText, assetDetails, needsExtraConfirm } from '../src/core/trade/assetCheck.js';
 import { KNOWN_TOKENS, MIN_CONFIRM_GAP_MS } from '../src/core/trade/config.js';
 import { buildReadBack, confirmPrompt } from '../src/core/trade/readBack.js';
 import { freshQuoteMatches } from '../src/core/trade/refresh.js';
@@ -65,12 +65,34 @@ function confirmed(quote, presses) {
 }
 
 describe('read-back for tokenized stocks (F14)', () => {
-  it('adds issuer, reference gap, liquidity, pool share and the closed market', () => {
+  it('sums up a healthy stock in one short line and names the closed market', () => {
     const text = buildReadBack(QUOTE);
     expect(text).toMatch(
-      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA token NVDAx by xStocks, 0\.3 percent above the average tokenized price\. Liquidity about 4 million dollars, your trade under 0\.1 percent of the biggest pool\. US market closed, price can drift\. /,
+      /^Swap 5 USDC, worth about \$5\.00, for about 0\.0389 NVDAx\. NVIDIA by xStocks, fair price, enough liquidity\. US market closed\. At least /,
     );
     expect(text).not.toContain('Warning');
+    expect(text.split(' ').length).toBeLessThanOrEqual(45);
+  });
+
+  it('names a 2 to 5 percent gap even when the stock is otherwise healthy', () => {
+    expect(assetCheckText({ ...RWA, gapPct: 3.1, gapWarning: true })[0]).toBe(
+      'NVIDIA by xStocks, 3.1 percent above the average tokenized price, enough liquidity.',
+    );
+  });
+
+  it('shows the full stock checks on screen', () => {
+    expect(assetDetails(RWA)).toEqual([
+      ['Price vs average', '0.3 percent above the average tokenized price'],
+      ['Liquidity', '4 million dollars'],
+      ['Share of biggest pool', 'Under 0.1 percent'],
+    ]);
+    expect(assetDetails(null)).toEqual([]);
+  });
+
+  it('reads every check in full when something is wrong', () => {
+    const text = buildReadBack({ ...QUOTE, rwa: thin });
+    expect(text).toContain('Liquidity about');
+    expect(text).toContain('of the biggest pool');
   });
 
   it('leaves ordinary swaps unchanged', () => {
@@ -106,17 +128,27 @@ describe('read-back for tokenized stocks (F14)', () => {
   });
 
   it('says when the pool share could not be checked', () => {
-    expect(assetCheckText({ ...RWA, tradeSharePct: null, kind: 'treasury' })).toEqual([
+    expect(
+      assetCheckText({
+        ...RWA,
+        tradeSharePct: null,
+        kind: 'treasury',
+        risks: ['trade_share_unknown'],
+        needsExtraConfirm: true,
+      }),
+    ).toEqual([
       'NVIDIA token NVDAx by xStocks, 0.3 percent above the average tokenized price.',
       'Liquidity about 4 million dollars, your share of the biggest pool unknown.',
     ]);
   });
 
   it('reads an unknown average price as a full sentence', () => {
-    expect(assetCheckText({ ...RWA, gapPct: null, risks: ['gap_unknown'] })[0]).toBe(
-      'NVIDIA token NVDAx by xStocks. Average tokenized price unavailable.',
+    expect(
+      assetCheckText({ ...RWA, gapPct: null, risks: ['gap_unknown'], needsExtraConfirm: true })[0],
+    ).toBe('NVIDIA token NVDAx by xStocks. Average tokenized price unavailable.');
+    expect(assetCheckText({ ...RWA, symbol: null, needsExtraConfirm: true })[0]).toMatch(
+      /^NVIDIA token by/,
     );
-    expect(assetCheckText({ ...RWA, symbol: null })[0]).toMatch(/^NVIDIA token by/);
   });
 
   it("warns about another issuer's thin token and names the listed one", () => {

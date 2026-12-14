@@ -74,12 +74,13 @@ export function SightedGuide() {
         </p>
         <p>
           Stock and real-world asset tokens trade the same way, for example &ldquo;buy 5 dollars of
-          NVIDIA&rdquo;. The read-back adds the issuer, the gap to the average tokenized price,
-          liquidity and your share of the biggest pool. Thin or off-price tokens need a third
-          confirmation. Another issuer&apos;s version of a listed asset always needs a third
-          confirmation, and Earshot names the version it lists instead. The average tokenized price
-          is not the stock exchange price, and the US market is closed at night and on weekends, so
-          prices can drift then.
+          NVIDIA&rdquo;. The read-back names the issuer and, when every check passes, says
+          &ldquo;fair price, enough liquidity&rdquo;; the gap to the average tokenized price,
+          liquidity and your share of the biggest pool are shown on screen and read in full whenever
+          one of them is a problem. Thin or off-price tokens need a third confirmation. Another
+          issuer&apos;s version of a listed asset always needs a third confirmation, and Earshot
+          names the version it lists instead. The average tokenized price is not the stock exchange
+          price, and the US market is closed at night and on weekends, so prices can drift then.
         </p>
       </GuideSection>
 

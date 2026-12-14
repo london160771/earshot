@@ -36,7 +36,7 @@
 
 | Check | Command | Result | Date |
 |---|---|---|---|
-| Full gate | `npm run verify` | Pass (exit 0); 602 tests (server 224, client 378) after the stock read-back and expiry fixes | 2026-12-14 |
+| Full gate | `npm run verify` | Pass (exit 0); 605 tests (server 224, client 381) after the short stock read-back | 2026-12-14 |
 | Tests | `npm test` | 458 passed (server 177, client 281) | 2026-12-10 |
 | Clean clone | fresh `git clone` + `npm ci` + `npm run verify`, no `.env` | Pass (exit 0, 412 passed) | 2026-12-10 |
 | Lint | `npm run lint` | 0 errors, 0 warnings; Prettier clean | 2026-12-10 |
@@ -122,6 +122,7 @@ See `REAL_VS_MOCKED.md`. Everything uses live data; no mocks in the app. Not yet
 
 Newest first.
 
+- **2026-12-14 — Fix: short stock read-back.** `core/trade/assetCheck.js` (healthy stock → "NAME by ISSUER, fair price, enough liquidity."; full checks only when a risk exists; `assetDetails` rows), `components/TradePanel.jsx` (gap, liquidity, pool share rows), Sighted guide, PRD FR-RWA-002 + §16. Live check: Vercel production was already on 3ae0d01 at 13:59 UTC; the old text seen at 14:02 was the cached app (service worker), so reload twice. 605 tests pass.
 - **2026-12-14 — Fix: "100 cents", stock read-back length, expiry detail.** `core/summary/speakable.js` (99.5 cents+ → "$1.00"), `core/trade/assetCheck.js` (shorter stock lines), `server/src/services/swapService.js` (expired message names Jupiter code and seconds since the quote). Cause of the two expired NVDAx buys not yet proven (see PRD §16); the next failure will show the code. `npm run verify` exit 0, 602 tests (server 224, client 378).
 - **2026-12-14 — Fix: shorter swap read-backs.** `core/trade/readBack.js`, `core/trade/assetCheck.js`, `components/TradePanel.jsx` (network fee row). Spoken RFQ read-back 63 → 31 words; confirm prompt, "fresh price" and "opening your wallet" lines shortened. PRD §16 logged. `npm run verify` exit 0, 600 tests (server 224, client 376). Limit order read-backs unchanged.
 - **2026-12-13 — Security + quality review of Phase 11 (pre-demo freeze).** Reviewed auth, sessions, CORS, cross-site writes, rate limits, swap/order money path (wallet-change check, pending quotes, INV-2 state machine), private routes (INV-10), image allowlist, secrets, npm audit (0), and the Phase 11 Markets / issuer check / brief code. Fixed: (1) session cookie now `SameSite=Lax` (open item from 2026-12-11); (2) a broken JSON body answered `provider_unavailable` 503 instead of a 400 client error; (3) other-issuer list was cached for an hour even when one CoinGecko call failed, so e.g. the Ondo NVIDIA warning could vanish for an hour; now only a complete list is cached; (4) trade read-back said "It trades Average tokenized price unavailable" when the average was unknown. Files: `server/src/{auth/session.js,middleware/errorHandler.js,providers/coingeckoRwa.js}`, `client/src/core/trade/assetCheck.js`, tests in `server/test/{securityHeaders,rwa}.test.js`, `client/test/rwaTrade.test.js`. Tests: 598 passed (server 224, client 374); verify exit 0. PRD §16: 1 entry. Not changed (noted only): if CoinGecko's issuer lists are fully down, another issuer's token trades without the issuer warning (still two confirms).

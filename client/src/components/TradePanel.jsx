@@ -1,4 +1,5 @@
-import { needsExtraConfirm } from '../core/trade/assetCheck.js';
+import { Fragment } from 'react';
+import { assetDetails, needsExtraConfirm } from '../core/trade/assetCheck.js';
 import { useApp } from '../appContext.js';
 import { exactAmounts, shortSignature } from '../core/trade/readBack.js';
 import { TRADE_STATES } from '../core/trade/stateMachine.js';
@@ -31,6 +32,12 @@ function QuoteDetails({ quote }) {
         <dd>{exact.minAmountOut}</dd>
         <dt>Network fee</dt>
         <dd>{exact.networkFee}</dd>
+        {assetDetails(quote.rwa).map(([label, value]) => (
+          <Fragment key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
       </dl>
     </>
   );
